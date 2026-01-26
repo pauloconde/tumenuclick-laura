@@ -114,7 +114,7 @@ export default function ColorInput({ variable, label, value, onChange }: ColorIn
                 >
                     <input
                         type="color"
-                        value={displayColor}
+                        value={displayColor.slice(0, 7)}
                         onChange={handleColorChange}
                         style={{
                             position: 'absolute',

@@ -1,0 +1,254 @@
+{
+  "_type": "menu",
+  "title": "Menú Principal",
+  "currencySymbol": "$",
+  "priceDivider": ".",
+  "sections": [
+    {
+      "_type": "menuSection",
+      "title": "CALIENTES",
+      "items": [
+        { "_type": "menuItem", "name": "Chocolate caliente", "price": "3.8" },
+        { "_type": "menuItem", "name": "Chocolate con malvaviscos", "price": "4.8" },
+        { "_type": "menuItem", "name": "Toddy caliente", "price": "3.8" },
+        { "_type": "menuItem", "name": "Té caliente", "price": "3.9" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "FRAPPUCCINOS",
+      "subtitle": "16oz",
+      "items": [
+        { "_type": "menuItem", "name": "Frappuccino de vainilla", "price": "5.9" },
+        { "_type": "menuItem", "name": "Frappuccino de arequipe", "price": "5.9" },
+        { "_type": "menuItem", "name": "Frappuccino de chocolate", "price": "5.9" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "CAFÉS FRIOS",
+      "subtitle": "16oz",
+      "items": [
+        { "_type": "menuItem", "name": "Affogato", "price": "5.5" },
+        { "_type": "menuItem", "name": "Iced mocca", "price": "5.5" },
+        { "_type": "menuItem", "name": "Oreo latte", "price": "6.5" },
+        { "_type": "menuItem", "name": "Lauras iced coffee", "price": "5.5" },
+        { "_type": "menuItem", "name": "Iced latte vainilla", "price": "5.5" },
+        { "_type": "menuItem", "name": "Iced latte pistacho", "price": "9.9" },
+        { "_type": "menuItem", "name": "Iced latte", "price": "4.5" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "CAFÉS CON LECHE TRADICIONALES",
+      "items": [
+        { "_type": "menuItem", "name": "Cappucino", "price": "2.9" },
+        { "_type": "menuItem", "name": "Latte", "price": "2.9" },
+        { "_type": "menuItem", "name": "Macchiato", "price": "2.9" },
+        { "_type": "menuItem", "name": "Flat white", "price": "2.9" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "CAFÉS CON LECHE (ESPECIALES)",
+      "items": [
+        { "_type": "menuItem", "name": "Laura hot coffee", "price": "4.9" },
+        { "_type": "menuItem", "name": "Mocaccino", "price": "3.9" },
+        { "_type": "menuItem", "name": "White moca", "price": "3.9" },
+        { "_type": "menuItem", "name": "Latte vainilla", "price": "3.9" },
+        { "_type": "menuItem", "name": "Caramel latte", "price": "3.9" },
+        { "_type": "menuItem", "name": "Lemon bombón", "price": "3.9" },
+        { "_type": "menuItem", "name": "Cookie bombón", "price": "4.5" },
+        { "_type": "menuItem", "name": "Latte pistacho", "price": "7.9" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "Bebidas",
+      "items": [
+        { "_type": "menuItem", "name": "Agua nevada/minalba 355ml", "price": "1.5" },
+        { "_type": "menuItem", "name": "Agua nevada/minalba 600ml", "price": "1.9" },
+        { "_type": "menuItem", "name": "Agua saborizada", "price": "1.9" },
+        { "_type": "menuItem", "name": "Agua gasificada", "price": "2.5" },
+        { "_type": "menuItem", "name": "Nestea de durazno 16oz", "price": "2.9" },
+        { "_type": "menuItem", "name": "Nestea de limón 16oz", "price": "2.9" },
+        { "_type": "menuItem", "name": "Refresco 355ml", "price": "1.9" },
+        { "_type": "menuItem", "name": "Refresco de lata 355ml", "price": "2.9" },
+        { "_type": "menuItem", "name": "Refresco 1lts", "price": "3.5" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "MERENGADAS",
+      "subtitle": "16oz",
+      "items": [
+        { "_type": "menuItem", "name": "Merengada de fresa", "price": "6.5" },
+        { "_type": "menuItem", "name": "Merengada de parchita", "price": "6.5" },
+        { "_type": "menuItem", "name": "Merengada de chocolate", "price": "7.5" },
+        { "_type": "menuItem", "name": "Merengada de oreo", "price": "7.9" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "JUGOS (TIPO FRAPPE)",
+      "subtitle": "16oz",
+      "items": [
+        { "_type": "menuItem", "name": "Fresa", "price": "3.9" },
+        { "_type": "menuItem", "name": "Parchita", "price": "3.9" },
+        { "_type": "menuItem", "name": "Limonada", "price": "3.9" },
+        { "_type": "menuItem", "name": "Fresa con parchita", "price": "4.5" },
+        { "_type": "menuItem", "name": "Parchita con hierbabuena", "price": "4.5" },
+        { "_type": "menuItem", "name": "Limonada de fresa", "price": "4.5" },
+        { "_type": "menuItem", "name": "Limonada con hierbabuena", "price": "4.5" },
+        { "_type": "menuItem", "name": "Melocotón", "price": "6.9" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "SODAS FRESH",
+      "subtitle": "16oz",
+      "items": [
+        { "_type": "menuItem", "name": "Soda fresh de limón", "price": "5.5" },
+        { "_type": "menuItem", "name": "Soda fresh de parchita", "price": "5.5" },
+        { "_type": "menuItem", "name": "Soda fresh de fresa", "price": "5.5" },
+        { "_type": "menuItem", "name": "Soda fresh de café y fresa", "price": "5.5" },
+        { "_type": "menuItem", "name": "Soda fresh de ron con pasas", "price": "6.5" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "Postres",
+      "items": [
+        { "_type": "menuItem", "name": "Chocobruce", "price": "6.9" },
+        { "_type": "menuItem", "name": "Red velvet", "price": "6.5" },
+        { "_type": "menuItem", "name": "Tres leches", "price": "6.9" },
+        { "_type": "menuItem", "name": "Vainioreo", "price": "6.9" },
+        { "_type": "menuItem", "name": "Zanahoria", "price": "7.5" },
+        { "_type": "menuItem", "name": "Tiramisú", "price": "9.5" },
+        { "_type": "menuItem", "name": "Prestigio", "price": "6.9" },
+        { "_type": "menuItem", "name": "Choco parchita", "price": "6.9" },
+        { "_type": "menuItem", "name": "Fresas con crema y melocotón", "price": "6.9" },
+        { "_type": "menuItem", "name": "Ponquesillo", "price": "6.9" },
+        { "_type": "menuItem", "name": "Sinfonía", "price": "6.9" },
+        { "_type": "menuItem", "name": "Snickers", "price": "7.9" },
+        { "_type": "menuItem", "name": "Quesillo", "price": "6.9" },
+        { "_type": "menuItem", "name": "Tres leches de chocolate", "price": "8.9" },
+        { "_type": "menuItem", "name": "Torta de pistacho", "price": "6.9" },
+        { "_type": "menuItem", "name": "Tiramisú de pistacho", "price": "12.9" },
+        { "_type": "menuItem", "name": "Delicia de parchita", "price": "6.5" },
+        { "_type": "menuItem", "name": "Brownie con helado", "price": "7.9" },
+        { "_type": "menuItem", "name": "Brownie", "price": "6.5" },
+        { "_type": "menuItem", "name": "Amore rosso", "price": "7.5" },
+        { "_type": "menuItem", "name": "Choco amore", "price": "8.2" },
+        { "_type": "menuItem", "name": "Torta de cocosette", "price": "7.5" },
+        { "_type": "menuItem", "name": "Choco pistacho", "price": "7.9" },
+        { "_type": "menuItem", "name": "Caramel cake", "price": "7.5" },
+        { "_type": "menuItem", "name": "Caramelo de café", "price": "7.5" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "CHEESECAKES Y PIES",
+      "items": [
+        { "_type": "menuItem", "name": "Cheesecake de oreo", "price": "9.5" },
+        { "_type": "menuItem", "name": "Cheesecake de fresa", "price": "9.5" },
+        { "_type": "menuItem", "name": "Cheesecake de frutos rojos", "price": "9.5" },
+        { "_type": "menuItem", "name": "Cheesecake de pistacho", "price": "11.5" },
+        { "_type": "menuItem", "name": "Pie de parchita", "price": "7.5" },
+        { "_type": "menuItem", "name": "Pie de limón", "price": "7.5" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "MARQUESAS",
+      "items": [
+        { "_type": "menuItem", "name": "Marquesa de oreo", "price": "6.5" },
+        { "_type": "menuItem", "name": "Marquesa de ferrero", "price": "6.5" },
+        { "_type": "menuItem", "name": "Marquesa de Hershey's", "price": "6.5" },
+        { "_type": "menuItem", "name": "Marquesa de snickers", "price": "6.5" }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "BRUNCH",
+      "items": [
+        {
+          "_type": "menuItem",
+          "name": "Tostadas americanas",
+          "description": "Pan tostado, huevos y tocineta (mantequilla, miel o mermelada)",
+          "price": "7.9"
+        },
+        {
+          "_type": "menuItem",
+          "name": "Tostadas francesas saladas",
+          "description": "Rebanadas de pan humedecidos, huevos y tocineta (mantequilla, miel o mermelada)",
+          "price": "7.9"
+        },
+        {
+          "_type": "menuItem",
+          "name": "Tostadas francesas dulces",
+          "description": "Rebanadas de pan humedecidos, fresas, cambur y topping de (chocolate, miel o mermelada)",
+          "price": "7.9"
+        },
+        {
+          "_type": "menuItem",
+          "name": "Omelette",
+          "description": "Tortilla de huevos, jamón, queso gouda, tomate, cebolla, aguacate y tocineta",
+          "price": "8.8"
+        },
+        {
+          "_type": "menuItem",
+          "name": "Sándwich sencillo",
+          "description": "Pan de molde, jamon de pavo, queso de tipo gouda, tomate, cebolla, lechuga y aderezos de la casa",
+          "price": "5.5"
+        }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "PANCAKES Y WAFFLES",
+      "items": [
+        {
+          "_type": "menuItem",
+          "name": "Pancakes americanos",
+          "description": "Esponjosas pancakes, huevos y tocineta (mantequilla, miel o mermelada)",
+          "price": "7.9"
+        },
+        {
+          "_type": "menuItem",
+          "name": "Pancakes tradicionales",
+          "description": "Esponjosas pancakes, tocineta, queso llanero y mantequilla",
+          "price": "7.9"
+        },
+        {
+          "_type": "menuItem",
+          "name": "Pancakes dulces",
+          "description": "Esponjosas pancakes, fresas y cambur con topping de tu preferencia (mermelada, chocolate o miel)",
+          "price": "7.9"
+        },
+        {
+          "_type": "menuItem",
+          "name": "Waffles americanos",
+          "description": "Esponjosa wafles, huevos y tocineta (mantequilla, miel o mermelada)",
+          "price": "7.9"
+        },
+        {
+          "_type": "menuItem",
+          "name": "Waffles dulces",
+          "description": "Esponjosas wafles, fresas y cambur con topping de tu preferencia (mermelada, chocolate o miel)",
+          "price": "7.9"
+        }
+      ]
+    },
+    {
+      "_type": "menuSection",
+      "title": "MENU KIDS",
+      "items": [
+        { "_type": "menuItem", "name": "Pancakes americanos", "price": "5.5" },
+        { "_type": "menuItem", "name": "Pancakes dulces", "price": "5.5" },
+        { "_type": "menuItem", "name": "Tenders de pollo con papas fritas", "price": "7.9" },
+        { "_type": "menuItem", "name": "Copita helado (2 toppings)", "price": "4.9" }
+      ]
+    }
+  ]
+}

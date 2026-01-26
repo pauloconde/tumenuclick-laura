@@ -1,0 +1,241 @@
+{
+  "_type": "menuSection",
+  "title": "Infusiones",
+  "subtitle": "Las infusiones se pueden servir calientes y tienen un costo de 3.9",
+  "items": [
+    {
+      "_type": "menuItem",
+      "name": "TÉ VERDE CON FLORES DE JAZMÍN Y TROZOS DE CACAO",
+      "price": "4.8",
+      "description": "Té verde, flores de jazmín, cascarillas de cacao y nibs. Antioxidante natural, Desintoxica, Digestivo, Astringente, Relaja la mente.",
+      "optionGroups": [
+        {
+          "_type": "optionGroup",
+          "title": "Temperatura",
+          "options": [
+            { "_type": "optionItem", "name": "Frío (Frappé)", "price": "0", "isDefault": true },
+            { "_type": "optionItem", "name": "Caliente", "price": "-0.9", "isDefault": false }
+          ]
+        },
+        {
+          "_type": "optionGroup",
+          "title": "Endulzante",
+          "options": [
+            { "_type": "optionItem", "name": "Azúcar", "isDefault": true },
+            { "_type": "optionItem", "name": "Miel" },
+            { "_type": "optionItem", "name": "Splenda" },
+            { "_type": "optionItem", "name": "Monkfruit" }
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "menuItem",
+      "name": "TÉ NEGRO MASALA CON TOQUES DE CACAO VENEZOLANO",
+      "price": "4.8",
+      "description": "Té negro, canela, jengibre, cardamomo, pimienta, anís, clavos, malagueta cacao. Estimula el apetito, Disminuye mareos, Aligera sensación de gripe.",
+      "optionGroups": [
+        {
+          "_type": "optionGroup",
+          "title": "Temperatura",
+          "options": [
+            { "_type": "optionItem", "name": "Frío (Frappé)", "price": "0", "isDefault": true },
+            { "_type": "optionItem", "name": "Caliente", "price": "-0.9" }
+          ]
+        },
+        {
+          "_type": "optionGroup",
+          "title": "Endulzante",
+          "options": [
+            { "_type": "optionItem", "name": "Azúcar", "isDefault": true },
+            { "_type": "optionItem", "name": "Miel" },
+            { "_type": "optionItem", "name": "Splenda" },
+            { "_type": "optionItem", "name": "Monkfruit" }
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "menuItem",
+      "name": "CALMA INFINITA",
+      "price": "4.8",
+      "description": "Cascarillas de cacao y nibs de la hacienda cata, pasiflora, valeriana, tilo, toronjil y malojillo. Alivia el estrés, Alivia tensión corporal, Actividad mental.",
+      "optionGroups": [
+        {
+          "_type": "optionGroup",
+          "title": "Temperatura",
+          "options": [
+            { "_type": "optionItem", "name": "Frío (Frappé)", "price": "0", "isDefault": true },
+            { "_type": "optionItem", "name": "Caliente", "price": "-0.9" }
+          ]
+        },
+        {
+          "_type": "optionGroup",
+          "title": "Endulzante",
+          "options": [
+            { "_type": "optionItem", "name": "Azúcar", "isDefault": true },
+            { "_type": "optionItem", "name": "Miel" },
+            { "_type": "optionItem", "name": "Splenda" },
+            { "_type": "optionItem", "name": "Monkfruit" }
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "menuItem",
+      "name": "MANZANILLA Y SARRAPIA CON TOQUES DE CACAO VENEZOLANO",
+      "price": "4.8",
+      "description": "Manzanilla, sarrapia y cacao venezolano. Desinflama intestinos, Mejora la circulación, Genera tranquilidad.",
+      "optionGroups": [
+        {
+          "_type": "optionGroup",
+          "title": "Temperatura",
+          "options": [
+            { "_type": "optionItem", "name": "Frío (Frappé)", "price": "0", "isDefault": true },
+            { "_type": "optionItem", "name": "Caliente", "price": "-0.9" }
+          ]
+        },
+        {
+          "_type": "optionGroup",
+          "title": "Endulzante",
+          "options": [
+            { "_type": "optionItem", "name": "Azúcar", "isDefault": true },
+            { "_type": "optionItem", "name": "Miel" },
+            { "_type": "optionItem", "name": "Splenda" },
+            { "_type": "optionItem", "name": "Monkfruit" }
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "menuItem",
+      "name": "ROOIBOS EN JAMAICA CON TROZOS DE CACAO VENEZOLANO",
+      "price": "4.8",
+      "description": "Rooibos, Jamaica, café, sarrapia y cacao venezolano. Mejora la respiración, Disminuye la tensión corporal, Mejora la salud cardiovascular.",
+      "optionGroups": [
+        {
+          "_type": "optionGroup",
+          "title": "Temperatura",
+          "options": [
+            { "_type": "optionItem", "name": "Frío (Frappé)", "price": "0", "isDefault": true },
+            { "_type": "optionItem", "name": "Caliente", "price": "-0.9" }
+          ]
+        },
+        {
+          "_type": "optionGroup",
+          "title": "Endulzante",
+          "options": [
+            { "_type": "optionItem", "name": "Azúcar", "isDefault": true },
+            { "_type": "optionItem", "name": "Miel" },
+            { "_type": "optionItem", "name": "Splenda" },
+            { "_type": "optionItem", "name": "Monkfruit" }
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "menuItem",
+      "name": "TÉ BUTTERFLY PEA",
+      "price": "4.8",
+      "description": "Té rojo, sésamo negro, butterfly pea, cedrón, menta, mandarina, sarrapia y cacao venezolano. Eleva tu energía, Disminuye la tensión corporal, Equilibra tu mente.",
+      "optionGroups": [
+        {
+          "_type": "optionGroup",
+          "title": "Temperatura",
+          "options": [
+            { "_type": "optionItem", "name": "Frío (Frappé)", "price": "0", "isDefault": true },
+            { "_type": "optionItem", "name": "Caliente", "price": "-0.9" }
+          ]
+        },
+        {
+          "_type": "optionGroup",
+          "title": "Endulzante",
+          "options": [
+            { "_type": "optionItem", "name": "Azúcar", "isDefault": true },
+            { "_type": "optionItem", "name": "Miel" },
+            { "_type": "optionItem", "name": "Splenda" },
+            { "_type": "optionItem", "name": "Monkfruit" }
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "menuItem",
+      "name": "TÉ VERDE CON MENTA BUTTERFLY PEA",
+      "price": "4.8",
+      "description": "Té verde, hinojo, butterfly pea, menta, sarrapia y trozos de cacao venezolano. Antioxidante natural, Desintoxica, Digestivo, Astringente, Relaja la mente.",
+      "optionGroups": [
+        {
+          "_type": "optionGroup",
+          "title": "Temperatura",
+          "options": [
+            { "_type": "optionItem", "name": "Frío (Frappé)", "price": "0", "isDefault": true },
+            { "_type": "optionItem", "name": "Caliente", "price": "-0.9" }
+          ]
+        },
+        {
+          "_type": "optionGroup",
+          "title": "Endulzante",
+          "options": [
+            { "_type": "optionItem", "name": "Azúcar", "isDefault": true },
+            { "_type": "optionItem", "name": "Miel" },
+            { "_type": "optionItem", "name": "Splenda" },
+            { "_type": "optionItem", "name": "Monkfruit" }
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "menuItem",
+      "name": "CÚRCUMA CON TÉ VERDE",
+      "price": "4.8",
+      "description": "Té verde con cúrcuma, limón, pimienta rosa y cardamomo. Mejora la digestión, Antiinflamatorio y antioxidante, Nutre y eleva tu ser.",
+      "optionGroups": [
+        {
+          "_type": "optionGroup",
+          "title": "Temperatura",
+          "options": [
+            { "_type": "optionItem", "name": "Frío (Frappé)", "price": "0", "isDefault": true },
+            { "_type": "optionItem", "name": "Caliente", "price": "-0.9" }
+          ]
+        },
+        {
+          "_type": "optionGroup",
+          "title": "Endulzante",
+          "options": [
+            { "_type": "optionItem", "name": "Azúcar", "isDefault": true },
+            { "_type": "optionItem", "name": "Miel" },
+            { "_type": "optionItem", "name": "Splenda" },
+            { "_type": "optionItem", "name": "Monkfruit" }
+          ]
+        }
+      ]
+    },
+    {
+      "_type": "menuItem",
+      "name": "KOKOART",
+      "price": "4.8",
+      "description": "Cascarillas de cacao y nibs, canela, cardamomo, nuez moscada y flores de jazmín. Controla la diabetes, Mejora trastornos digestivos, Reduce el colesterol.",
+      "optionGroups": [
+        {
+          "_type": "optionGroup",
+          "title": "Temperatura",
+          "options": [
+            { "_type": "optionItem", "name": "Frío (Frappé)", "price": "0", "isDefault": true },
+            { "_type": "optionItem", "name": "Caliente", "price": "-0.9" }
+          ]
+        },
+        {
+          "_type": "optionGroup",
+          "title": "Endulzante",
+          "options": [
+            { "_type": "optionItem", "name": "Azúcar", "isDefault": true },
+            { "_type": "optionItem", "name": "Miel" },
+            { "_type": "optionItem", "name": "Splenda" },
+            { "_type": "optionItem", "name": "Monkfruit" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -341,6 +341,16 @@
     padding-right: 20rem;
     /* w-80 (320px) */
   }
+  /* Adjust grid columns when cart sidebar is open */
+  /* Reduce columns by 1 to compensate for sidebar space */
+  body.desktop-cart-open .grid.lg\:grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.desktop-cart-open .grid.lg\:grid-cols-4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
 }
 
 @media (min-width: 1280px) {
@@ -348,6 +358,15 @@
     padding-right: 24rem;
     /* w-96 (384px) */
   }
+   /* On xl screens with cart open, keep reduced columns */
+  body.desktop-cart-open .grid.lg\:grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.desktop-cart-open .grid.lg\:grid-cols-4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
 }
 
 /* Best Sellers Scrollbar */

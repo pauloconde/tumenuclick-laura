@@ -258,6 +258,66 @@ export const extraType = defineType({
   ],
 });
 
+// Tipo para opciones mutuamente excluyentes (solo se puede seleccionar 1)
+export const optionItemType = defineType({
+  name: 'optionItem',
+  title: 'Opción de Producto',
+  type: 'object',
+  fields: [
+    defineField({ name: 'name', type: 'string', title: 'Nombre de la Opción' }),
+    defineField({ name: 'price', type: 'string', title: 'Precio de la Opción', description: 'Diferencia de precio (puede ser vacío si no afecta el precio)' }),
+    defineField({
+      name: 'isDefault',
+      type: 'boolean',
+      title: 'Opción Predeterminada',
+      description: 'Marcar como la opción seleccionada por defecto',
+      initialValue: false
+    }),
+  ],
+  preview: {
+    select: { title: 'name', price: 'price', isDefault: 'isDefault' },
+    prepare({ title, price, isDefault }) {
+      return {
+        title: `${isDefault ? '✓ ' : ''}${title}`,
+        subtitle: price ? `+${price}` : 'Sin costo adicional'
+      }
+    }
+  }
+});
+
+// Grupo de opciones con título (para agrupar opciones relacionadas)
+export const optionGroupType = defineType({
+  name: 'optionGroup',
+  title: 'Grupo de Opciones',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'title',
+      type: 'string',
+      title: 'Título del Grupo',
+      description: 'Ej: "Temperatura", "Endulzante", "Tamaño"'
+    }),
+    defineField({
+      name: 'options',
+      title: 'Opciones',
+      type: 'array',
+      of: [{ type: 'optionItem' }],
+      description: 'Opciones mutuamente excluyentes (solo se puede elegir 1 de este grupo)'
+    }),
+  ],
+  preview: {
+    select: { title: 'title', options: 'options' },
+    prepare({ title, options }) {
+      const count = options ? options.length : 0;
+      const defaultOption = options?.find((o: any) => o.isDefault);
+      return {
+        title: title || 'Grupo sin título',
+        subtitle: `${count} opciones${defaultOption ? ` • Default: ${defaultOption.name}` : ''}`
+      }
+    }
+  }
+});
+
 export const menuItemType = defineType({
   name: 'menuItem',
   title: 'Plato / Producto',
@@ -345,6 +405,14 @@ export const menuItemType = defineType({
     defineField({ name: 'available', type: 'boolean', title: 'Disponible', initialValue: true }),
     defineField({ name: 'bestSeller', type: 'boolean', title: 'Mostrar en BestSellers', initialValue: false }),
     defineField({ name: 'bestSellersOrder', type: 'number', title: 'Orden del Bestseller (Opcional)' }),
+    // Grupos de opciones del producto (cada grupo es mutuamente excluyente)
+    defineField({
+      name: 'optionGroups',
+      title: 'Grupos de Opciones',
+      type: 'array',
+      of: [{ type: 'optionGroup' }],
+      description: 'Ej: "Temperatura" (frío/caliente), "Endulzante" (azúcar/splenda/stevia)'
+    }),
   ],
 });
 
@@ -366,7 +434,12 @@ export const menuSectionType = defineType({
     defineField({ name: 'extras1title', title: 'Título Extras 1', type: 'string' }),
     defineField({ name: 'extras1', title: 'Extras 1', type: 'array', of: [{ type: 'extraItem' }] }),
     defineField({ name: 'extras2title', title: 'Título Extras 2', type: 'string' }),
-    defineField({ name: 'extras2', title: 'Extras 2', type: 'array', of: [{ type: 'extraItem' }] })
+    defineField({ name: 'extras2', title: 'Extras 2', type: 'array', of: [{ type: 'extraItem' }] }),
+    // Opciones mutuamente excluyentes (similar a extras pero solo se puede elegir 1)
+    defineField({ name: 'options1title', title: 'Título Opciones 1', type: 'string', description: 'Ej: "Elige tu opción", "Tamaño"' }),
+    defineField({ name: 'options1', title: 'Opciones 1 (Mutuamente Excluyentes)', type: 'array', of: [{ type: 'optionItem' }] }),
+    defineField({ name: 'options2title', title: 'Título Opciones 2', type: 'string' }),
+    defineField({ name: 'options2', title: 'Opciones 2 (Mutuamente Excluyentes)', type: 'array', of: [{ type: 'optionItem' }] })
   ],
 });
 

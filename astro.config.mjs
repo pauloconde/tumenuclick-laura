@@ -11,6 +11,7 @@ const env = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
 
 // https://astro.build/config
 export default defineConfig({
+  output: 'server',
   site: env.CLIENT_URL,
 
   // Prefetch: carga módulos JS en paralelo para eliminar cadenas de dependencia críticas

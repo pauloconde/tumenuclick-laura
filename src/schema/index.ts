@@ -9,6 +9,8 @@ import {
   addressType,
   socialMediaType,
   extraType,
+  optionItemType, // Nuevo: opciones mutuamente excluyentes
+  optionGroupType, // Nuevo: grupos de opciones
   menuItemType,
   menuSectionType,
   seasonalSpecialsType,
@@ -37,6 +39,8 @@ export const schema = [
   addressType,
   socialMediaType,
   extraType,
+  optionItemType, // Nuevo: opciones mutuamente excluyentes
+  optionGroupType, // Nuevo: grupos de opciones
   menuItemType,
   menuSectionType,
   seasonalSpecialsType,

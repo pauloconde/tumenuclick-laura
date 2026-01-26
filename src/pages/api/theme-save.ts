@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
 import { sanityWriter } from '../../lib/sanityWriter';
 
+export const prerender = false;
+
 /**
  * API endpoint for saving theme colors to Sanity
  * 
@@ -14,9 +16,59 @@ export const POST: APIRoute = async ({ request }) => {
         return new Response('Theme editor is disabled', { status: 403 });
     }
 
-    try {
-        const themeData = await request.json();
+    // Debug logging
+    console.log('--- Theme Save Request Start ---');
+    console.log('Method:', request.method);
+    const contentType = request.headers.get('Content-Type');
+    const contentLength = request.headers.get('Content-Length');
+    console.log('Content-Type:', contentType);
+    console.log('Content-Length:', contentLength);
 
+    let rawBody = "";
+
+    try {
+        // Attempt to read text
+        // Note: request.text() consumes the stream.
+        rawBody = await request.text();
+        console.log('Body read success. Length:', rawBody.length);
+    } catch (readError) {
+        console.error('Error reading request body:', readError);
+        return new Response(JSON.stringify({
+            error: 'Failed to read request body',
+            details: readError instanceof Error ? readError.message : String(readError)
+        }), { status: 500 });
+    }
+
+    if (!rawBody || rawBody.trim() === '') {
+        console.error('Theme save error: Empty request body');
+        // Return 400 but with DEBUG info
+        return new Response(JSON.stringify({
+            error: 'Empty request body',
+            debug: {
+                method: request.method,
+                contentType,
+                contentLength,
+                bodyLength: rawBody.length,
+                isEditorEnabled: isEnabled
+            }
+        }), {
+            status: 400,
+            headers: { 'Content-Type': 'application/json' }
+        });
+    }
+
+    let themeData;
+    try {
+        themeData = JSON.parse(rawBody);
+    } catch (e) {
+        console.error('Theme save error: Invalid JSON', rawBody.substring(0, 100));
+        return new Response(JSON.stringify({
+            error: 'Invalid JSON body',
+            snippet: rawBody.substring(0, 50)
+        }), { status: 400 });
+    }
+
+    try {
         // Validate that we have data
         if (!themeData || typeof themeData !== 'object') {
             return new Response('Invalid theme data', { status: 400 });
@@ -46,8 +98,13 @@ export const POST: APIRoute = async ({ request }) => {
     } catch (error) {
         console.error('Theme save error:', error);
         return new Response(
-            `Error saving theme: ${error instanceof Error ? error.message : 'Unknown error'}`,
-            { status: 500 }
+            JSON.stringify({
+                error: `Error saving theme: ${error instanceof Error ? error.message : 'Unknown error'}`
+            }),
+            {
+                status: 500,
+                headers: { 'Content-Type': 'application/json' }
+            }
         );
     }
 };

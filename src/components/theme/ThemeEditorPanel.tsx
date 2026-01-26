@@ -177,11 +177,16 @@ export default function ThemeEditorPanel() {
 
         try {
             const sanityData = colorsToSanityFormat(colors);
+            console.log("Values to save (sanityData):", sanityData);
+
+            const payload = JSON.stringify(sanityData);
+            console.log("Payload string length:", payload.length);
+            console.log("Payload content:", payload);
 
             const response = await fetch('/api/theme-save', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(sanityData),
+                body: payload,
             });
 
             if (!response.ok) {
@@ -190,6 +195,7 @@ export default function ThemeEditorPanel() {
 
             setSaveMessage({ type: 'success', text: '¡Guardado en Sanity exitosamente!' });
         } catch (err) {
+            console.error("Fetch error:", err);
             setSaveMessage({ type: 'error', text: `Error: ${err instanceof Error ? err.message : 'Unknown error'}` });
         } finally {
             setIsSaving(false);
