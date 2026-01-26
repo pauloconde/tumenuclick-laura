@@ -1,0 +1,74 @@
+---
+interface Props {
+    item: {
+        name: string;
+        slug?: string;
+        price: string;
+        price2?: string;
+        price3?: string;
+        description: string;
+        imgSrc: string;
+        alt: string;
+        bestSeller?: boolean;
+    };
+    currencySymbol: string;
+    priceDivider: string;
+    bestSellersTitleSingular: string;
+}
+
+import { getImageUrl } from "../../../lib/imageUrl";
+
+const { item, currencySymbol, priceDivider, bestSellersTitleSingular } = Astro.props;
+
+// Obtener URL de imagen (Sanity o local)
+const imageUrl = getImageUrl(item.imgSrc, 300);
+---
+
+<div class="flex-shrink-0 w-40">
+    <div 
+        class="bg-bestsellers-card-bg rounded-lg shadow-md p-2 cursor-pointer dish-detail-trigger transition-transform hover:scale-[1.02] h-[240px] flex flex-col"
+        data-name={item.name}
+        data-slug={item.slug}
+        data-price={item.price}
+        data-price2={item.price2}
+        data-price3={item.price3}
+        data-description={item.description}
+        data-image={imageUrl}
+        data-currency={currencySymbol}
+        data-best-seller={item.bestSeller ? "true" : "false"}
+        data-best-seller-label={bestSellersTitleSingular || "Favorito"}
+    >
+        <h3 class="font-bold text-bestsellers-text-name line-clamp-2 min-h-[2.5rem] mb-2">{item.name}</h3>
+        <img
+            alt={item.alt || item.name}
+            class="w-full h-32 object-cover rounded-md"
+            src={imageUrl}
+            loading="lazy"
+            decoding="async"
+            onerror="this.onerror=null; this.src='/images/placeholder.svg';"
+        />
+        <p class="text-bestsellers-text-price mt-auto text-right">
+            {currencySymbol}{item.price}
+                {
+                    item.price2 && (
+                        <span class="ml-1">
+                            {priceDivider} 
+                        </span>
+                        <span class="ml-1">
+                            {currencySymbol}{item.price2}
+                        </span>
+                    )
+                }
+                {
+                    item.price3 && (
+                        <span class="ml-1">
+                            {priceDivider} 
+                        </span>
+                        <span class="ml-1">
+                            {currencySymbol}{item.price3}
+                        </span>
+                    )
+                }
+        </p>
+    </div>
+</div>

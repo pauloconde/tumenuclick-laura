@@ -1,0 +1,47 @@
+{
+  "name": "tumenuclick-laura",
+  "type": "module",
+  "version": "0.5.0",
+  "scripts": {
+    "dev": "astro dev --host",
+    "prebuild": "tsx scripts/generate-manifest.ts",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "migrate": "tsx scripts/migrate-data.ts",
+    "generate:manifest": "tsx scripts/generate-manifest.ts"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.4.2",
+    "@astrojs/vercel": "^9.0.2",
+    "@nanostores/react": "^1.0.0",
+    "@sanity/astro": "^3.2.11",
+    "@sanity/client": "^7.13.1",
+    "@sanity/image-url": "^2.0.2",
+    "@sanity/locale-es-es": "^1.2.29",
+    "@sanity/ui": "^3.1.11",
+    "@tailwindcss/vite": "^4.1.17",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "astro": "^5.15.9",
+    "framer-motion": "^12.26.2",
+    "html2canvas": "^1.4.1",
+    "nanostores": "^1.1.0",
+    "react": "^19.2.3",
+    "react-color": "^2.19.3",
+    "react-dom": "^19.2.3",
+    "sanity": "^5.0.0",
+    "sharp": "^0.34.5",
+    "slugify": "^1.6.6",
+    "tailwindcss": "^4.1.17"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.1",
+    "@types/react-color": "^3.0.13",
+    "@vercel/node": "^5.5.16",
+    "dotenv": "^16.6.1",
+    "tsx": "^4.19.3",
+    "vite": "^7.3.0"
+  },
+  "description": "Menú digital para Tortas de Laura"
+}

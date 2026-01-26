@@ -1,0 +1,95 @@
+---
+interface Props {
+    item: {
+        name: string;
+        slug?: string;
+        price: string;
+        price2?: string;
+        price3?: string;
+        description: string;
+        imgSrc: string;
+        alt: string;
+        availability?: string;
+        bestSeller?: boolean;
+    };
+    section?: string;
+    currencySymbol: string;
+    priceDivider: string;
+}
+
+import { getImageUrl } from "../../../lib/imageUrl";
+
+const { item, section, currencySymbol, priceDivider } = Astro.props;
+
+// Obtener URL de imagen (Sanity o local)
+const imageUrl = getImageUrl(item.imgSrc, 300);
+---
+
+<div class="flex-shrink-0 w-60">
+    <div 
+        class="bg-seasonal-card-bg rounded-lg shadow-md p-3 flex flex-col h-[340px] cursor-pointer dish-detail-trigger transition-transform hover:scale-[1.02]"
+        data-name={item.name}
+        data-slug={item.slug}
+        data-price={item.price}
+        data-price2={item.price2}
+        data-price3={item.price3}
+        data-description={item.description}
+        data-image={imageUrl}
+        data-currency={currencySymbol}
+        data-best-seller={item.bestSeller ? "true" : "false"}
+        data-best-seller-label="Favorito"
+        data-section={section}
+    >
+        <!-- Image first for better visual hierarchy -->
+        <img
+            alt={item.alt || item.name}
+            class="w-full h-40 object-cover rounded-md mb-3"
+            src={imageUrl}
+            loading="lazy"
+            decoding="async"
+            onerror="this.onerror=null; this.src='/images/placeholder.svg';"
+        />
+        
+        <!-- Title and Price -->
+        <div class="flex items-start justify-between gap-2 mb-2">
+            <h3 class="font-bold text-seasonal-text-name text-base line-clamp-2 min-h-[2.5rem] flex-1">
+                {item.name}
+            </h3>
+            <p class="text-seasonal-text-price font-bold text-sm whitespace-nowrap flex-shrink-0">
+                {currencySymbol}{item.price}
+                {
+                    item.price2 && (
+                        <span class="ml-1">
+                            {priceDivider} 
+                        </span>
+                        <span class="ml-1">
+                            {currencySymbol}{item.price2}
+                        </span>
+                    )
+                }
+                {
+                    item.price3 && (
+                         <span class="ml-1">
+                            {priceDivider} 
+                        </span>
+                        <span class="ml-1">
+                            {currencySymbol}{item.price3}
+                        </span>
+                    )
+                }
+            </p>
+        </div>
+        
+        <!-- Description - limited to 3 lines -->
+        <p class="text-seasonal-subtitle text-xs leading-relaxed line-clamp-3">
+            {item.description}
+        </p>
+        
+        <!-- Availability at bottom if exists -->
+        {item.availability && (
+            <p class="text-xs text-seasonal-subtitle font-semibold italic mt-auto pt-2">
+                {item.availability}
+            </p>
+        )}
+    </div>
+</div>

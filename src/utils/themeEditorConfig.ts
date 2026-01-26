@@ -1,0 +1,349 @@
+/**
+ * Theme Editor Configuration
+ * 
+ * Mapeo bidireccional entre variables CSS y campos de Sanity
+ * Configuración del canal de comunicación BroadcastChannel
+ */
+
+// BroadcastChannel name
+export const THEME_CHANNEL_NAME = 'menu_theme_editor';
+
+// Message types for BroadcastChannel
+export const MESSAGE_TYPES = {
+    REQUEST_INITIAL_STATE: 'REQUEST_INITIAL_STATE',
+    INITIAL_STATE: 'INITIAL_STATE',
+    UPDATE_COLOR: 'UPDATE_COLOR',
+    RESET_THEME: 'RESET_THEME',
+} as const;
+
+export type MessageType = typeof MESSAGE_TYPES[keyof typeof MESSAGE_TYPES];
+
+export interface ThemeMessage {
+    type: MessageType;
+    payload?: any;
+}
+
+export interface ColorUpdatePayload {
+    variable: string;
+    value: string;
+}
+
+export interface InitialStatePayload {
+    colors: Record<string, string>;
+}
+
+// Category definitions with CSS variable to Sanity field mapping
+export interface ColorVariable {
+    cssVar: string;
+    sanityPath: string; // e.g., "themeApplication.bgMain"
+    label: string;
+}
+
+export interface ThemeCategory {
+    id: string;
+    title: string;
+    icon: string;
+    colors: ColorVariable[];
+}
+
+export const THEME_CATEGORIES: ThemeCategory[] = [
+    {
+        id: 'application',
+        title: 'Aplicación General',
+        icon: '🎨',
+        colors: [
+            { cssVar: '--color-bg-main', sanityPath: 'themeApplication.bgMain', label: 'Fondo Principal' },
+            { cssVar: '--color-text-title', sanityPath: 'themeApplication.textTitle', label: 'Títulos Principales' },
+            { cssVar: '--color-text-subtitle', sanityPath: 'themeApplication.textSubtitle', label: 'Subtítulos' },
+            { cssVar: '--color-text-section', sanityPath: 'themeApplication.textSection', label: 'Títulos de Secciones' },
+            { cssVar: '--color-text-price', sanityPath: 'themeApplication.textPrice', label: 'Precios' },
+            { cssVar: '--color-content-bg', sanityPath: 'themeApplication.contentBg', label: 'Fondo de Contenido' },
+            { cssVar: '--color-menu-item-bg', sanityPath: 'themeApplication.menuItemBg', label: 'Fondo Items Menú' },
+            { cssVar: '--color-menu-item-border', sanityPath: 'themeApplication.menuItemBorder', label: 'Borde Items Menú' },
+        ],
+    },
+    {
+        id: 'navbar',
+        title: 'Navbar',
+        icon: '📍',
+        colors: [
+            { cssVar: '--color-navbar-bg', sanityPath: 'themeNavbar.bg', label: 'Fondo' },
+            { cssVar: '--color-navbar-text', sanityPath: 'themeNavbar.text', label: 'Texto General' },
+            { cssVar: '--color-navbar-border', sanityPath: 'themeNavbar.border', label: 'Bordes' },
+            { cssVar: '--color-navbar-logo-bg', sanityPath: 'themeNavbar.logoBg', label: 'Logo - Fondo' },
+            { cssVar: '--color-navbar-logo-text', sanityPath: 'themeNavbar.logoText', label: 'Logo - Texto' },
+            { cssVar: '--color-navbar-select-bg', sanityPath: 'themeNavbar.selectBg', label: 'Selector - Fondo' },
+            { cssVar: '--color-navbar-select-border', sanityPath: 'themeNavbar.selectBorder', label: 'Selector - Borde' },
+            { cssVar: '--color-navbar-select-text', sanityPath: 'themeNavbar.selectText', label: 'Selector - Texto' },
+            { cssVar: '--color-navbar-select-icon', sanityPath: 'themeNavbar.selectIcon', label: 'Selector - Icono' },
+            { cssVar: '--color-navbar-select-option-bg', sanityPath: 'themeNavbar.selectOptionBg', label: 'Opciones - Fondo' },
+            { cssVar: '--color-navbar-select-option-text', sanityPath: 'themeNavbar.selectOptionText', label: 'Opciones - Texto' },
+            { cssVar: '--color-navbar-select-option-hover-bg', sanityPath: 'themeNavbar.selectOptionHoverBg', label: 'Opciones Hover - Fondo' },
+            { cssVar: '--color-navbar-select-option-hover-text', sanityPath: 'themeNavbar.selectOptionHoverText', label: 'Opciones Hover - Texto' },
+        ],
+    },
+    {
+        id: 'bestsellers',
+        title: 'Best Sellers',
+        icon: '⭐',
+        colors: [
+            { cssVar: '--color-bestsellers-bg', sanityPath: 'themeBestSellers.bg', label: 'Fondo Sección' },
+            { cssVar: '--color-bestsellers-text-title', sanityPath: 'themeBestSellers.textTitle', label: 'Título' },
+            { cssVar: '--color-bestsellers-card-bg', sanityPath: 'themeBestSellers.cardBg', label: 'Card - Fondo' },
+            { cssVar: '--color-bestsellers-text-name', sanityPath: 'themeBestSellers.textName', label: 'Card - Nombre' },
+            { cssVar: '--color-bestsellers-text-price', sanityPath: 'themeBestSellers.textPrice', label: 'Card - Precio' },
+            { cssVar: '--color-bestsellers-scrollbar-thumb', sanityPath: 'themeBestSellers.scrollbarThumb', label: 'Scrollbar - Thumb' },
+            { cssVar: '--color-bestsellers-scrollbar-track', sanityPath: 'themeBestSellers.scrollbarTrack', label: 'Scrollbar - Track' },
+        ],
+    },
+    {
+        id: 'seasonal',
+        title: 'Especiales de Temporada',
+        icon: '🌟',
+        colors: [
+            { cssVar: '--color-seasonal-bg', sanityPath: 'themeSeasonal.bg', label: 'Fondo Sección' },
+            { cssVar: '--color-seasonal-subtitle', sanityPath: 'themeSeasonal.subtitle', label: 'Subtítulo' },
+            { cssVar: '--color-seasonal-text-title', sanityPath: 'themeSeasonal.textTitle', label: 'Título' },
+            { cssVar: '--color-seasonal-text-subtitle', sanityPath: 'themeSeasonal.textSubtitle', label: 'Texto Descriptivo' },
+            { cssVar: '--color-seasonal-card-bg', sanityPath: 'themeSeasonal.cardBg', label: 'Card - Fondo' },
+            { cssVar: '--color-seasonal-text-name', sanityPath: 'themeSeasonal.textName', label: 'Card - Nombre' },
+            { cssVar: '--color-seasonal-text-price', sanityPath: 'themeSeasonal.textPrice', label: 'Card - Precio' },
+            { cssVar: '--color-seasonal-scrollbar-thumb', sanityPath: 'themeSeasonal.scrollbarThumb', label: 'Scrollbar - Thumb' },
+            { cssVar: '--color-seasonal-scrollbar-track', sanityPath: 'themeSeasonal.scrollbarTrack', label: 'Scrollbar - Track' },
+        ],
+    },
+    {
+        id: 'extras',
+        title: 'Extras',
+        icon: '➕',
+        colors: [
+            { cssVar: '--color-extras-bg', sanityPath: 'themeExtras.bg', label: 'Fondo' },
+            { cssVar: '--color-extras-border', sanityPath: 'themeExtras.border', label: 'Borde' },
+            { cssVar: '--color-extras-text', sanityPath: 'themeExtras.text', label: 'Texto' },
+            { cssVar: '--color-extras-price', sanityPath: 'themeExtras.price', label: 'Precio' },
+        ],
+    },
+    {
+        id: 'modal',
+        title: 'Modal de Detalles',
+        icon: '📄',
+        colors: [
+            { cssVar: '--color-modal-overlay', sanityPath: 'themeModal.overlay', label: 'Overlay' },
+            { cssVar: '--color-modal-bg', sanityPath: 'themeModal.bg', label: 'Fondo' },
+            { cssVar: '--color-modal-gradient-from', sanityPath: 'themeModal.gradientFrom', label: 'Gradiente' },
+            { cssVar: '--color-modal-close-bg', sanityPath: 'themeModal.closeBg', label: 'Btn Cerrar - Fondo' },
+            { cssVar: '--color-modal-close-hover', sanityPath: 'themeModal.closeHover', label: 'Btn Cerrar - Hover' },
+            { cssVar: '--color-modal-close-icon', sanityPath: 'themeModal.closeIcon', label: 'Btn Cerrar - Icono' },
+            { cssVar: '--color-modal-price-bg', sanityPath: 'themeModal.priceBg', label: 'Badge Precio - Fondo' },
+            { cssVar: '--color-modal-price-text', sanityPath: 'themeModal.priceText', label: 'Badge Precio - Texto' },
+            { cssVar: '--color-modal-description', sanityPath: 'themeModal.description', label: 'Descripción' },
+            { cssVar: '--color-modal-scrollbar-track', sanityPath: 'themeModal.scrollbarTrack', label: 'Scrollbar - Track' },
+            { cssVar: '--color-modal-scrollbar-thumb', sanityPath: 'themeModal.scrollbarThumb', label: 'Scrollbar - Thumb' },
+        ],
+    },
+    {
+        id: 'footer',
+        title: 'Footer',
+        icon: '📌',
+        colors: [
+            { cssVar: '--color-footer-bg', sanityPath: 'themeFooter.bg', label: 'Fondo' },
+            { cssVar: '--color-footer-text', sanityPath: 'themeFooter.text', label: 'Texto' },
+            { cssVar: '--color-footer-accent', sanityPath: 'themeFooter.accent', label: 'Acentos' },
+            { cssVar: '--color-footer-btn-bg', sanityPath: 'themeFooter.btnBg', label: 'Botón - Fondo' },
+            { cssVar: '--color-footer-btn-text', sanityPath: 'themeFooter.btnText', label: 'Botón - Texto' },
+            { cssVar: '--color-footer-btn-hover', sanityPath: 'themeFooter.btnHover', label: 'Botón - Hover' },
+        ],
+    },
+    {
+        id: 'subfooter',
+        title: 'Subfooter',
+        icon: '📎',
+        colors: [
+            { cssVar: '--color-subfooter-bg', sanityPath: 'themeSubfooter.bg', label: 'Fondo' },
+            { cssVar: '--color-subfooter-text', sanityPath: 'themeSubfooter.text', label: 'Texto' },
+        ],
+    },
+    {
+        id: 'ui',
+        title: 'UI General',
+        icon: '🔧',
+        colors: [
+            { cssVar: '--color-overlay-curtain', sanityPath: 'themeUI.overlayCurtain', label: 'Overlay Transición' },
+            { cssVar: '--color-topbutton-bg', sanityPath: 'themeUI.topButtonBg', label: 'Btn Arriba - Fondo' },
+            { cssVar: '--color-topbutton-icon', sanityPath: 'themeUI.topButtonIcon', label: 'Btn Arriba - Icono' },
+            { cssVar: '--color-whatsapp-bg', sanityPath: 'themeUI.whatsappButtonBg', label: 'WhatsApp - Fondo' },
+            { cssVar: '--color-whatsapp-icon', sanityPath: 'themeUI.whatsappButtonIcon', label: 'WhatsApp - Icono' },
+        ],
+    },
+    {
+        id: 'ordering',
+        title: 'Sistema de Pedidos',
+        icon: '🛒',
+        colors: [
+            // Desktop Button
+            { cssVar: '--color-btn-desktop-bg-inactive', sanityPath: 'themeOrdering.orderingBtnDesktopBgInactive', label: 'Desktop Btn - Fondo Inactivo' },
+            { cssVar: '--color-btn-desktop-text-inactive', sanityPath: 'themeOrdering.orderingBtnDesktopTextInactive', label: 'Desktop Btn - Texto Inactivo' },
+            { cssVar: '--color-btn-desktop-border-inactive', sanityPath: 'themeOrdering.orderingBtnDesktopBorderInactive', label: 'Desktop Btn - Borde Inactivo' },
+            { cssVar: '--color-btn-desktop-bg-active', sanityPath: 'themeOrdering.orderingBtnDesktopBgActive', label: 'Desktop Btn - Fondo Activo' },
+            { cssVar: '--color-btn-desktop-text-active', sanityPath: 'themeOrdering.orderingBtnDesktopTextActive', label: 'Desktop Btn - Texto Activo' },
+            { cssVar: '--color-btn-desktop-border-active', sanityPath: 'themeOrdering.orderingBtnDesktopBorderActive', label: 'Desktop Btn - Borde Activo' },
+            { cssVar: '--color-btn-desktop-bg-hover', sanityPath: 'themeOrdering.orderingBtnDesktopBgHover', label: 'Desktop Btn - Fondo Hover' },
+            { cssVar: '--color-btn-desktop-text-hover', sanityPath: 'themeOrdering.orderingBtnDesktopTextHover', label: 'Desktop Btn - Texto Hover' },
+            { cssVar: '--color-btn-desktop-border-hover', sanityPath: 'themeOrdering.orderingBtnDesktopBorderHover', label: 'Desktop Btn - Borde Hover' },
+            // Mobile FAB
+            { cssVar: '--color-btn-mobile-bg-inactive', sanityPath: 'themeOrdering.orderingBtnMobileBgInactive', label: 'Móvil FAB - Fondo Inactivo' },
+            { cssVar: '--color-btn-mobile-text-inactive', sanityPath: 'themeOrdering.orderingBtnMobileTextInactive', label: 'Móvil FAB - Icono Inactivo' },
+            { cssVar: '--color-btn-mobile-bg-active', sanityPath: 'themeOrdering.orderingBtnMobileBgActive', label: 'Móvil FAB - Fondo Activo' },
+            { cssVar: '--color-btn-mobile-text-active', sanityPath: 'themeOrdering.orderingBtnMobileTextActive', label: 'Móvil FAB - Icono Activo' },
+            { cssVar: '--color-ordering-btn-badge-bg', sanityPath: 'themeOrdering.orderingBtnBadgeBg', label: 'Badge - Fondo' },
+            { cssVar: '--color-ordering-btn-badge-text', sanityPath: 'themeOrdering.orderingBtnBadgeText', label: 'Badge - Texto' },
+            // Mobile Cart Bar
+            { cssVar: '--color-mobile-cart-bar-bg', sanityPath: 'themeOrdering.mobileCartBarBg', label: 'Barra Móvil - Fondo' },
+            { cssVar: '--color-mobile-cart-bar-item-count', sanityPath: 'themeOrdering.mobileCartBarItemCount', label: 'Barra Móvil - Contador' },
+            { cssVar: '--color-mobile-cart-bar-total', sanityPath: 'themeOrdering.mobileCartBarTotal', label: 'Barra Móvil - Total' },
+            { cssVar: '--color-mobile-cart-bar-btn-bg', sanityPath: 'themeOrdering.mobileCartBarBtnBg', label: 'Barra Móvil - Btn Fondo' },
+            { cssVar: '--color-mobile-cart-bar-btn-text', sanityPath: 'themeOrdering.mobileCartBarBtnText', label: 'Barra Móvil - Btn Texto' },
+            // Cart
+            { cssVar: '--color-cart-bg', sanityPath: 'themeOrdering.cartBg', label: 'Carrito - Fondo' },
+            { cssVar: '--color-cart-header-bg', sanityPath: 'themeOrdering.cartHeaderBg', label: 'Carrito - Header Fondo' },
+            { cssVar: '--color-cart-header-text', sanityPath: 'themeOrdering.cartHeaderText', label: 'Carrito - Header Texto' },
+            { cssVar: '--color-cart-item-bg', sanityPath: 'themeOrdering.cartItemBg', label: 'Carrito - Item Fondo' },
+            { cssVar: '--color-cart-item-text', sanityPath: 'themeOrdering.cartItemText', label: 'Carrito - Item Texto' },
+            { cssVar: '--color-cart-item-extras', sanityPath: 'themeOrdering.cartItemExtras', label: 'Carrito - Extras Texto' },
+            { cssVar: '--color-cart-item-price', sanityPath: 'themeOrdering.cartItemPrice', label: 'Carrito - Item Precio' },
+            { cssVar: '--color-cart-total-bg', sanityPath: 'themeOrdering.cartTotalBg', label: 'Carrito - Total Fondo' },
+            { cssVar: '--color-cart-total-text', sanityPath: 'themeOrdering.cartTotalText', label: 'Carrito - Total Texto' },
+            { cssVar: '--color-cart-total-price', sanityPath: 'themeOrdering.cartTotalPrice', label: 'Carrito - Total Precio' },
+            { cssVar: '--color-cart-empty-text', sanityPath: 'themeOrdering.cartEmptyText', label: 'Carrito - Vacío Texto' },
+            { cssVar: '--color-cart-empty-btn-bg', sanityPath: 'themeOrdering.cartEmptyBtnBg', label: 'Carrito - Btn Vacío Fondo' },
+            { cssVar: '--color-cart-empty-btn-text', sanityPath: 'themeOrdering.cartEmptyBtnText', label: 'Carrito - Btn Vacío Texto' },
+            { cssVar: '--color-cart-whatsapp-bg', sanityPath: 'themeOrdering.cartWhatsappBg', label: 'WhatsApp - Fondo' },
+            { cssVar: '--color-cart-whatsapp-text', sanityPath: 'themeOrdering.cartWhatsappText', label: 'WhatsApp - Texto' },
+            { cssVar: '--color-cart-whatsapp-icon', sanityPath: 'themeOrdering.cartWhatsappIcon', label: 'WhatsApp - Icono' },
+            // Quantity
+            { cssVar: '--color-quantity-bg', sanityPath: 'themeOrdering.quantityBg', label: 'Cantidad - Fondo' },
+            { cssVar: '--color-quantity-text', sanityPath: 'themeOrdering.quantityText', label: 'Cantidad - Texto' },
+            { cssVar: '--color-quantity-btn-bg', sanityPath: 'themeOrdering.quantityBtnBg', label: 'Cantidad - Btn Fondo' },
+            { cssVar: '--color-quantity-btn-text', sanityPath: 'themeOrdering.quantityBtnText', label: 'Cantidad - Btn Texto' },
+            // Product Cards
+            { cssVar: '--color-product-badge-bg', sanityPath: 'themeOrdering.productBadgeBg', label: 'Producto - Badge Fondo' },
+            { cssVar: '--color-product-badge-text', sanityPath: 'themeOrdering.productBadgeText', label: 'Producto - Badge Texto' },
+            { cssVar: '--color-product-add-btn-bg', sanityPath: 'themeOrdering.productAddBtnBg', label: 'Producto - Btn (+) Fondo' },
+            { cssVar: '--color-product-add-btn-border', sanityPath: 'themeOrdering.productAddBtnBorder', label: 'Producto - Btn (+) Borde' },
+            { cssVar: '--color-product-add-btn-text', sanityPath: 'themeOrdering.productAddBtnText', label: 'Producto - Btn (+) Texto' },
+            // Product Modal
+            { cssVar: '--color-product-modal-bg', sanityPath: 'themeOrdering.productModalBg', label: 'Modal - Fondo' },
+            { cssVar: '--color-product-modal-text', sanityPath: 'themeOrdering.productModalText', label: 'Modal - Texto' },
+            { cssVar: '--color-product-modal-btn-bg', sanityPath: 'themeOrdering.productModalBtnBg', label: 'Modal - Btn Agregar Fondo' },
+            { cssVar: '--color-product-modal-btn-text', sanityPath: 'themeOrdering.productModalBtnText', label: 'Modal - Btn Agregar Texto' },
+            { cssVar: '--color-product-extra-bg', sanityPath: 'themeOrdering.productExtraBg', label: 'Modal - Extra Fondo' },
+            { cssVar: '--color-product-extra-selected', sanityPath: 'themeOrdering.productExtraSelected', label: 'Modal - Extra Seleccionado' },
+            { cssVar: '--color-product-extra-text', sanityPath: 'themeOrdering.productExtraText', label: 'Modal - Extra Texto' },
+            // FAB
+            { cssVar: '--color-fab-bg', sanityPath: 'themeOrdering.fabBg', label: 'FAB - Fondo' },
+            { cssVar: '--color-fab-text', sanityPath: 'themeOrdering.fabText', label: 'FAB - Icono' },
+            { cssVar: '--color-fab-badge-bg', sanityPath: 'themeOrdering.fabBadgeBg', label: 'FAB - Badge Fondo' },
+            { cssVar: '--color-fab-badge-text', sanityPath: 'themeOrdering.fabBadgeText', label: 'FAB - Badge Texto' },
+            // Fulfillment Modal
+            { cssVar: '--color-fulfillment-modal-bg', sanityPath: 'themeOrdering.fulfillmentModalBg', label: 'Modal Entrega - Fondo' },
+            { cssVar: '--color-fulfillment-option-bg', sanityPath: 'themeOrdering.fulfillmentOptionBg', label: 'Opción - Fondo' },
+            { cssVar: '--color-fulfillment-option-border', sanityPath: 'themeOrdering.fulfillmentOptionBorder', label: 'Opción - Borde' },
+            { cssVar: '--color-fulfillment-option-text', sanityPath: 'themeOrdering.fulfillmentOptionText', label: 'Opción - Texto' },
+            { cssVar: '--color-fulfillment-option-hover-bg', sanityPath: 'themeOrdering.fulfillmentOptionHoverBg', label: 'Opción Hover - Fondo' },
+            { cssVar: '--color-fulfillment-option-hover-border', sanityPath: 'themeOrdering.fulfillmentOptionHoverBorder', label: 'Opción Hover - Borde' },
+            { cssVar: '--color-fulfillment-option-selected-bg', sanityPath: 'themeOrdering.fulfillmentOptionSelectedBg', label: 'Opción Selec. - Fondo' },
+            { cssVar: '--color-fulfillment-option-selected-border', sanityPath: 'themeOrdering.fulfillmentOptionSelectedBorder', label: 'Opción Selec. - Borde' },
+            { cssVar: '--color-fulfillment-option-selected-text', sanityPath: 'themeOrdering.fulfillmentOptionSelectedText', label: 'Opción Selec. - Texto' },
+            { cssVar: '--color-fulfillment-input-bg', sanityPath: 'themeOrdering.fulfillmentInputBg', label: 'Input Mesa - Fondo' },
+            { cssVar: '--color-fulfillment-input-border', sanityPath: 'themeOrdering.fulfillmentInputBorder', label: 'Input Mesa - Borde' },
+            { cssVar: '--color-fulfillment-input-text', sanityPath: 'themeOrdering.fulfillmentInputText', label: 'Input Mesa - Texto' },
+            { cssVar: '--color-fulfillment-confirm-btn-bg', sanityPath: 'themeOrdering.fulfillmentConfirmBtnBg', label: 'Btn Confirmar - Fondo' },
+            { cssVar: '--color-fulfillment-confirm-btn-text', sanityPath: 'themeOrdering.fulfillmentConfirmBtnText', label: 'Btn Confirmar - Texto' },
+            { cssVar: '--color-fulfillment-cancel-btn-border', sanityPath: 'themeOrdering.fulfillmentCancelBtnBorder', label: 'Btn Cancelar - Borde' },
+            { cssVar: '--color-fulfillment-cancel-btn-text', sanityPath: 'themeOrdering.fulfillmentCancelBtnText', label: 'Btn Cancelar - Texto' },
+        ],
+    },
+    {
+        id: 'productBuilder',
+        title: 'Arma tu Producto',
+        icon: '🔨',
+        colors: [
+            { cssVar: '--color-builder-card-bg', sanityPath: 'themeProductBuilder.cardBg', label: 'Tarjeta - Fondo' },
+            { cssVar: '--color-builder-card-border', sanityPath: 'themeProductBuilder.cardBorder', label: 'Tarjeta - Borde' },
+            { cssVar: '--color-builder-progress-active', sanityPath: 'themeProductBuilder.progressActive', label: 'Progreso - Activo' },
+            { cssVar: '--color-builder-progress-inactive', sanityPath: 'themeProductBuilder.progressInactive', label: 'Progreso - Inactivo' },
+            { cssVar: '--color-builder-step-indicator', sanityPath: 'themeProductBuilder.stepIndicatorText', label: 'Indicador Paso' },
+            { cssVar: '--color-builder-step-title', sanityPath: 'themeProductBuilder.stepTitle', label: 'Título Paso' },
+            { cssVar: '--color-builder-step-subtitle', sanityPath: 'themeProductBuilder.stepSubtitle', label: 'Subtítulo Paso' },
+            { cssVar: '--color-builder-option-bg', sanityPath: 'themeProductBuilder.optionBg', label: 'Opción - Fondo' },
+            { cssVar: '--color-builder-option-border', sanityPath: 'themeProductBuilder.optionBorder', label: 'Opción - Borde' },
+            { cssVar: '--color-builder-option-text', sanityPath: 'themeProductBuilder.optionText', label: 'Opción - Texto' },
+            { cssVar: '--color-builder-option-price', sanityPath: 'themeProductBuilder.optionPrice', label: 'Opción - Precio' },
+            { cssVar: '--color-builder-option-selected-bg', sanityPath: 'themeProductBuilder.optionSelectedBg', label: 'Opción Selec. - Fondo' },
+            { cssVar: '--color-builder-option-selected-border', sanityPath: 'themeProductBuilder.optionSelectedBorder', label: 'Opción Selec. - Borde' },
+            { cssVar: '--color-builder-option-check', sanityPath: 'themeProductBuilder.optionCheckIcon', label: 'Opción - Icono Check' },
+            { cssVar: '--color-builder-option-disabled-bg', sanityPath: 'themeProductBuilder.optionDisabledBg', label: 'Opción Disabled - Fondo' },
+            { cssVar: '--color-builder-option-disabled-border', sanityPath: 'themeProductBuilder.optionDisabledBorder', label: 'Opción Disabled - Borde' },
+            { cssVar: '--color-builder-footer-bg', sanityPath: 'themeProductBuilder.footerBg', label: 'Footer - Fondo' },
+            { cssVar: '--color-builder-footer-border', sanityPath: 'themeProductBuilder.footerBorder', label: 'Footer - Borde' },
+            { cssVar: '--color-builder-total-label', sanityPath: 'themeProductBuilder.totalLabel', label: 'Total - Etiqueta' },
+            { cssVar: '--color-builder-total-price', sanityPath: 'themeProductBuilder.totalPrice', label: 'Total - Precio' },
+            { cssVar: '--color-builder-cancel-bg', sanityPath: 'themeProductBuilder.cancelBtnBg', label: 'Btn Cancelar - Fondo' },
+            { cssVar: '--color-builder-cancel-text', sanityPath: 'themeProductBuilder.cancelBtnText', label: 'Btn Cancelar - Texto' },
+            { cssVar: '--color-builder-cancel-border', sanityPath: 'themeProductBuilder.cancelBtnBorder', label: 'Btn Cancelar - Borde' },
+            { cssVar: '--color-builder-next-bg', sanityPath: 'themeProductBuilder.nextBtnBg', label: 'Btn Siguiente - Fondo' },
+            { cssVar: '--color-builder-next-text', sanityPath: 'themeProductBuilder.nextBtnText', label: 'Btn Siguiente - Texto' },
+            { cssVar: '--color-builder-next-disabled-bg', sanityPath: 'themeProductBuilder.nextBtnDisabledBg', label: 'Btn Sig. Disabled - Fondo' },
+            { cssVar: '--color-builder-next-disabled-text', sanityPath: 'themeProductBuilder.nextBtnDisabledText', label: 'Btn Sig. Disabled - Texto' },
+        ],
+    },
+];
+
+// Utility to get all CSS variables as a flat array
+export function getAllCSSVariables(): ColorVariable[] {
+    return THEME_CATEGORIES.flatMap(cat => cat.colors);
+}
+
+// Utility to build CSS variable to Sanity path lookup
+export function getCSSToSanityMap(): Record<string, string> {
+    const map: Record<string, string> = {};
+    for (const cat of THEME_CATEGORIES) {
+        for (const color of cat.colors) {
+            map[color.cssVar] = color.sanityPath;
+        }
+    }
+    return map;
+}
+
+// Utility to build Sanity path to CSS variable lookup
+export function getSanityToCSSMap(): Record<string, string> {
+    const map: Record<string, string> = {};
+    for (const cat of THEME_CATEGORIES) {
+        for (const color of cat.colors) {
+            map[color.sanityPath] = color.cssVar;
+        }
+    }
+    return map;
+}
+
+// Convert flat colors object to nested Sanity structure
+export function colorsToSanityFormat(colors: Record<string, string>): Record<string, Record<string, string>> {
+    const result: Record<string, Record<string, string>> = {};
+    const cssToSanity = getCSSToSanityMap();
+
+    for (const [cssVar, value] of Object.entries(colors)) {
+        const sanityPath = cssToSanity[cssVar];
+        if (sanityPath && value) {
+            const [category, field] = sanityPath.split('.');
+            if (!result[category]) {
+                result[category] = {};
+            }
+            result[category][field] = value;
+        }
+    }
+
+    return result;
+}
+
+// sessionStorage key for theme persistence
+export const THEME_STORAGE_KEY = 'theme_editor_preview';

@@ -1,0 +1,49 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import { loadEnv } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
+import sanity from '@sanity/astro';
+import react from '@astrojs/react';
+import vercel from '@astrojs/vercel';
+
+// Load environment variables
+const env = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
+
+// https://astro.build/config
+export default defineConfig({
+  site: env.CLIENT_URL,
+
+  // Prefetch: carga módulos JS en paralelo para eliminar cadenas de dependencia críticas
+  prefetch: {
+    prefetchAll: true,      // Prefetch todos los links visibles
+    defaultStrategy: 'load' // Cargar inmediatamente al descubrir
+  },
+  vite: {
+    // @ts-ignore
+    plugins: [tailwindcss()],
+    define: {
+      // Expose environment variables to the client (including Sanity Studio)
+      'import.meta.env.SANITY_STUDIO_DEV_MODE': JSON.stringify(env.SANITY_STUDIO_DEV_MODE || 'false'),
+    },
+    ssr: {
+      noExternal: ['@magicmenu/ui']
+    }
+  },
+
+  server: {
+    port: 3000
+  },
+
+  adapter: vercel({}),
+
+  integrations: [
+    sanity({
+      projectId: '3j2kgs93',
+      dataset: 'production',
+      studioBasePath: '/admin',
+      useCdn: false,
+      apiVersion: '2025-11-30',
+    }),
+    react()
+  ]
+});

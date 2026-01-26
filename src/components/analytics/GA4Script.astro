@@ -1,0 +1,227 @@
+---
+export interface Props {
+    ga4Id?: string;
+    restaurantId?: string;
+}
+
+const { ga4Id, restaurantId } = Astro.props;
+
+// Only render if GA4 ID is provided
+if (!ga4Id) {
+    console.warn('GA4: No measurement ID provided');
+}
+
+// Extract id_cliente from restaurantId if available (characters 9-14)
+let idCliente = '';
+if (restaurantId && restaurantId.length >= 14) {
+    idCliente = 'C' + String(restaurantId.substring(9, 14));
+}
+
+const isDev = import.meta.env.DEV;
+---
+
+{ga4Id && (
+    <>
+        <!-- Google tag (gtag.js) -->
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`}></script>
+        <script is:inline define:vars={{ ga4Id, idCliente, isDev }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            window.gtag = gtag; // Explicitly assign to window for React components
+            gtag('js', new Date());
+            
+            // Configure GA4 with debug mode
+            gtag('config', ga4Id, {
+                'debug_mode': isDev
+            });
+            
+            // Set id_cliente as a global parameter for ALL events
+            // This will automatically attach to page_view, scroll, click, and custom events
+            if (idCliente) {
+                gtag('set', {
+                    'id_cliente': idCliente
+                });
+            }
+
+            /**
+             * Track menu item clicks with custom dimensions
+             * @param {string} slug - The menu item slug (e.g., "VECCSA00200001-reina-pepiada")
+             * @param {string} name - The menu item name
+             * @param {string} sectionName - The section name (e.g., "Arepas")
+             */
+            window.trackMenuClick = function(slug, name, sectionName) {
+                // Validate slug exists and has minimum length
+                if (!slug || typeof slug !== 'string') {
+                    if (isDev) console.warn('GA4: Invalid slug provided to trackMenuClick', { slug, name });
+                    return;
+                }
+
+                if (slug.length < 14) {
+                    if (isDev) console.warn('GA4: Slug too short (< 14 chars)', { slug, name });
+                    return;
+                }
+
+                // Fragment the first 14 characters of the slug
+                const masterId = slug.substring(0, 14);
+                const codigo_pais = String(masterId.substring(0, 2));
+                const codigo_ciudad = String(masterId.substring(2, 5));
+                const id_vendedor = String(masterId.substring(5, 9));
+                const id_cliente = String(masterId.substring(9, 14));
+
+                // Build event payload
+                // Note: Adding prefix to numeric-only IDs to prevent GA4 from converting to numbers
+                const eventPayload = {
+                    item_id: String(masterId),
+                    item_name: name,
+                    item_section: sectionName || 'General',   // Default to 'General' if not provided
+                    codigo_pais: codigo_pais,
+                    codigo_ciudad: codigo_ciudad,
+                    id_vendedor: id_vendedor,           // Alphanumeric, no prefix needed
+                    id_cliente: 'C' + id_cliente       // Prefix to preserve leading zeros
+                };
+
+
+
+                // Send event to GA4 with custom dimensions
+                gtag('event', 'select_item', eventPayload);
+            };
+
+            // Global click event delegation for data-track-click
+            // Captures clicks on elements with data-track-click attribute (social, location, etc.)
+            document.addEventListener('click', (e) => {
+                const target = e.target.closest('[data-track-click]');
+                if (target) {
+                    const eventName = target.dataset.trackClick;
+                    const destinationUrl = target.dataset.destinationUrl || target.href;
+                    const label = target.dataset.label;
+                    
+                    const clickLabel = String(label || 'n/a');
+
+
+
+                    gtag('event', eventName, {
+                        destination_url: destinationUrl,
+                        click_label: clickLabel
+                    });
+                }
+            });
+
+            // --- Source Detection & Session Context ---
+            const URL_PARAM = 'source';
+            const STORAGE_KEY = 'tumenu_visit_context';
+
+            function initVisitContext() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const sourceParam = urlParams.get(URL_PARAM);
+                const storedSource = localStorage.getItem(STORAGE_KEY);
+
+                if (isDev) console.log('GA4 [Source Check]', { url: sourceParam, stored: storedSource });
+
+                // Priority: 1. URL Param -> 2. Local Storage -> 3. Fallback 'direct'
+                if (sourceParam) {
+                    localStorage.setItem(STORAGE_KEY, sourceParam);
+                    if (isDev) console.log('GA4 [Source Set] URL ->', sourceParam);
+                } else if (!storedSource) {
+                    localStorage.setItem(STORAGE_KEY, 'direct');
+                    if (isDev) console.log('GA4 [Source Set] Fallback -> direct');
+                } else {
+                    if (isDev) console.log('GA4 [Source Kept] Storage ->', storedSource);
+                }
+            }
+
+            // Run immediately
+            initVisitContext();
+
+            function getVisitContext() {
+                return localStorage.getItem(STORAGE_KEY) || 'direct';
+            }
+
+            // --- GA4 E-commerce Utility ---
+            
+            /**
+             * Tracks standard GA4 E-commerce events
+             * @param {string} eventName - 'add_to_cart', 'begin_checkout', 'purchase'
+             * @param {Array} items - Array of CartItems (from store)
+             * @param {number} value - (Optional) Total value (required for purchase)
+             * @param {string} transactionId - (Optional) Unique ID (required for purchase)
+             */
+             window.trackOrderEvent = function(eventName, items, value, transactionId) {
+                if (!items || items.length === 0) return;
+
+                const visitContext = getVisitContext();
+                const currency = 'USD'; // Default or dynamic if available
+
+                // Extract global dimensions from the FIRST item (or restaurantId global if available)
+                // We use the first item's ID to extract location metadata, assuming all items are from same vendor
+                // If mixed vendors, this might need adjustment, but usually it's single vendor.
+                const firstId = items[0].productSlug || ''; 
+                // Fallback parsing logic similar to trackMenuClick
+                let codigo_pais = '', codigo_ciudad = '', id_vendedor = '', id_cliente = '';
+                
+                if (typeof firstId === 'string' && firstId.length >= 14) {
+                    const masterId = firstId.substring(0, 14);
+                    codigo_pais = String(masterId.substring(0, 2));
+                    codigo_ciudad = String(masterId.substring(2, 5));
+                    id_vendedor = String(masterId.substring(5, 9));
+                    id_cliente = 'C' + String(masterId.substring(9, 14));
+                }
+
+                // Map Items to GA4 Format
+                const ga4Items = items.map(item => {
+                    const masterId = item.productSlug && item.productSlug.length >= 14
+                        ? item.productSlug.substring(0, 14)
+                        : item.productSlug;
+
+                    const variant = item.extras 
+                        ? item.extras.map(e => e.name).join(', ')
+                        : '';
+
+                    return {
+                        item_id: String(masterId),
+                        item_name: item.name,
+                        price: item.unitPrice, // GA4 expects number
+                        quantity: item.quantity,
+                        item_variant: variant,
+                        item_category: item.sectionName || 'General'
+                    };
+                });
+
+                // Build Event Payload
+                const payload = {
+                    currency: currency,
+                    value: value !== undefined ? value : 0,
+                    items: ga4Items,
+                    // Custom Dimensions
+                    visit_context: visitContext,
+                    codigo_pais: codigo_pais,
+                    codigo_ciudad: codigo_ciudad,
+                    id_vendedor: id_vendedor,
+                    id_cliente: id_cliente
+                };
+
+                // Add Transaction ID only for purchase
+                if (eventName === 'purchase' && transactionId) {
+                    payload.transaction_id = transactionId;
+                }
+
+                gtag('event', eventName, payload);
+                if (isDev) console.log(`GA4 [${eventName}]`, payload);
+            };
+
+            // Navbar section selection tracking
+            // Waits for DOM content to ensure element exists
+            document.addEventListener('DOMContentLoaded', () => {
+                const sectionSelect = document.getElementById('section-select');
+                if (sectionSelect) {
+                    sectionSelect.addEventListener('change', (e) => {
+                        const sectionName = e.target.options[e.target.selectedIndex].text;
+                        gtag('event', 'navigation_section', {
+                            section_name: sectionName,
+                            visit_context: getVisitContext() // Add context to nav events too
+                        });
+                    });
+                }
+            });
+        </script>
+    </>
+)}
