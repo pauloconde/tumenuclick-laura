@@ -153,7 +153,7 @@ export default function ProductModal({
                         <div
                             className="
                 relative w-full max-w-lg 
-                bg-[var(--color-modal-bg)] 
+                bg-[var(--color-product-modal-bg)] 
                 rounded-2xl shadow-2xl 
                 flex flex-col 
                 max-h-[90vh] 
@@ -241,13 +241,15 @@ export default function ProductModal({
                                 p-3 rounded-lg
                                 border-2 transition-all
                                 ${isExtraSelected(extra.name)
-                                                                    ? 'border-[var(--color-navbar-select-border)] bg-[var(--color-navbar-select-border)]/20'
-                                                                    : 'border-white/20 hover:border-white/40'
+                                                                    ? 'border-[var(--color-product-extra-selected)] bg-[var(--color-product-extra-selected)]'
+                                                                    : 'border-[var(--color-product-extra-bg)] bg-[var(--color-product-extra-bg)] hover:brightness-110'
                                                                 }
                               `}
                                                         >
-                                                            <span className="text-sm text-[var(--color-product-extra-text)] text-left flex-1">{extra.name}</span>
-                                                            <div className="flex items-center gap-1 text-sm font-bold text-[var(--color-product-extra-text)] shrink-0">
+                                                            <span className={`text-sm text-left flex-1 ${isExtraSelected(extra.name) ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
+                                                                {extra.name}
+                                                            </span>
+                                                            <div className={`flex items-center gap-1 text-sm font-bold shrink-0 ${isExtraSelected(extra.name) ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
                                                                 {isExtraSelected(extra.name) ? (
                                                                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                                                                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -279,13 +281,15 @@ export default function ProductModal({
                                 p-3 rounded-lg
                                 border-2 transition-all
                                 ${isExtraSelected(extra.name)
-                                                                    ? 'border-[var(--color-navbar-select-border)] bg-[var(--color-navbar-select-border)]/20'
-                                                                    : 'border-white/20 hover:border-white/40'
+                                                                    ? 'border-[var(--color-product-extra-selected)] bg-[var(--color-product-extra-selected)]'
+                                                                    : 'border-[var(--color-product-extra-bg)] bg-[var(--color-product-extra-bg)] hover:brightness-110'
                                                                 }
                               `}
                                                         >
-                                                            <span className="text-sm text-white text-left flex-1">{extra.name}</span>
-                                                            <div className="flex items-center gap-1 text-sm font-bold text-[var(--color-text-price)] shrink-0">
+                                                            <span className={`text-sm text-left flex-1 ${isExtraSelected(extra.name) ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
+                                                                {extra.name}
+                                                            </span>
+                                                            <div className={`flex items-center gap-1 text-sm font-bold shrink-0 ${isExtraSelected(extra.name) ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
                                                                 {isExtraSelected(extra.name) ? (
                                                                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                                                                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -309,7 +313,7 @@ export default function ProductModal({
                 flex-shrink-0
                 p-3 sm:p-4
                 border-t border-white/10
-                bg-[var(--color-modal-bg)]
+                bg-[var(--color-product-modal-bg)]
                 flex items-center justify-between gap-3 sm:gap-4
               ">
                                 {/* Quantity Control - Hide if extras present (always 1) */}

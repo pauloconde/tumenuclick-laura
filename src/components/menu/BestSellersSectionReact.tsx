@@ -39,7 +39,7 @@ export default function BestSellersSectionReact({ menuData }: BestSellersSection
     return (
         <section className="bg-[var(--color-bestsellers-bg)] w-full pt-10 pb-8 px-4 md:px-6 lg:px-8 shadow-md">
             <div className="mb-3">
-                <h2 className="text-xl font-bold text-[var(--color-bestsellers-text-title)]">
+                <h2 className="text-xl font-bold text-[var(--color-bestsellers-text-title)]" style={{ fontFamily: 'var(--font-limelight)' }}>
                     {menuData.bestSellersTitlePlural || "Tus favoritos..."}
                 </h2>
             </div>

@@ -326,14 +326,45 @@ export function getSanityToCSSMap(): Record<string, string> {
     return map;
 }
 
+// Helper to normalize hex color codes (e.g., #fff -> #FFFFFF)
+function normalizeHexColor(value: string): string {
+    if (!value) return value;
+    let cleanValue = value.trim();
+
+    // Handle transparent keyword
+    if (cleanValue.toLowerCase() === 'transparent') {
+        return '#00000000';
+    }
+
+    // Ensure starts with #
+    if (!cleanValue.startsWith('#')) {
+        cleanValue = '#' + cleanValue;
+    }
+
+    // Expand short hex: #RGB -> #RRGGBB
+    if (/^#[0-9a-fA-F]{3}$/.test(cleanValue)) {
+        const r = cleanValue[1];
+        const g = cleanValue[2];
+        const b = cleanValue[3];
+        cleanValue = `#${r}${r}${g}${g}${b}${b}`;
+    }
+
+    // NOTE: We do NOT expand #RGBA (4 digits) as requested by user to "maintain without modifying values that include opacity".
+    // We strictly only fix the #RGB case which was causing issues.
+    // However, we still enforce uppercase for consistency.
+
+    return cleanValue.toUpperCase();
+}
+
 // Convert flat colors object to nested Sanity structure
 export function colorsToSanityFormat(colors: Record<string, string>): Record<string, Record<string, string>> {
     const result: Record<string, Record<string, string>> = {};
     const cssToSanity = getCSSToSanityMap();
 
-    for (const [cssVar, value] of Object.entries(colors)) {
+    for (const [cssVar, rawValue] of Object.entries(colors)) {
         const sanityPath = cssToSanity[cssVar];
-        if (sanityPath && value) {
+        if (sanityPath && rawValue) {
+            const value = normalizeHexColor(rawValue);
             const [category, field] = sanityPath.split('.');
             if (!result[category]) {
                 result[category] = {};

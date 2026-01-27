@@ -20,12 +20,12 @@ const { section, currencySymbol, priceDivider, bestSellersTitleSingular } =
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")}
 >
-    <h2 class="text-3xl font-bold text-text-section text-center mb-2">
+    <h2 class="text-xl font-bold text-text-section text-center mb-2">
         {section.title}
     </h2>
     {
         section.subtitle && (
-            <p class="text-md font-bold text-text-subtitle text-center mb-6">
+            <p class="text-xl font-bold text-text-section text-center mb-6">
                 {section.subtitle}
             </p>
         )

@@ -62,14 +62,12 @@ export default function MenuSectionReact({
 
     return (
         <section className="scroll-mt-24 pt-16" id={sectionId}>
-            <h2 className="text-3xl font-bold italic text-[var(--color-text-section)] text-center mb-2
-            
-            ">
+            <h2 className="text-[var(--color-text-section)] text-center mb-2" style={{ fontFamily: 'var(--font-limelight)' }}>
                 {section.title}
             </h2>
 
             {section.subtitle && (
-                <p className="text-md font-bold text-[var(--color-text-subtitle)] text-center mb-6">
+                <p className="text-xl font-bold text-white text-center mb-6">
                     {section.subtitle}
                 </p>
             )}

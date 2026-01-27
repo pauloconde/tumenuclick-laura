@@ -26,7 +26,10 @@ const bestSellers = menuData.sections
     bestSellers.length > 0 && (
         <section class="bg-bestsellers-bg w-full pt-10 pb-8 px-4 md:px-6 lg:px-8 shadow-md">
             <div class="mb-3">
-                <h2 class="text-xl font-bold text-bestsellers-text-title">
+                <h2
+                    class="font-bold text-bestsellers-text-title"
+                    style="font-family: var(--font-limelight)"
+                >
                     {menuData.bestSellersTitlePlural || "Tus favoritos..."}
                 </h2>
             </div>

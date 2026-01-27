@@ -37,9 +37,16 @@ export default function ColorInput({ variable, label, value, onChange }: ColorIn
     const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         let newValue = e.target.value;
 
-        // Auto-add # if not present
-        if (newValue && !newValue.startsWith('#')) {
-            newValue = '#' + newValue;
+        // Handle transparent keyword
+        if (newValue.toLowerCase() === 'transparent') {
+            newValue = '#00000000';
+        }
+        // Auto-add # if not present (but skip if typing "transparent")
+        else if (newValue && !newValue.startsWith('#') && newValue.toLowerCase() !== 'transparent') {
+            // Check if it looks like they are trying to type transparent
+            if (!'transparent'.startsWith(newValue.toLowerCase())) {
+                newValue = '#' + newValue;
+            }
         }
 
         setLocalValue(newValue);
@@ -48,7 +55,7 @@ export default function ColorInput({ variable, label, value, onChange }: ColorIn
             setIsValid(true);
             onChange(variable, newValue);
         } else {
-            setIsValid(newValue.length < 7);
+            setIsValid(newValue.length < 9); // Allow typing up to 8 chars + #
         }
     };
 

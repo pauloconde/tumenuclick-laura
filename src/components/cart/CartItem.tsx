@@ -69,7 +69,7 @@ export default function CartItem({ item, currency }: CartItemProps) {
                         size="sm"
                         showZero
                     />
-                    <span className="font-bold text-[var(--color-text-price)]">
+                    <span className="font-bold text-[var(--color-cart-item-price)]">
                         {currency}{subtotal.toFixed(2)}
                     </span>
                 </div>

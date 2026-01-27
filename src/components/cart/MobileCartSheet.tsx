@@ -174,8 +174,8 @@ export default function MobileCartSheet({
                             <div className="p-4 border-t border-white/10 space-y-3">
                                 {/* Total */}
                                 <div className="flex justify-between items-center">
-                                    <span className="text-lg text-white/70">Total</span>
-                                    <span className="text-2xl font-bold text-[var(--color-text-title)]">
+                                    <span className="text-lg text-[var(--color-cart-total-price)]">Total</span>
+                                    <span className="text-2xl font-bold text-[var(--color-cart-total-price)]">
                                         {currency}{total.toFixed(2)}
                                     </span>
                                 </div>

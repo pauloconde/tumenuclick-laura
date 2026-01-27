@@ -238,7 +238,7 @@ export default function ThemeEditorPanel() {
             flexDirection: 'column',
             backgroundColor: '#0d1117',
             color: '#e6edf3',
-            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif',
+            fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif',
             fontSize: '14px',
         }}>
             {/* Header */}

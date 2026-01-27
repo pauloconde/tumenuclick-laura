@@ -162,8 +162,8 @@ export default function DesktopCartSidebar({ currency, phone, restaurantName, wh
                             <div className="p-4 border-t border-[var(--color-extras-border)] space-y-4">
                                 {/* Total */}
                                 <div className="flex justify-between items-center">
-                                    <span className="text-lg text-[var(--color-text-subtitle)]/70">Total</span>
-                                    <span className="text-2xl font-bold text-[var(--color-text-title)]">
+                                    <span className="text-lg text-[var(--color-cart-total-price)]/70">Total</span>
+                                    <span className="text-2xl font-bold text-[var(--color-cart-total-price)]">
                                         {currency}{total.toFixed(2)}
                                     </span>
                                 </div>
