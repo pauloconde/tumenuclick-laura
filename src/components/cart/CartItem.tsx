@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import type { CartItem as CartItemType } from '../../stores/cartStore';
 import { calculateItemSubtotal, incrementQuantity, decrementQuantity, removeFromCart } from '../../stores/cartStore';
 import QuantityControl from './QuantityControl';
+import { formatProductTitle } from '../../lib/stringUtils';
 
 interface CartItemProps {
     item: CartItemType;
@@ -14,6 +15,7 @@ interface CartItemProps {
 
 export default function CartItem({ item, currency }: CartItemProps) {
     const subtotal = calculateItemSubtotal(item);
+    const formattedName = formatProductTitle(item.name);
 
     return (
         <motion.div
@@ -27,7 +29,7 @@ export default function CartItem({ item, currency }: CartItemProps) {
             {item.imageUrl && (
                 <img
                     src={item.imageUrl}
-                    alt={item.name}
+                    alt={formattedName}
                     className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
                     loading="lazy"
                     decoding="async"
@@ -38,7 +40,7 @@ export default function CartItem({ item, currency }: CartItemProps) {
             <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-start gap-2">
                     <h4 className="font-bold text-[var(--color-text-title)] truncate">
-                        {item.name}
+                        {formattedName}
                     </h4>
                     <button
                         onClick={() => removeFromCart(item.uniqueId)}

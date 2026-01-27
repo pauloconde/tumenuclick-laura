@@ -136,20 +136,43 @@ export default function ColorInput({ variable, label, value, onChange }: ColorIn
                 </div>
             </div>
 
-            {/* Label */}
-            <span
+            {/* Label and Variable */}
+            <div
                 style={{
                     flex: 1,
-                    fontSize: '13px',
-                    color: '#c9d1d9',
                     overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
+                    minWidth: 0,
                 }}
-                title={label}
             >
-                {label}
-            </span>
+                <span
+                    style={{
+                        display: 'block',
+                        fontSize: '13px',
+                        color: '#c9d1d9',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                    }}
+                    title={label}
+                >
+                    {label}
+                </span>
+                <span
+                    style={{
+                        display: 'block',
+                        fontSize: '10px',
+                        color: '#8b949e',
+                        fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        marginTop: '2px',
+                    }}
+                    title={variable}
+                >
+                    {variable}
+                </span>
+            </div>
 
             {/* Hex input */}
             <input

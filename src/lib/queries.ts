@@ -50,7 +50,15 @@ const menuDataQuery = `{
         alt,
         available,
         bestSeller,
-        bestSellersOrder
+        bestSellersOrder,
+        optionGroups[]{
+          title,
+          options[]{
+            name,
+            price,
+            isDefault
+          }
+        }
       }
     },
     sections[]{
@@ -69,7 +77,15 @@ const menuDataQuery = `{
         alt,
         available,
         bestSeller,
-        bestSellersOrder
+        bestSellersOrder,
+        optionGroups[]{
+          title,
+          options[]{
+            name,
+            price,
+            isDefault
+          }
+        }
       },
       extras1[]{
         name,
@@ -81,6 +97,18 @@ const menuDataQuery = `{
       },
       extras1title,
       extras2title,
+      options1title,
+      options1[]{
+        name,
+        price,
+        isDefault
+      },
+      options2title,
+      options2[]{
+        name,
+        price,
+        isDefault
+      },
       // productBuilder fields
       "slug": slug.current,
       description,

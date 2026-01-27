@@ -5,6 +5,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useStore } from '@nanostores/react';
+import { formatProductTitle } from '../../lib/stringUtils';
 import { $isOrderMode } from '../../stores/orderModeStore';
 import {
     addToCart,
@@ -32,6 +33,10 @@ interface ProductCardProps {
         imgSrc?: string;
         alt?: string;
         bestSeller?: boolean;
+        optionGroups?: {
+            title: string;
+            options: { name: string; price: string; isDefault?: boolean }[];
+        }[];
     };
     sectionName: string;
     currencySymbol: string;
@@ -44,6 +49,10 @@ interface ProductCardProps {
         extras2?: ProductExtra[];
         extras1title?: string;
         extras2title?: string;
+        options1?: { name: string; price: string; isDefault?: boolean }[];
+        options2?: { name: string; price: string; isDefault?: boolean }[];
+        options1title?: string;
+        options2title?: string;
     };
     onOpenModal: (data: any) => void;
 }
@@ -60,16 +69,23 @@ export default function ProductCard({
     const isOrderMode = useStore($isOrderMode);
     const cart = useStore($cart);
 
+    // Normalize title
+    const formattedName = formatProductTitle(item.name);
+
     // Check if product has extras (complex product)
-    const hasExtras = sectionExtras && (
+    const hasExtras = (sectionExtras && (
         (sectionExtras.extras1 && sectionExtras.extras1.length > 0) ||
-        (sectionExtras.extras2 && sectionExtras.extras2.length > 0)
-    );
+        (sectionExtras.extras2 && sectionExtras.extras2.length > 0) ||
+        (sectionExtras.options1 && sectionExtras.options1.length > 0) ||
+        (sectionExtras.options2 && sectionExtras.options2.length > 0)
+    )) || (item.optionGroups && item.optionGroups.length > 0);
 
     // Parse base price
     const basePrice = parseFloat(item.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
 
     // Get quantity in cart for this specific product variant (without extras)
+    // Note: quantityInCart only tracks the *base* item without modifications if we pass empty array
+    // This display might be misleading for products with options, but acceptable for list view
     const simpleUniqueId = generateUniqueId(item.slug || item.name, []);
     const quantityInCart = cart.find(i => i.uniqueId === simpleUniqueId)?.quantity || 0;
 
@@ -79,7 +95,7 @@ export default function ProductCard({
     // Handle click on image/title area - opens modal
     const handleDetailClick = () => {
         onOpenModal({
-            name: item.name,
+            name: formattedName,
             slug: item.slug,
             price: item.price,
             price2: item.price2,
@@ -88,7 +104,8 @@ export default function ProductCard({
             currency: currencySymbol,
             bestSeller: item.bestSeller,
             section: sectionName,
-            sectionExtras
+            sectionExtras,
+            optionGroups: item.optionGroups
         });
     };
 
@@ -105,7 +122,7 @@ export default function ProductCard({
         // Simple product - add directly to cart
         addToCart({
             productSlug: item.slug || item.name,
-            name: item.name,
+            name: formattedName,
             unitPrice: basePrice,
             extras: [],
             sectionName,
@@ -127,7 +144,7 @@ export default function ProductCard({
 
     // Prepare data attributes for vanilla DishModal (used when !isOrderMode)
     const vanillaModalAttributes = !isOrderMode ? {
-        'data-name': item.name,
+        'data-name': formattedName,
         'data-slug': item.slug,
         'data-price': item.price,
         'data-price2': item.price2,
@@ -172,7 +189,7 @@ export default function ProductCard({
                 className="relative flex-shrink-0"
             >
                 <img
-                    alt={item.alt || item.name}
+                    alt={item.alt || formattedName}
                     className="w-24 h-24 object-cover rounded-lg"
                     src={imageUrl}
                     loading="lazy"
@@ -206,7 +223,7 @@ export default function ProductCard({
             <div className="flex-grow">
                 <div className="flex justify-between items-start">
                     <h3 className="font-bold text-lg text-[var(--color-text-title)]">
-                        {item.name}
+                        {formattedName}
                     </h3>
                     <p className="font-bold text-[var(--color-text-price)] ml-2 flex-shrink-0">
                         {currencySymbol}{item.price}

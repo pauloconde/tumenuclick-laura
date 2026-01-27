@@ -31,6 +31,16 @@ interface Section {
     extras2?: Extra[];
     extras1title?: string;
     extras2title?: string;
+    options1?: OptionItem[];
+    options2?: OptionItem[];
+    options1title?: string;
+    options2title?: string;
+}
+
+interface OptionItem {
+    name: string;
+    price: string;
+    isDefault?: boolean;
 }
 
 interface MenuSectionReactProps {
@@ -46,12 +56,17 @@ export default function MenuSectionReact({
     priceDivider,
     bestSellersTitleSingular
 }: MenuSectionReactProps) {
-    // Section extras to pass to each product
+    // Section extras and options to pass to each product
     const sectionExtras = {
         extras1: section.extras1,
         extras2: section.extras2,
         extras1title: section.extras1title,
-        extras2title: section.extras2title
+        extras2title: section.extras2title,
+        // Add options data
+        options1: section.options1,
+        options2: section.options2,
+        options1title: section.options1title,
+        options2title: section.options2title
     };
 
     const sectionId = section.title

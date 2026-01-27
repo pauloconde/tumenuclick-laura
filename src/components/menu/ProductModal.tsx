@@ -6,10 +6,21 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { addToCart } from '../../stores/cartStore';
 import type { CartExtra } from '../../stores/cartStore';
 import QuantityControl from '../cart/QuantityControl';
-
+import { formatProductTitle } from '../../lib/stringUtils';
 interface Extra {
     name: string;
     price: string;
+}
+
+interface OptionItem {
+    name: string;
+    price: string;
+    isDefault?: boolean;
+}
+
+interface OptionGroup {
+    title: string;
+    options: OptionItem[];
 }
 
 interface SectionExtras {
@@ -17,6 +28,10 @@ interface SectionExtras {
     extras2?: Extra[];
     extras1title?: string;
     extras2title?: string;
+    options1?: OptionItem[];
+    options2?: OptionItem[];
+    options1title?: string;
+    options2title?: string;
 }
 
 interface ProductData {
@@ -30,6 +45,7 @@ interface ProductData {
     bestSeller?: boolean;
     section: string;
     sectionExtras?: SectionExtras;
+    optionGroups?: OptionGroup[];
 }
 
 interface ProductModalProps {
@@ -48,13 +64,51 @@ export default function ProductModal({
     bestSellerLabel = 'Favorito'
 }: ProductModalProps) {
     const [selectedExtras, setSelectedExtras] = useState<CartExtra[]>([]);
+    const [selectedOptions, setSelectedOptions] = useState<Record<string, CartExtra>>({});
     const [quantity, setQuantity] = useState(1);
 
-    // Reset state when modal opens with new product
+    // Initial State Setup
     useEffect(() => {
         if (isOpen && product) {
             setSelectedExtras([]);
             setQuantity(1);
+
+            // Initialize default options
+            const initialOptions: Record<string, CartExtra> = {};
+
+            // Helper to set default option for a group
+            const setDefault = (groupTitle: string, options: OptionItem[]) => {
+                if (!options || options.length === 0) return;
+
+                // Find default or use first item
+                let defaultOption = options.find(o => o.isDefault);
+                if (!defaultOption && options.length > 0) {
+                    defaultOption = options[0];
+                }
+
+                if (defaultOption) {
+                    const price = parseFloat(defaultOption.price?.replace(/[^0-9.,-]/g, '').replace(',', '.') || '0');
+                    initialOptions[groupTitle] = {
+                        name: defaultOption.name,
+                        price: price
+                    };
+                }
+            };
+
+            // Process all sources of options
+            if (product.sectionExtras?.options1) {
+                setDefault(product.sectionExtras.options1title || 'Opciones', product.sectionExtras.options1);
+            }
+            if (product.sectionExtras?.options2) {
+                setDefault(product.sectionExtras.options2title || 'Más Opciones', product.sectionExtras.options2);
+            }
+            if (product.optionGroups) {
+                product.optionGroups.forEach(group => {
+                    setDefault(group.title, group.options);
+                });
+            }
+
+            setSelectedOptions(initialOptions);
         }
     }, [isOpen, product?.slug]);
 
@@ -64,11 +118,13 @@ export default function ProductModal({
         : 0;
 
     const extrasTotal = selectedExtras.reduce((sum, e) => sum + e.price, 0);
-    const itemTotal = (basePrice + extrasTotal) * quantity;
+    const optionsTotal = Object.values(selectedOptions).reduce((sum, o) => sum + o.price, 0);
+    const itemTotal = (basePrice + extrasTotal + optionsTotal) * quantity;
 
-    // Toggle extra selection
+    // Toggle extra selection (Multiple)
     const toggleExtra = useCallback((extra: Extra) => {
-        const price = parseFloat(extra.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
+        // Allow negative numbers by including '-' in the regex
+        const price = parseFloat(extra.price.replace(/[^0-9.,-]/g, '').replace(',', '.')) || 0;
 
         setSelectedExtras(prev => {
             const exists = prev.find(e => e.name === extra.name);
@@ -79,21 +135,54 @@ export default function ProductModal({
         });
     }, []);
 
-    // Check if an extra is selected
+    // Select option (Single per group)
+    const selectOption = useCallback((groupTitle: string, option: OptionItem) => {
+        // Allow negative numbers by including '-' in the regex
+        const price = parseFloat(option.price?.replace(/[^0-9.,-]/g, '').replace(',', '.') || '0');
+
+        setSelectedOptions(prev => ({
+            ...prev,
+            [groupTitle]: {
+                name: option.name,
+                price: price
+            }
+        }));
+    }, []);
+
     const isExtraSelected = (name: string) => {
         return selectedExtras.some(e => e.name === name);
+    };
+
+    const isOptionSelected = (groupTitle: string, optionName: string) => {
+        return selectedOptions[groupTitle]?.name === optionName;
+    };
+
+    // Helper to render price with sign
+    const renderPriceDiff = (priceStr: string) => {
+        if (!priceStr) return null;
+        const price = parseFloat(priceStr.replace(/[^0-9.,-]/g, '').replace(',', '.')) || 0;
+        if (price === 0) return null;
+
+        const sign = price > 0 ? '+' : '-';
+        return `${sign}${currency}${Math.abs(price).toFixed(2)}`;
     };
 
     // Handle add to cart
     const handleAddToCart = () => {
         if (!product) return;
 
+        // Combine extras and selected options into a single list for the cart
+        const allExtras = [
+            ...selectedExtras,
+            ...Object.values(selectedOptions)
+        ];
+
         addToCart(
             {
                 productSlug: product.slug || product.name,
                 name: product.name,
                 unitPrice: basePrice,
-                extras: selectedExtras,
+                extras: allExtras,
                 sectionName: product.section,
                 imageUrl: product.image
             },
@@ -125,6 +214,26 @@ export default function ProductModal({
         (product.sectionExtras.extras2 && product.sectionExtras.extras2.length > 0)
     );
 
+    // Collect all option groups for rendering
+    const allOptionGroups: OptionGroup[] = [];
+    if (product.sectionExtras?.options1?.length) {
+        allOptionGroups.push({
+            title: product.sectionExtras.options1title || 'Opciones',
+            options: product.sectionExtras.options1
+        });
+    }
+    if (product.sectionExtras?.options2?.length) {
+        allOptionGroups.push({
+            title: product.sectionExtras.options2title || 'Más Opciones',
+            options: product.sectionExtras.options2
+        });
+    }
+    if (product.optionGroups) {
+        allOptionGroups.push(...product.optionGroups);
+    }
+
+    const hasOptions = allOptionGroups.length > 0;
+
     return (
         <AnimatePresence>
             {isOpen && (
@@ -144,6 +253,7 @@ export default function ProductModal({
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 20 }}
                         transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+                        onClick={onClose}
                         className="
               fixed inset-0 z-[70]
               flex items-center justify-center
@@ -204,7 +314,7 @@ export default function ProductModal({
                             </div>
 
                             {/* Content */}
-                            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 sm:space-y-4">
+                            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-[var(--color-product-modal-text)]">
                                 {/* Price */}
                                 <div className="flex flex-wrap gap-2">
                                     <span className="px-4 py-2 bg-[var(--color-modal-price-bg)] text-[var(--color-modal-price-text)] font-bold rounded-full">
@@ -218,13 +328,67 @@ export default function ProductModal({
                                 </div>
 
                                 {/* Description */}
-                                <p className="text-[var(--color-modal-description,var(--color-text-subtitle))] leading-relaxed whitespace-pre-line">
+                                <p className="leading-relaxed whitespace-pre-line opacity-90">
                                     {product.description}
                                 </p>
 
-                                {/* Extras Selection */}
+                                {/* Options Selection (Single Select) */}
+                                {hasOptions && (
+                                    <div className={`
+                                        grid gap-6 
+                                        ${allOptionGroups.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}
+                                     `}>
+                                        {allOptionGroups.map((group, groupIdx) => (
+                                            <div key={groupIdx} className="flex flex-col h-full">
+                                                <h4 className="font-bold text-[var(--color-product-extra-text)] mb-3 sticky top-0 bg-[var(--color-product-modal-bg)] z-10 pb-1">
+                                                    {group.title}
+                                                </h4>
+                                                <div className="space-y-2">
+                                                    {group.options.map((option, optIdx) => (
+                                                        <button
+                                                            key={optIdx}
+                                                            onClick={() => selectOption(group.title, option)}
+                                                            className={`
+                                                                w-full flex justify-between items-center gap-2
+                                                                p-3 rounded-lg border-2 transition-all text-left
+                                                                ${isOptionSelected(group.title, option.name)
+                                                                    ? 'border-[var(--color-product-extra-selected)] bg-[var(--color-product-extra-selected)]'
+                                                                    : 'border-[var(--color-product-extra-bg)] bg-[var(--color-product-extra-bg)] hover:brightness-110'
+                                                                }
+                                                            `}
+                                                        >
+                                                            <div className="flex items-center gap-2 flex-1 min-w-0">
+                                                                <div className={`
+                                                                    w-4 h-4 rounded-full border flex items-center justify-center shrink-0
+                                                                    ${isOptionSelected(group.title, option.name)
+                                                                        ? 'border-white'
+                                                                        : 'border-[var(--color-product-extra-text)] opacity-50'
+                                                                    }
+                                                                `}>
+                                                                    {isOptionSelected(group.title, option.name) && (
+                                                                        <div className="w-2 h-2 rounded-full bg-white" />
+                                                                    )}
+                                                                </div>
+                                                                <span className={`text-sm truncate ${isOptionSelected(group.title, option.name) ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
+                                                                    {option.name}
+                                                                </span>
+                                                            </div>
+                                                            {option.price && (
+                                                                <span className={`text-sm font-bold shrink-0 ${isOptionSelected(group.title, option.name) ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
+                                                                    {renderPriceDiff(option.price)}
+                                                                </span>
+                                                            )}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {/* Extras Selection (Multi Select) */}
                                 {hasExtras && (
-                                    <div className="space-y-4 pt-4 border-t border-white/10">
+                                    <div className="space-y-6 pt-4 border-t border-white/10">
                                         {/* Extras Group 1 */}
                                         {product.sectionExtras?.extras1 && product.sectionExtras.extras1.length > 0 && (
                                             <div>
@@ -316,18 +480,17 @@ export default function ProductModal({
                 bg-[var(--color-product-modal-bg)]
                 flex items-center justify-between gap-3 sm:gap-4
               ">
-                                {/* Quantity Control - Hide if extras present (always 1) */}
-                                {!hasExtras && (
-                                    <div className="bg-white backdrop-blur-sm rounded-full px-1 py-1 shadow-sm">
-                                        <QuantityControl
-                                            quantity={quantity}
-                                            onIncrement={() => setQuantity(q => q + 1)}
-                                            onDecrement={() => setQuantity(q => Math.max(1, q - 1))}
-                                            showZero
-                                            numberClassName="!text-[var(--color-navbar-select-border)]"
-                                        />
-                                    </div>
-                                )}
+                                {/* Quantity Control - Hide if extras or options present? Usually 1 is safer for complex orders to avoid confusion, but users might want 2 identical custom burgers. Let's allowing quantity. */}
+
+                                <div className="bg-white backdrop-blur-sm rounded-full px-1 py-1 shadow-sm">
+                                    <QuantityControl
+                                        quantity={quantity}
+                                        onIncrement={() => setQuantity(q => q + 1)}
+                                        onDecrement={() => setQuantity(q => Math.max(1, q - 1))}
+                                        showZero
+                                        numberClassName="!text-[var(--color-product-modal-bg)]"
+                                    />
+                                </div>
 
                                 {/* Add to Order Button */}
                                 <motion.button
