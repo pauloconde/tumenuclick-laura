@@ -51,6 +51,8 @@ const menuDataQuery = `{
         available,
         bestSeller,
         bestSellersOrder,
+        isNew,
+        servings,
         optionGroups[]{
           title,
           options[]{
@@ -78,6 +80,8 @@ const menuDataQuery = `{
         available,
         bestSeller,
         bestSellersOrder,
+        isNew,
+        servings,
         optionGroups[]{
           title,
           options[]{
@@ -204,7 +208,9 @@ const bestSellersQuery = `*[_type == "menu" && _id == "menu"][0]{
     description,
     imgSrc,
     alt,
-    bestSellersOrder
+    bestSellersOrder,
+    isNew,
+    servings
   }
 }`;
 
