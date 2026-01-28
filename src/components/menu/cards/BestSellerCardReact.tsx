@@ -214,8 +214,8 @@ export default function BestSellerCardReact({
                                     flex items-center justify-center
                                     rounded-full
                                     border-2 border-[var(--color-navbar-select-border)]
-                                    text-[var(--color-navbar-select-border)]
-                                    bg-[var(--color-bestsellers-card-bg)]
+                                    text-[var(--color-bestsellers-card-bg)]
+                                    bg-[var(--color-bestsellers-text-title)]
                                     hover:bg-[var(--color-navbar-select-border)]
                                     hover:text-[var(--color-bg-main)]
                                     transition-colors duration-200
