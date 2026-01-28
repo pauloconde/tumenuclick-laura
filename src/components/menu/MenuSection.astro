@@ -6,7 +6,7 @@ interface Props {
     bestSellersTitleSingular: string;
 }
 
-import ItemCard from "./cards/ItemCard.astro";
+import ProductCard from "./cards/ProductCard.astro";
 
 const { section, currencySymbol, priceDivider, bestSellersTitleSingular } =
     Astro.props;
@@ -34,7 +34,7 @@ const { section, currencySymbol, priceDivider, bestSellersTitleSingular } =
         section.items && section.items.length > 0 && (
             <div class="grid grid-cols-1 md:grid-cols-2  lg:grid-cols-3 gap-10 lg:gap-25 md:gap-15">
                 {section.items.map((item: any) => (
-                    <ItemCard
+                    <ProductCard
                         item={item}
                         sectionName={section.title}
                         currencySymbol={currencySymbol}

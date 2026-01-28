@@ -1,5 +1,5 @@
 ---
-import BestsellerCard from "./cards/BestsellerCard.astro";
+import BestSellerCard from "./cards/BestSellerCard.astro";
 
 interface Props {
     menuData: any;
@@ -35,7 +35,7 @@ const bestSellers = menuData.sections
             </div>
             <div class="flex overflow-x-auto pb-4 space-x-4 scrollbar-bestsellers">
                 {bestSellers.map((item: any) => (
-                    <BestsellerCard
+                    <BestSellerCard
                         item={item}
                         currencySymbol={menuData.currencySymbol}
                         priceDivider={menuData.priceDivider}

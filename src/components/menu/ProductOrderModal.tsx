@@ -1,5 +1,5 @@
 /**
- * ProductModal - Transactional modal for product details and extras selection
+ * ProductOrderModal - Transactional modal for product details and extras selection (Order Mode)
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -56,7 +56,7 @@ interface ProductModalProps {
     bestSellerLabel?: string;
 }
 
-export default function ProductModal({
+export default function ProductOrderModal({
     isOpen,
     onClose,
     product,

@@ -20,7 +20,7 @@ interface HeroSectionProps {
     priceDivider: string;
 }
 
-export default function HeroSectionReact({
+export default function HeroSectionOrder({
     seasonalSpecials,
     currencySymbol,
     priceDivider
@@ -108,7 +108,7 @@ export default function HeroSectionReact({
         'data-section': seasonalSpecials.title || 'Especiales',
         className: `
             bg-seasonal-card-bg rounded-2xl shadow-xl overflow-hidden md:flex md:flex-row-reverse cursor-pointer relative group
-            dish-detail-trigger
+            product-detail-trigger
         `
     } : {
         className: `

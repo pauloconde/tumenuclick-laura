@@ -1,5 +1,5 @@
 /**
- * ProductBuilderSection - Interactive wizard for building customizable products
+ * ProductBuilderSectionOrder - Interactive wizard for building customizable products
  * ("Arma tu Perro/Pizza/Hamburguesa")
  * Only visible when order mode is ON
  * 
@@ -85,7 +85,7 @@ const shakeVariants = {
 // COMPONENT
 // ========================================
 
-export default function ProductBuilderSection({
+export default function ProductBuilderSectionOrder({
     title,
     description,
     basePrice,

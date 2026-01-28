@@ -1,10 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import MenuSectionReact from "../components/menu/MenuSectionReact";
-import ProductBuilderSection from "../components/menu/ProductBuilderSection";
+import MenuSectionOrder from "../components/menu/MenuSectionOrder";
+import ProductBuilderSectionOrder from "../components/menu/ProductBuilderSectionOrder";
 import ProductBuilderDisplay from "../components/menu/ProductBuilderDisplay";
-import BestSellersSectionReact from "../components/menu/BestSellersSectionReact";
-import HeroSectionReact from "../components/menu/HeroSectionReact";
+import BestSellersSectionOrder from "../components/menu/BestSellersSectionOrder";
+import HeroSectionOrder from "../components/menu/HeroSectionOrder";
 import SeasonalSection from "../components/menu/SeasonalSection.astro";
 import SplashScreen from "../components/layout/SplashScreen.astro";
 import { getMenuData } from "../lib/queries";
@@ -117,13 +117,13 @@ const logoOverlayUrl = brand?.logoOverlay
   keywords={brand?.keywords}
   menuData={menuData}
 >
-  <BestSellersSectionReact client:load menuData={menuData} />
+  <BestSellersSectionOrder client:load menuData={menuData} />
   {
     /* Show HeroSpecial only if there's exactly 1 seasonal item, otherwise show SeasonalSpecials scrollable section */
   }
   {
     seasonalItemsCount === 1 ? (
-      <HeroSectionReact
+      <HeroSectionOrder
         client:load
         seasonalSpecials={seasonalSpecials}
         currencySymbol={currencySymbol}
@@ -151,7 +151,7 @@ const logoOverlayUrl = brand?.logoOverlay
               steps={section.steps || []}
               currencySymbol={currencySymbol}
             />
-            <ProductBuilderSection
+            <ProductBuilderSectionOrder
               client:load
               title={section.title}
               description={section.description}
@@ -162,7 +162,7 @@ const logoOverlayUrl = brand?.logoOverlay
             />
           </>
         ) : (
-          <MenuSectionReact
+          <MenuSectionOrder
             client:visible
             section={section}
             currencySymbol={currencySymbol}

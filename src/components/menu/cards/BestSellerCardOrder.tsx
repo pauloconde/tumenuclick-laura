@@ -39,7 +39,7 @@ interface BestSellerCardProps {
     onOpenModal: (data: any) => void;
 }
 
-export default function BestSellerCardReact({
+export default function BestSellerCardOrder({
     item,
     currencySymbol,
     priceDivider,
@@ -98,7 +98,7 @@ export default function BestSellerCardReact({
 
         // For now, assume simple add. If it requires extras that we don't check here, 
         // the proper UX would be checking that data. 
-        // The DishModal usually handles "fetching" or finding the item data.
+        // The ProductDetailModal usually handles "fetching" or finding the item data.
 
         addToCart({
             productSlug: item.slug || item.name,
@@ -123,7 +123,7 @@ export default function BestSellerCardReact({
         decrementQuantity(simpleUniqueId);
     };
 
-    // Prepare attributes for vanilla DishModal when not in Order Mode
+    // Prepare attributes for vanilla ProductDetailModal when not in Order Mode
     const vanillaModalAttributes = !isOrderMode ? {
         'data-name': item.name,
         'data-slug': item.slug,
@@ -138,7 +138,7 @@ export default function BestSellerCardReact({
         'data-section': item.sectionName || 'Best Sellers',
         className: `
             bg-[var(--color-bestsellers-card-bg)] rounded-lg shadow-md p-2 cursor-pointer h-[240px] flex flex-col relative overflow-hidden
-            dish-detail-trigger
+            product-detail-trigger
         `
     } : {
         className: `

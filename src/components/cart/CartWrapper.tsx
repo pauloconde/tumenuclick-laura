@@ -7,7 +7,7 @@ import { useStore } from '@nanostores/react';
 import { $isOrderMode, enableOrderMode } from '../../stores/orderModeStore';
 import OrderFAB from './OrderFAB';
 import DesktopCartSidebar from './DesktopCartSidebar';
-import ProductModal from '../menu/ProductModal';
+import ProductOrderModal from '../menu/ProductOrderModal';
 import AnalyticsListener from '../analytics/AnalyticsListener';
 
 interface CartWrapperProps {
@@ -88,7 +88,7 @@ export default function CartWrapper({ currency, phone, restaurantName, whatsappB
             />
 
             {/* Product Modal */}
-            <ProductModal
+            <ProductOrderModal
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
                 product={modalProduct}

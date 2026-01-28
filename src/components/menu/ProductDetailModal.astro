@@ -3,13 +3,13 @@
 ---
 
 <div
-    id="dish-modal"
+    id="product-detail-modal"
     class="fixed inset-0 z-[60] hidden bg-modal-overlay flex items-center justify-center p-4 opacity-0 transition-opacity duration-300 backdrop-blur-sm"
     aria-hidden="true"
 >
     <!-- Close Button - Outside modal, top-right of screen -->
     <button
-        id="dish-modal-close"
+        id="product-detail-modal-close"
         class="absolute top-4 right-4 z-20 p-2 bg-modal-close-bg hover:bg-modal-close-hover rounded-full text-modal-close-icon transition-colors focus:outline-none md:top-6 md:right-6"
         aria-label="Cerrar detalle"
     >
@@ -30,11 +30,11 @@
 
     <div
         class="relative w-full max-w-lg bg-modal-bg rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
-        id="dish-modal-content"
+        id="product-detail-modal-content"
     >
         <!-- Share Button - Inside modal, top-right -->
         <button
-            id="dish-modal-share"
+            id="product-detail-modal-share"
             class="absolute top-4 right-4 z-10 p-2 bg-modal-close-bg hover:bg-modal-close-hover rounded-full text-modal-close-icon transition-colors focus:outline-none"
             aria-label="Compartir plato"
         >
@@ -57,7 +57,7 @@
         <!-- Image -->
         <div class="w-full relative flex-shrink-0">
             <img
-                id="dish-modal-img"
+                id="product-detail-modal-img"
                 src=""
                 alt=""
                 class="w-full h-auto object-cover"
@@ -70,12 +70,12 @@
             <div class="absolute bottom-4 left-4 right-4">
                 <div class="flex items-center gap-2 flex-wrap">
                     <h3
-                        id="dish-modal-title"
+                        id="product-detail-modal-title"
                         class="text-2xl font-bold text-white drop-shadow-md"
                     >
                     </h3>
                     <span
-                        id="dish-modal-badge"
+                        id="product-detail-modal-badge"
                         class="hidden items-center gap-1 px-2 py-1 bg-modal-price-bg text-modal-price-text text-xs font-bold rounded-full shadow-md"
                     >
                         <svg
@@ -88,7 +88,8 @@
                                 d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"
                             ></path>
                         </svg>
-                        <span id="dish-modal-badge-text" class="mr-2"></span>
+                        <span id="product-detail-modal-badge-text" class="mr-2"
+                        ></span>
                     </span>
                 </div>
             </div>
@@ -98,12 +99,15 @@
         <div
             class="p-6 overflow-y-auto custom-scrollbar text-[var(--color-product-modal-text)]"
         >
-            <div id="dish-modal-prices" class="flex flex-wrap gap-2 mb-4">
+            <div
+                id="product-detail-modal-prices"
+                class="flex flex-wrap gap-2 mb-4"
+            >
                 <!-- Prices will be injected here -->
             </div>
 
             <p
-                id="dish-modal-description"
+                id="product-detail-modal-description"
                 class="text-base leading-relaxed whitespace-pre-line opacity-90"
             >
             </p>
@@ -125,21 +129,27 @@
         function gtag(...args: any[]): void;
     }
 
-    const modal = document.getElementById("dish-modal");
-    const modalContent = document.getElementById("dish-modal-content");
-    const modalImg = document.getElementById("dish-modal-img");
-    const modalTitle = document.getElementById("dish-modal-title");
-    const modalDescription = document.getElementById("dish-modal-description");
-    const modalPrices = document.getElementById("dish-modal-prices");
-    const modalBadge = document.getElementById("dish-modal-badge");
-    const modalBadgeText = document.getElementById("dish-modal-badge-text");
-    const closeBtn = document.getElementById("dish-modal-close");
-    const shareBtn = document.getElementById("dish-modal-share");
+    const modal = document.getElementById("product-detail-modal");
+    const modalContent = document.getElementById(
+        "product-detail-modal-content",
+    );
+    const modalImg = document.getElementById("product-detail-modal-img");
+    const modalTitle = document.getElementById("product-detail-modal-title");
+    const modalDescription = document.getElementById(
+        "product-detail-modal-description",
+    );
+    const modalPrices = document.getElementById("product-detail-modal-prices");
+    const modalBadge = document.getElementById("product-detail-modal-badge");
+    const modalBadgeText = document.getElementById(
+        "product-detail-modal-badge-text",
+    );
+    const closeBtn = document.getElementById("product-detail-modal-close");
+    const shareBtn = document.getElementById("product-detail-modal-share");
 
     let isModalOpen = false;
     let currentSourceCard: any = null;
     let currentSourceImage: any = null;
-    let currentDishData: any = null;
+    let currentProductData: any = null;
 
     function openModal(
         data: any,
@@ -151,7 +161,7 @@
         // Store both for reverse animation on close
         currentSourceCard = sourceCard;
         currentSourceImage = sourceImage;
-        currentDishData = data; // Store dish data for sharing
+        currentProductData = data; // Store product data for sharing
 
         // Set content first
         if (modalImg && modalImg instanceof HTMLImageElement) {
@@ -366,17 +376,17 @@
         );
     }
 
-    async function shareDish() {
-        if (!currentDishData) return;
+    async function shareProduct() {
+        if (!currentProductData) return;
 
         // Check if Web Share API is supported
         if (!navigator.share) {
             // Fallback: copy to clipboard
             try {
-                const dishName = currentDishData.name || "Plato";
+                const productName = currentProductData.name || "Plato";
                 const shareUrl = window.location.href;
                 await navigator.clipboard.writeText(
-                    `${dishName} - ${shareUrl}`,
+                    `${productName} - ${shareUrl}`,
                 );
                 alert(
                     "Enlace copiado al portapapeles. ¡Compártelo donde quieras!",
@@ -388,45 +398,45 @@
         }
 
         try {
-            const dishName = currentDishData.name || "Plato";
-            const dishDescription = currentDishData.description || "";
-            const dishImageUrl = currentDishData.image || "";
-            const currency = currentDishData.currency || "$";
-            const dishSlug = currentDishData.slug || "";
+            const productName = currentProductData.name || "Plato";
+            const productDescription = currentProductData.description || "";
+            const productImageUrl = currentProductData.image || "";
+            const currency = currentProductData.currency || "$";
+            const productSlug = currentProductData.slug || "";
 
             // Build deep link URL with tracking
-            const shareUrl = `${window.location.origin}${window.location.pathname}?ref=dish_share#${dishSlug}`;
+            const shareUrl = `${window.location.origin}${window.location.pathname}?ref=product_share#${productSlug}`;
 
             // Build price text
             let priceText = "";
             const prices: string[] = [];
-            if (currentDishData.price)
-                prices.push(`${currency}${currentDishData.price}`);
-            if (currentDishData.price2)
-                prices.push(`${currency}${currentDishData.price2}`);
-            if (currentDishData.price3)
-                prices.push(`${currency}${currentDishData.price3}`);
+            if (currentProductData.price)
+                prices.push(`${currency}${currentProductData.price}`);
+            if (currentProductData.price2)
+                prices.push(`${currency}${currentProductData.price2}`);
+            if (currentProductData.price3)
+                prices.push(`${currency}${currentProductData.price3}`);
             if (prices.length > 0) {
                 priceText = `\n💰 ${prices.join(" | ")}`;
             }
 
             // Build formatted share text (like before)
-            const shareText = `🍽️ *${dishName}*${dishDescription ? `\n\n${dishDescription}` : ""}${priceText}\n\n📍 Ver menú completo:`;
+            const shareText = `🍽️ *${productName}*${productDescription ? `\n\n${productDescription}` : ""}${priceText}\n\n📍 Ver menú completo:`;
 
             // Base share data (text only fallback)
             let shareData: ShareData = {
-                title: dishName,
+                title: productName,
                 text: shareText,
                 url: shareUrl,
             };
 
             // Try to fetch the image via proxy
-            if (dishImageUrl) {
-                const fileName = dishName
+            if (productImageUrl) {
+                const fileName = productName
                     .replace(/[^a-z0-9]/gi, "_")
                     .toLowerCase();
                 const imageFile = await fetchImageViaProxy(
-                    dishImageUrl,
+                    productImageUrl,
                     fileName,
                 );
 
@@ -435,7 +445,7 @@
                     // WhatsApp ignores text when sharing files, but URL should still work
                     const shareDataWithFile: ShareData = {
                         files: [imageFile],
-                        title: dishName,
+                        title: productName,
                         text: shareText,
                         url: shareUrl,
                     };
@@ -448,7 +458,7 @@
                         if (isIOS()) {
                             shareData = {
                                 files: [imageFile],
-                                title: dishName,
+                                title: productName,
                             };
                         } else {
                             shareData = shareDataWithFile;
@@ -475,7 +485,7 @@
     // Event Listeners
     document.addEventListener("click", (e) => {
         const target = e.target as HTMLElement;
-        const trigger = target.closest(".dish-detail-trigger");
+        const trigger = target.closest(".product-detail-trigger");
 
         if (trigger && trigger instanceof HTMLElement) {
             e.preventDefault();
@@ -504,7 +514,7 @@
 
     closeBtn?.addEventListener("click", closeModal);
 
-    shareBtn?.addEventListener("click", shareDish);
+    shareBtn?.addEventListener("click", shareProduct);
 
     modal?.addEventListener("click", (e) => {
         if (e.target === modal) closeModal();
@@ -518,7 +528,7 @@
     function handleDeepLink() {
         const hash = window.location.hash.slice(1);
         if (hash) {
-            // Find the dish trigger with matching slug
+            // Find the product trigger with matching slug
             const trigger = document.querySelector(
                 `[data-slug="${hash}"]`,
             ) as HTMLElement;
@@ -533,12 +543,12 @@
                     });
 
                     // Track if coming from share
-                    if (window.location.search.includes("ref=dish_share")) {
-                        // Fire GA4 event for shared dish view
+                    if (window.location.search.includes("ref=product_share")) {
+                        // Fire GA4 event for shared product view
                         if (typeof gtag === "function") {
-                            gtag("event", "shared_dish_view", {
-                                dish_slug: hash,
-                                dish_name: trigger.dataset.name || hash,
+                            gtag("event", "shared_product_view", {
+                                product_slug: hash,
+                                product_name: trigger.dataset.name || hash,
                             });
                         }
                     }

@@ -1,12 +1,12 @@
 /**
- * ProductCard - Interactive product card with order mode support
- * Replaces ItemCard.astro for interactive functionality
+ * ProductCardOrder - Interactive product card with order mode support
+ * Used in Order Mode for transactional functionality
  */
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useStore } from '@nanostores/react';
-import { formatProductTitle } from '../../lib/stringUtils';
-import { $isOrderMode } from '../../stores/orderModeStore';
+import { formatProductTitle } from '../../../lib/stringUtils';
+import { $isOrderMode } from '../../../stores/orderModeStore';
 import {
     addToCart,
     incrementQuantity,
@@ -14,8 +14,8 @@ import {
     generateUniqueId,
     getTotalQuantityBySlug,
     $cart
-} from '../../stores/cartStore';
-import QuantityControl from '../cart/QuantityControl';
+} from '../../../stores/cartStore';
+import QuantityControl from '../../cart/QuantityControl';
 
 interface ProductExtra {
     name: string;
@@ -57,7 +57,7 @@ interface ProductCardProps {
     onOpenModal: (data: any) => void;
 }
 
-export default function ProductCard({
+export default function ProductCardOrder({
     item,
     sectionName,
     currencySymbol,
@@ -142,7 +142,7 @@ export default function ProductCard({
         decrementQuantity(simpleUniqueId);
     };
 
-    // Prepare data attributes for vanilla DishModal (used when !isOrderMode)
+    // Prepare data attributes for vanilla ProductDetailModal (used when !isOrderMode)
     const vanillaModalAttributes = !isOrderMode ? {
         'data-name': formattedName,
         'data-slug': item.slug,
@@ -161,7 +161,7 @@ export default function ProductCard({
             p-3 rounded-xl
             relative
             group
-            dish-detail-trigger
+            product-detail-trigger
         `
     } : {
         className: `

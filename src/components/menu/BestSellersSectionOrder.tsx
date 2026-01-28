@@ -1,12 +1,12 @@
 import React, { useMemo } from 'react';
-import BestSellerCardReact from './cards/BestSellerCardReact';
+import BestSellerCardOrder from './cards/BestSellerCardOrder';
 import { openProductModal } from '../cart/CartWrapper';
 
 interface BestSellersSectionProps {
     menuData: any;
 }
 
-export default function BestSellersSectionReact({ menuData }: BestSellersSectionProps) {
+export default function BestSellersSectionOrder({ menuData }: BestSellersSectionProps) {
     if (!menuData) return null;
 
     // Process bestsellers with extras context
@@ -45,7 +45,7 @@ export default function BestSellersSectionReact({ menuData }: BestSellersSection
             </div>
             <div className="flex overflow-x-auto pb-4 space-x-4 scrollbar-bestsellers">
                 {bestSellers.map((item: any) => (
-                    <BestSellerCardReact
+                    <BestSellerCardOrder
                         key={item.slug || item.name}
                         item={item}
                         currencySymbol={menuData.currencySymbol}

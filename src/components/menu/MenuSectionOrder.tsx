@@ -1,8 +1,8 @@
 /**
- * MenuSectionReact - React version of MenuSection for interactive product cards
+ * MenuSectionOrder - React version of MenuSection for interactive ordering
  */
 import React from 'react';
-import ProductCard from './ProductCard';
+import ProductCardOrder from './cards/ProductCardOrder';
 import { openProductModal } from '../cart/CartWrapper';
 
 interface Extra {
@@ -43,19 +43,19 @@ interface OptionItem {
     isDefault?: boolean;
 }
 
-interface MenuSectionReactProps {
+interface MenuSectionOrderProps {
     section: Section;
     currencySymbol: string;
     priceDivider: string;
     bestSellersTitleSingular: string;
 }
 
-export default function MenuSectionReact({
+export default function MenuSectionOrder({
     section,
     currencySymbol,
     priceDivider,
     bestSellersTitleSingular
-}: MenuSectionReactProps) {
+}: MenuSectionOrderProps) {
     // Section extras and options to pass to each product
     const sectionExtras = {
         extras1: section.extras1,
@@ -90,7 +90,7 @@ export default function MenuSectionReact({
             {section.items && section.items.length > 0 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-25 md:gap-15">
                     {section.items.map((item, idx) => (
-                        <ProductCard
+                        <ProductCardOrder
                             key={item.slug || `${section.title}-${idx}`}
                             item={item}
                             sectionName={section.title}
