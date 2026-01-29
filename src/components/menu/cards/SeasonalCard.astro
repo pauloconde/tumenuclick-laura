@@ -11,15 +11,17 @@ interface Props {
         alt: string;
         availability?: string;
         bestSeller?: boolean;
+        isNew?: boolean;
     };
     section?: string;
     currencySymbol: string;
     priceDivider: string;
+    newsTitleSingular?: string;
 }
 
 import { getImageUrl } from "../../../lib/imageUrl";
 
-const { item, section, currencySymbol, priceDivider } = Astro.props;
+const { item, section, currencySymbol, priceDivider, newsTitleSingular } = Astro.props;
 
 // Obtener URL de imagen (Sanity o local)
 const imageUrl = getImageUrl(item.imgSrc, 300);
@@ -38,6 +40,8 @@ const imageUrl = getImageUrl(item.imgSrc, 300);
         data-currency={currencySymbol}
         data-best-seller={item.bestSeller ? "true" : "false"}
         data-best-seller-label="Favorito"
+        data-is-new={item.isNew ? "true" : "false"}
+        data-new-label={newsTitleSingular || "Nuevo"}
         data-section={section}
     >
         <!-- Image first for better visual hierarchy -->

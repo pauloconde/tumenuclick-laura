@@ -48,13 +48,15 @@ interface MenuSectionOrderProps {
     currencySymbol: string;
     priceDivider: string;
     bestSellersTitleSingular: string;
+    newsTitleSingular?: string;
 }
 
 export default function MenuSectionOrder({
     section,
     currencySymbol,
     priceDivider,
-    bestSellersTitleSingular
+    bestSellersTitleSingular,
+    newsTitleSingular
 }: MenuSectionOrderProps) {
     // Section extras and options to pass to each product
     const sectionExtras = {
@@ -97,6 +99,7 @@ export default function MenuSectionOrder({
                             currencySymbol={currencySymbol}
                             priceDivider={priceDivider}
                             bestSellersTitleSingular={bestSellersTitleSingular}
+                            newsTitleSingular={newsTitleSingular}
                             imageUrl={item.imageUrl}
                             sectionExtras={sectionExtras}
                             onOpenModal={openProductModal}

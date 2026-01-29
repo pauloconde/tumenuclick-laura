@@ -4,12 +4,18 @@ interface Props {
     currencySymbol: string;
     priceDivider: string;
     bestSellersTitleSingular: string;
+    newsTitleSingular?: string;
 }
 
 import ProductCard from "./cards/ProductCard.astro";
 
-const { section, currencySymbol, priceDivider, bestSellersTitleSingular } =
-    Astro.props;
+const {
+    section,
+    currencySymbol,
+    priceDivider,
+    bestSellersTitleSingular,
+    newsTitleSingular,
+} = Astro.props;
 ---
 
 <section
@@ -40,6 +46,7 @@ const { section, currencySymbol, priceDivider, bestSellersTitleSingular } =
                         currencySymbol={currencySymbol}
                         priceDivider={priceDivider}
                         bestSellersTitleSingular={bestSellersTitleSingular}
+                        newsTitleSingular={newsTitleSingular}
                     />
                 ))}
             </div>

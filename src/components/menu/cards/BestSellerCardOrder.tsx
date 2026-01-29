@@ -24,6 +24,7 @@ interface BestSellerCardProps {
         imgSrc: any;
         alt?: string;
         bestSeller?: boolean;
+        isNew?: boolean;
         sectionExtras?: {
             extras1?: any[];
             extras2?: any[];
@@ -35,6 +36,7 @@ interface BestSellerCardProps {
     currencySymbol: string;
     priceDivider: string;
     bestSellersTitleSingular: string;
+    newsTitleSingular?: string;
     // Callbacks/Context
     onOpenModal: (data: any) => void;
 }
@@ -44,6 +46,7 @@ export default function BestSellerCardOrder({
     currencySymbol,
     priceDivider,
     bestSellersTitleSingular,
+    newsTitleSingular,
     onOpenModal
 }: BestSellerCardProps) {
     const isOrderMode = useStore($isOrderMode);
@@ -78,6 +81,7 @@ export default function BestSellerCardOrder({
             image: imageUrl,
             currency: currencySymbol,
             bestSeller: item.bestSeller,
+            isNew: item.isNew,
             section: item.sectionName,
             sectionExtras: item.sectionExtras
         });
@@ -135,14 +139,16 @@ export default function BestSellerCardOrder({
         'data-currency': currencySymbol,
         'data-best-seller': item.bestSeller ? "true" : "false",
         'data-best-seller-label': bestSellersTitleSingular || "Favorito",
+        'data-is-new': item.isNew ? "true" : "false",
+        'data-new-label': newsTitleSingular || "Nuevo",
         'data-section': item.sectionName || 'Best Sellers',
         className: `
-            bg-[var(--color-bestsellers-card-bg)] rounded-lg shadow-md p-2 cursor-pointer h-[240px] flex flex-col relative overflow-hidden
+            bg-[var(--color-bestsellers-card-bg)] rounded-lg shadow-md p-2 cursor-pointer h-[240px] flex flex-col relative
             product-detail-trigger
         `
     } : {
         className: `
-            bg-[var(--color-bestsellers-card-bg)] rounded-lg shadow-md p-2 cursor-pointer h-[240px] flex flex-col relative overflow-hidden
+            bg-[var(--color-bestsellers-card-bg)] rounded-lg shadow-md p-2 cursor-pointer h-[240px] flex flex-col relative
         `
     };
 
@@ -171,6 +177,26 @@ export default function BestSellerCardOrder({
 
 
                 </div>
+
+                {/* New badge */}
+                {item.isNew && (
+                    <span
+                        className="
+                            absolute -top-3 -right-3
+                            bg-[var(--color-new-badge-bg)]
+                            text-[var(--color-new-badge-text)]
+                            text-[0.65rem] font-bold
+                            px-1.5 py-0.5
+                            rounded-full
+                            uppercase tracking-wide
+                            shadow-sm
+                            z-10
+                        "
+                        style={{ boxShadow: '0 2px 4px rgba(0, 0, 0, 0.15)' }}
+                    >
+                        {newsTitleSingular || 'Nuevo'}
+                    </span>
+                )}
 
                 <div className="mt-auto flex justify-end items-center">
                     <p className="text-[var(--color-bestsellers-text-price)] text-right font-bold text-sm">

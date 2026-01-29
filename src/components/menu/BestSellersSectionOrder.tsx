@@ -43,7 +43,7 @@ export default function BestSellersSectionOrder({ menuData }: BestSellersSection
                     {menuData.bestSellersTitlePlural || "Tus favoritos..."}
                 </h2>
             </div>
-            <div className="flex overflow-x-auto pb-4 space-x-4 scrollbar-bestsellers">
+            <div className="flex overflow-x-auto pt-5 pb-4 px-1 space-x-4 scrollbar-bestsellers">
                 {bestSellers.map((item: any) => (
                     <BestSellerCardOrder
                         key={item.slug || item.name}
@@ -51,6 +51,7 @@ export default function BestSellersSectionOrder({ menuData }: BestSellersSection
                         currencySymbol={menuData.currencySymbol}
                         priceDivider={menuData.priceDivider}
                         bestSellersTitleSingular={menuData.bestSellersTitleSingular}
+                        newsTitleSingular={menuData.newsTitleSingular}
                         onOpenModal={(data) => {
                             // Merge the item data with section extras
                             openProductModal({

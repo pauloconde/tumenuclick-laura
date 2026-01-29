@@ -149,6 +149,8 @@ export interface ThemeColors {
         fabText?: string;
         fabBadgeBg?: string;
         fabBadgeText?: string;
+        newBadgeBg?: string;
+        newBadgeText?: string;
         fulfillmentModalBg?: string;
         fulfillmentOptionBg?: string;
         fulfillmentOptionBorder?: string;
@@ -392,6 +394,9 @@ export function generateCSSVariables(theme: ThemeColors): string {
         if (theme.themeOrdering.fabText) vars.push(`--color-fab-text: ${theme.themeOrdering.fabText};`);
         if (theme.themeOrdering.fabBadgeBg) vars.push(`--color-fab-badge-bg: ${theme.themeOrdering.fabBadgeBg};`);
         if (theme.themeOrdering.fabBadgeText) vars.push(`--color-fab-badge-text: ${theme.themeOrdering.fabBadgeText};`);
+        // New Badge
+        if (theme.themeOrdering.newBadgeBg) vars.push(`--color-new-badge-bg: ${theme.themeOrdering.newBadgeBg};`);
+        if (theme.themeOrdering.newBadgeText) vars.push(`--color-new-badge-text: ${theme.themeOrdering.newBadgeText};`);
 
         // Fulfillment Modal
         if (theme.themeOrdering.fulfillmentModalBg) vars.push(`--color-fulfillment-modal-bg: ${theme.themeOrdering.fulfillmentModalBg};`);

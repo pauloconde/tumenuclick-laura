@@ -33,6 +33,7 @@ interface ProductCardProps {
         imgSrc?: string;
         alt?: string;
         bestSeller?: boolean;
+        isNew?: boolean;
         optionGroups?: {
             title: string;
             options: { name: string; price: string; isDefault?: boolean }[];
@@ -42,6 +43,7 @@ interface ProductCardProps {
     currencySymbol: string;
     priceDivider: string;
     bestSellersTitleSingular: string;
+    newsTitleSingular?: string;
     imageUrl: string;
     // Section extras - if present, product is "complex"
     sectionExtras?: {
@@ -62,6 +64,7 @@ export default function ProductCardOrder({
     sectionName,
     currencySymbol,
     bestSellersTitleSingular,
+    newsTitleSingular,
     imageUrl,
     sectionExtras,
     onOpenModal
@@ -103,6 +106,7 @@ export default function ProductCardOrder({
             image: imageUrl,
             currency: currencySymbol,
             bestSeller: item.bestSeller,
+            isNew: item.isNew,
             section: sectionName,
             sectionExtras,
             optionGroups: item.optionGroups
@@ -199,20 +203,40 @@ export default function ProductCardOrder({
                     }}
                 />
 
+                {/* New badge - always visible when product is new */}
+                {item.isNew && (
+                    <span
+                        className="
+                            absolute -top-2 -right-2
+                            bg-[var(--color-new-badge-bg)]
+                            text-[var(--color-new-badge-text)]
+                            text-[0.65rem] font-bold
+                            px-1.5 py-0.5
+                            rounded-full
+                            uppercase tracking-wide
+                            shadow-sm
+                        "
+                        style={{ boxShadow: '0 2px 4px rgba(0, 0, 0, 0.15)' }}
+                    >
+                        {newsTitleSingular || 'Nuevo'}
+                    </span>
+                )}
+
                 {/* Order mode indicator - shows total for products with/without extras */}
                 {isOrderMode && totalQuantityInCart > 0 && (
                     <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
-                        className="
-              absolute -top-2 -right-2
-              w-6 h-6
-              bg-[var(--color-product-badge-bg)]
-              text-[var(--color-product-badge-text)]
-              text-xs font-bold
-              rounded-full
-              flex items-center justify-center
-            "
+                        className={`
+                            absolute -right-2
+                            w-6 h-6
+                            bg-[var(--color-product-badge-bg)]
+                            text-[var(--color-product-badge-text)]
+                            text-xs font-bold
+                            rounded-full
+                            flex items-center justify-center
+                            ${item.isNew ? '-bottom-2' : '-top-2'}
+                        `}
                     >
                         {totalQuantityInCart}
                     </motion.div>

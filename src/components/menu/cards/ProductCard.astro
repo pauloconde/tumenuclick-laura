@@ -13,6 +13,7 @@ interface MenuItemDetailedItem {
     imgSrc?: string;
     alt?: string;
     bestSeller?: boolean;
+    isNew?: boolean;
 }
 
 interface Props {
@@ -21,10 +22,11 @@ interface Props {
     currencySymbol: string;
     priceDivider: string;
     bestSellersTitleSingular: string;
+    newsTitleSingular?: string;
 }
 
 // 2. Extraer las propiedades
-const { item, sectionName, currencySymbol, priceDivider, bestSellersTitleSingular } = Astro.props;
+const { item, sectionName, currencySymbol, priceDivider, bestSellersTitleSingular, newsTitleSingular } = Astro.props;
 import { getImageUrl } from "../../../lib/imageUrl";
 
 // Obtener URL de imagen (Sanity o local)
@@ -43,16 +45,25 @@ const imageUrl = getImageUrl(item.imgSrc, 400);
     data-currency={currencySymbol}
     data-best-seller={item.bestSeller ? "true" : "false"}
     data-best-seller-label={bestSellersTitleSingular || "Favorito"}
+    data-is-new={item.isNew ? "true" : "false"}
+    data-new-label={newsTitleSingular || "Nuevo"}
     data-section={sectionName}
 >
-    <img
-        alt={item.alt || item.name}
-        class="w-24 h-24 object-cover rounded-lg flex-shrink-0"
-        src={imageUrl}
-        loading="lazy"
-        decoding="async"
-        onerror="this.onerror=null; this.src='/images/placeholder.svg';"
-    />
+    <div class="relative flex-shrink-0">
+        <img
+            alt={item.alt || item.name}
+            class="w-24 h-24 object-cover rounded-lg"
+            src={imageUrl}
+            loading="lazy"
+            decoding="async"
+            onerror="this.onerror=null; this.src='/images/placeholder.svg';"
+        />
+        {item.isNew && (
+            <span class="new-badge">
+                {newsTitleSingular || "Nuevo"}
+            </span>
+        )}
+    </div>
 
     <div class="flex-grow">
         <div class="flex justify-between items-start">
@@ -120,5 +131,21 @@ const imageUrl = getImageUrl(item.imgSrc, 400);
             background-color: color-mix(in srgb, var(--color-menu-item-bg) 100%, #fff 8%);
             /* box-shadow removed */
         }
+    }
+
+    /* Badge "Nuevo" para productos nuevos */
+    .new-badge {
+        position: absolute;
+        top: -0.5rem;
+        right: -0.5rem;
+        background-color: var(--color-new-badge-bg);
+        color: var(--color-new-badge-text);
+        font-size: 0.65rem;
+        font-weight: 700;
+        padding: 0.15rem 0.4rem;
+        border-radius: 9999px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
     }
 </style>

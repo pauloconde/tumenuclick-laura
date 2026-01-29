@@ -43,6 +43,7 @@ interface ProductData {
     image: string;
     currency: string;
     bestSeller?: boolean;
+    isNew?: boolean;
     section: string;
     sectionExtras?: SectionExtras;
     optionGroups?: OptionGroup[];
@@ -54,6 +55,7 @@ interface ProductModalProps {
     product: ProductData | null;
     currency: string;
     bestSellerLabel?: string;
+    newLabel?: string;
 }
 
 export default function ProductOrderModal({
@@ -61,7 +63,8 @@ export default function ProductOrderModal({
     onClose,
     product,
     currency,
-    bestSellerLabel = 'Favorito'
+    bestSellerLabel = 'Favorito',
+    newLabel = 'Nuevo'
 }: ProductModalProps) {
     const [selectedExtras, setSelectedExtras] = useState<CartExtra[]>([]);
     const [selectedOptions, setSelectedOptions] = useState<Record<string, CartExtra>>({});
@@ -302,14 +305,21 @@ export default function ProductOrderModal({
 
                                 {/* Title overlay on image */}
                                 <div className="absolute bottom-4 left-4 right-4">
-                                    <h3 className="text-2xl font-bold text-white drop-shadow-lg">
-                                        {product.name}
-                                    </h3>
-                                    {product.bestSeller && (
-                                        <span className="inline-flex items-center gap-1 mt-2 px-3 py-1 bg-[var(--color-modal-price-bg)] text-[var(--color-modal-price-text)] text-sm font-bold rounded-full">
-                                            ⭐ {bestSellerLabel}
-                                        </span>
-                                    )}
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <h3 className="text-2xl font-bold text-white drop-shadow-lg">
+                                            {product.name}
+                                        </h3>
+                                        {product.bestSeller && (
+                                            <span className="inline-flex items-center gap-1 px-3 py-1 bg-[var(--color-modal-price-bg)] text-[var(--color-modal-price-text)] text-sm font-bold rounded-full">
+                                                ⭐ {bestSellerLabel}
+                                            </span>
+                                        )}
+                                        {product.isNew && (
+                                            <span className="inline-flex items-center px-3 py-1 bg-[var(--color-new-badge-bg)] text-[var(--color-new-badge-text)] text-sm font-bold rounded-full uppercase tracking-wide">
+                                                {newLabel}
+                                            </span>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
 

@@ -17,6 +17,7 @@ interface CartWrapperProps {
     whatsappButtonText?: string;
     whatsappFooterText?: string;
     bestSellerLabel?: string;
+    newLabel?: string;
     logoUrl?: string;
     fulfillmentConfig: {
         hasDelivery: boolean;
@@ -34,7 +35,7 @@ export function openProductModal(data: any) {
     window.dispatchEvent(new CustomEvent(OPEN_MODAL_EVENT, { detail: data }));
 }
 
-export default function CartWrapper({ currency, phone, restaurantName, whatsappButtonText, whatsappFooterText, bestSellerLabel, logoUrl, fulfillmentConfig }: CartWrapperProps) {
+export default function CartWrapper({ currency, phone, restaurantName, whatsappButtonText, whatsappFooterText, bestSellerLabel, newLabel, logoUrl, fulfillmentConfig }: CartWrapperProps) {
     const [modalProduct, setModalProduct] = useState<any>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -94,6 +95,7 @@ export default function CartWrapper({ currency, phone, restaurantName, whatsappB
                 product={modalProduct}
                 currency={currency}
                 bestSellerLabel={bestSellerLabel}
+                newLabel={newLabel}
             />
         </>
     );

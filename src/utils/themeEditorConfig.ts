@@ -274,6 +274,8 @@ export const THEME_CATEGORIES: ThemeCategory[] = [
             { cssVar: '--color-fab-text', sanityPath: 'themeOrdering.fabText', label: 'FAB - Icono' },
             { cssVar: '--color-fab-badge-bg', sanityPath: 'themeOrdering.fabBadgeBg', label: 'FAB - Badge Fondo' },
             { cssVar: '--color-fab-badge-text', sanityPath: 'themeOrdering.fabBadgeText', label: 'FAB - Badge Texto' },
+            { cssVar: '--color-new-badge-bg', sanityPath: 'themeOrdering.newBadgeBg', label: 'Badge Nuevo - Fondo' },
+            { cssVar: '--color-new-badge-text', sanityPath: 'themeOrdering.newBadgeText', label: 'Badge Nuevo - Texto' },
         ],
     },
     {

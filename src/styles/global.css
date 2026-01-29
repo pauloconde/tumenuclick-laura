@@ -301,6 +301,12 @@
   /* Badge de cantidad */
   --color-product-badge-text: #ffffff;
   /* Texto del badge */
+
+  /* Badge de Nuevo */
+  --color-new-badge-bg: #f08118;
+  /* Fondo del badge "Nuevo" */
+  --color-new-badge-text: #ffffff;
+  /* Texto del badge "Nuevo" */
   --color-product-add-btn-bg: transparent;
   /* Fondo botón (+) */
   --color-product-add-btn-border: #f08118;

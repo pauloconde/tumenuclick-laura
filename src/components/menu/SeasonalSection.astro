@@ -5,9 +5,11 @@ interface Props {
     seasonalSpecials: any;
     currencySymbol: string;
     priceDivider: string;
+    newsTitleSingular?: string;
 }
 
-const { seasonalSpecials, currencySymbol, priceDivider } = Astro.props;
+const { seasonalSpecials, currencySymbol, priceDivider, newsTitleSingular } =
+    Astro.props;
 ---
 
 <section
@@ -31,6 +33,7 @@ const { seasonalSpecials, currencySymbol, priceDivider } = Astro.props;
                     section={seasonalSpecials.title}
                     currencySymbol={currencySymbol}
                     priceDivider={priceDivider}
+                    newsTitleSingular={newsTitleSingular}
                 />
             ))
         }

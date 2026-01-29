@@ -10,15 +10,17 @@ interface Props {
         imgSrc: string;
         alt: string;
         bestSeller?: boolean;
+        isNew?: boolean;
     };
     currencySymbol: string;
     priceDivider: string;
     bestSellersTitleSingular: string;
+    newsTitleSingular?: string;
 }
 
 import { getImageUrl } from "../../../lib/imageUrl";
 
-const { item, currencySymbol, priceDivider, bestSellersTitleSingular } = Astro.props;
+const { item, currencySymbol, priceDivider, bestSellersTitleSingular, newsTitleSingular } = Astro.props;
 
 // Obtener URL de imagen (Sanity o local)
 const imageUrl = getImageUrl(item.imgSrc, 300);
@@ -26,7 +28,7 @@ const imageUrl = getImageUrl(item.imgSrc, 300);
 
 <div class="flex-shrink-0 w-40">
     <div 
-        class="bg-bestsellers-card-bg rounded-lg shadow-md p-2 cursor-pointer product-detail-trigger transition-transform hover:scale-[1.02] h-[240px] flex flex-col"
+        class="bg-bestsellers-card-bg rounded-lg shadow-md p-2 cursor-pointer product-detail-trigger transition-transform hover:scale-[1.02] h-[240px] flex flex-col relative"
         data-name={item.name}
         data-slug={item.slug}
         data-price={item.price}
@@ -37,7 +39,17 @@ const imageUrl = getImageUrl(item.imgSrc, 300);
         data-currency={currencySymbol}
         data-best-seller={item.bestSeller ? "true" : "false"}
         data-best-seller-label={bestSellersTitleSingular || "Favorito"}
+        data-is-new={item.isNew ? "true" : "false"}
+        data-new-label={newsTitleSingular || "Nuevo"}
     >
+        {item.isNew && (
+            <span
+                class="absolute -top-3 -right-3 z-10 w-auto px-2 py-0.5 text-[0.65rem] font-bold rounded-full uppercase tracking-wide shadow-sm"
+                style="background-color: var(--color-new-badge-bg); color: var(--color-new-badge-text); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);"
+            >
+                {newsTitleSingular || "Nuevo"}
+            </span>
+        )}
         <h3 class="font-bold text-bestsellers-text-name line-clamp-2 min-h-[2.5rem] mb-2">{item.name}</h3>
         <img
             alt={item.alt || item.name}

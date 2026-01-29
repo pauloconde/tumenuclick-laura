@@ -91,6 +91,12 @@
                         <span id="product-detail-modal-badge-text" class="mr-2"
                         ></span>
                     </span>
+                    <span
+                        id="product-detail-modal-new-badge"
+                        class="hidden items-center px-2 py-1 text-xs font-bold rounded-full shadow-md uppercase tracking-wide"
+                        style="background-color: var(--color-new-badge-bg); color: var(--color-new-badge-text);"
+                    >
+                    </span>
                 </div>
             </div>
         </div>
@@ -143,6 +149,9 @@
     const modalBadgeText = document.getElementById(
         "product-detail-modal-badge-text",
     );
+    const modalNewBadge = document.getElementById(
+        "product-detail-modal-new-badge",
+    );
     const closeBtn = document.getElementById("product-detail-modal-close");
     const shareBtn = document.getElementById("product-detail-modal-share");
 
@@ -180,6 +189,18 @@
             } else {
                 modalBadge.classList.add("hidden");
                 modalBadge.classList.remove("flex");
+            }
+        }
+
+        // Show/hide new badge
+        if (modalNewBadge) {
+            if (data.isNew === "true") {
+                modalNewBadge.classList.remove("hidden");
+                modalNewBadge.classList.add("flex");
+                modalNewBadge.textContent = data.newLabel || "Nuevo";
+            } else {
+                modalNewBadge.classList.add("hidden");
+                modalNewBadge.classList.remove("flex");
             }
         }
 
@@ -501,6 +522,8 @@
                 currency: trigger.dataset.currency,
                 bestSeller: trigger.dataset.bestSeller,
                 bestSellerLabel: trigger.dataset.bestSellerLabel,
+                isNew: trigger.dataset.isNew,
+                newLabel: trigger.dataset.newLabel,
                 section: trigger.dataset.section, // Capture section name
             };
 

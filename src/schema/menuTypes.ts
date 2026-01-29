@@ -678,6 +678,10 @@ export const themeOrderingType = defineType({
     colorField('fabBadgeBg', 'FAB - Badge Fondo'),
     colorField('fabBadgeText', 'FAB - Badge Texto'),
 
+    // Badge "Nuevo"
+    colorField('newBadgeBg', 'Badge Nuevo - Fondo'),
+    colorField('newBadgeText', 'Badge Nuevo - Texto'),
+
     // Modal de Entrega (Fulfillment)
     colorField('fulfillmentModalBg', 'Modal Entrega - Fondo'),
     colorField('fulfillmentOptionBg', 'Opción - Fondo'),
@@ -882,5 +886,8 @@ export const menuType = defineType({
     }),
     defineField({ name: 'bestSellersTitleSingular', title: 'Título BestSeller Singular', type: 'string' }),
     defineField({ name: 'bestSellersTitlePlural', title: 'Título BestSellers Plural', type: 'string' }),
+    defineField({ name: 'showNewsSection', title: 'Mostrar Sección Nuevos', type: 'boolean', initialValue: false }),
+    defineField({ name: 'newsTitleSingular', title: 'Título Nuevo Singular', type: 'string' }),
+    defineField({ name: 'newsTitlePlural', title: 'Título Nuevos Plural', type: 'string' }),
   ],
 });
