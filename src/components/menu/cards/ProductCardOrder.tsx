@@ -16,6 +16,7 @@ import {
     $cart
 } from '../../../stores/cartStore';
 import QuantityControl from '../../cart/QuantityControl';
+import { ServingsBadge } from '../icons/ServingsIcon';
 
 interface ProductExtra {
     name: string;
@@ -34,6 +35,7 @@ interface ProductCardProps {
         alt?: string;
         bestSeller?: boolean;
         isNew?: boolean;
+        servings?: number;
         optionGroups?: {
             title: string;
             options: { name: string; price: string; isDefault?: boolean }[];
@@ -107,6 +109,7 @@ export default function ProductCardOrder({
             currency: currencySymbol,
             bestSeller: item.bestSeller,
             isNew: item.isNew,
+            servings: item.servings,
             section: sectionName,
             sectionExtras,
             optionGroups: item.optionGroups
@@ -158,6 +161,7 @@ export default function ProductCardOrder({
         'data-best-seller': item.bestSeller ? "true" : "false",
         'data-best-seller-label': bestSellersTitleSingular || "Favorito",
         'data-section': sectionName,
+        'data-servings': String(item.servings || 0),
         className: `
             menu-item-inner-highlight
             flex items-start space-x-4 
@@ -249,15 +253,22 @@ export default function ProductCardOrder({
                     <h3 className="font-bold text-lg text-[var(--color-text-title)]">
                         {formattedName}
                     </h3>
-                    <p className="font-bold text-[var(--color-text-price)] ml-2 flex-shrink-0">
-                        {currencySymbol}{item.price}
-                        {item.price2 && (
-                            <>
-                                <span className="ml-1 text-[var(--color-text-price)] h-4 inline-block align-middle border-l border-[var(--color-text-price)] opacity-40 mx-1"></span>
-                                {currencySymbol}{item.price2}
-                            </>
+                    <div className="flex flex-col items-end flex-shrink-0 ml-2">
+                        <p className="font-bold text-[var(--color-text-price)]">
+                            {currencySymbol}{item.price}
+                            {item.price2 && (
+                                <>
+                                    <span className="ml-1 text-[var(--color-text-price)] h-4 inline-block align-middle border-l border-[var(--color-text-price)] opacity-40 mx-1"></span>
+                                    {currencySymbol}{item.price2}
+                                </>
+                            )}
+                        </p>
+                        {item.servings && item.servings >= 2 && (
+                            <div className="mt-1">
+                                <ServingsBadge servings={item.servings} variant="card" showText={false} />
+                            </div>
                         )}
-                    </p>
+                    </div>
                 </div>
 
                 <p

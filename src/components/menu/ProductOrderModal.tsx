@@ -7,6 +7,7 @@ import { addToCart } from '../../stores/cartStore';
 import type { CartExtra } from '../../stores/cartStore';
 import QuantityControl from '../cart/QuantityControl';
 import { formatProductTitle } from '../../lib/stringUtils';
+import { ServingsBadge } from './icons/ServingsIcon';
 interface Extra {
     name: string;
     price: string;
@@ -44,6 +45,7 @@ interface ProductData {
     currency: string;
     bestSeller?: boolean;
     isNew?: boolean;
+    servings?: number;
     section: string;
     sectionExtras?: SectionExtras;
     optionGroups?: OptionGroup[];
@@ -336,6 +338,13 @@ export default function ProductOrderModal({
                                         </span>
                                     )}
                                 </div>
+
+                                {/* Servings badge */}
+                                {product.servings && product.servings >= 2 && (
+                                    <div>
+                                        <ServingsBadge servings={product.servings} />
+                                    </div>
+                                )}
 
                                 {/* Description */}
                                 <p className="leading-relaxed whitespace-pre-line opacity-90">

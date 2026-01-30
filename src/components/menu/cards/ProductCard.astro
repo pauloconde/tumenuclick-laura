@@ -14,6 +14,7 @@ interface MenuItemDetailedItem {
     alt?: string;
     bestSeller?: boolean;
     isNew?: boolean;
+    servings?: number;
 }
 
 interface Props {
@@ -28,9 +29,13 @@ interface Props {
 // 2. Extraer las propiedades
 const { item, sectionName, currencySymbol, priceDivider, bestSellersTitleSingular, newsTitleSingular } = Astro.props;
 import { getImageUrl } from "../../../lib/imageUrl";
+import { getServingsBadgeHtml } from "../icons/ServingsIcon";
 
 // Obtener URL de imagen (Sanity o local)
 const imageUrl = getImageUrl(item.imgSrc, 400);
+
+// Generar HTML del badge de porciones (solo icono para cards)
+const servingsBadgeHtml = getServingsBadgeHtml(item.servings || 0, false);
 ---
 
 <div 
@@ -48,6 +53,7 @@ const imageUrl = getImageUrl(item.imgSrc, 400);
     data-is-new={item.isNew ? "true" : "false"}
     data-new-label={newsTitleSingular || "Nuevo"}
     data-section={sectionName}
+    data-servings={String(item.servings || 0)}
 >
     <div class="relative flex-shrink-0">
         <img
@@ -67,30 +73,35 @@ const imageUrl = getImageUrl(item.imgSrc, 400);
 
     <div class="flex-grow">
         <div class="flex justify-between items-start">
-            <h3 class="font-bold text-lg text-text-title">{item.name}</h3>
-            <p class="font-bold text-text-price ml-2 flex-shrink-0">
-                {currencySymbol}{item.price}
-                {
-                    item.price2 && (
-                        <span class="ml-1">
-                            {priceDivider} 
-                        </span>
-                        <span class="ml-1">
-                            {currencySymbol}{item.price2}
-                        </span>
-                    )
-                }
-                {
-                    item.price3 && (
-                         <span class="ml-1">
-                            {priceDivider} 
-                        </span>
-                        <span class="ml-1">
-                            {currencySymbol}{item.price3}
-                        </span>
-                    )
-                }
-            </p>
+            <h3 class="font-bold text-lg text-text-title">
+                {item.name}
+            </h3>
+            <div class="flex flex-col items-end flex-shrink-0 ml-2">
+                <p class="font-bold text-text-price">
+                    {currencySymbol}{item.price}
+                    {
+                        item.price2 && (
+                            <span class="ml-1">
+                                {priceDivider} 
+                            </span>
+                            <span class="ml-1">
+                                {currencySymbol}{item.price2}
+                            </span>
+                        )
+                    }
+                    {
+                        item.price3 && (
+                             <span class="ml-1">
+                                {priceDivider} 
+                            </span>
+                            <span class="ml-1">
+                                {currencySymbol}{item.price3}
+                            </span>
+                        )
+                    }
+                </p>
+                {servingsBadgeHtml && <div class="mt-1"><Fragment set:html={servingsBadgeHtml} /></div>}
+            </div>
         </div>
 
         <p style="white-space: pre-line" class="text-text-subtitle text-sm mt-1">

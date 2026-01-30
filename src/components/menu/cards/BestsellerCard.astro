@@ -11,6 +11,7 @@ interface Props {
         alt: string;
         bestSeller?: boolean;
         isNew?: boolean;
+        servings?: number;
     };
     currencySymbol: string;
     priceDivider: string;
@@ -19,11 +20,15 @@ interface Props {
 }
 
 import { getImageUrl } from "../../../lib/imageUrl";
+import { getServingsIconHtml } from "../icons/ServingsIcon";
 
 const { item, currencySymbol, priceDivider, bestSellersTitleSingular, newsTitleSingular } = Astro.props;
 
 // Obtener URL de imagen (Sanity o local)
 const imageUrl = getImageUrl(item.imgSrc, 300);
+
+// Generar HTML del icono de porciones
+const servingsIconHtml = getServingsIconHtml(item.servings || 0);
 ---
 
 <div class="flex-shrink-0 w-40">
@@ -41,6 +46,7 @@ const imageUrl = getImageUrl(item.imgSrc, 300);
         data-best-seller-label={bestSellersTitleSingular || "Favorito"}
         data-is-new={item.isNew ? "true" : "false"}
         data-new-label={newsTitleSingular || "Nuevo"}
+        data-servings={String(item.servings || 0)}
     >
         {item.isNew && (
             <span
@@ -50,7 +56,10 @@ const imageUrl = getImageUrl(item.imgSrc, 300);
                 {newsTitleSingular || "Nuevo"}
             </span>
         )}
-        <h3 class="font-bold text-bestsellers-text-name line-clamp-2 min-h-[2.5rem] mb-2">{item.name}</h3>
+        <h3 class="font-bold text-bestsellers-text-name line-clamp-2 min-h-[2.5rem] mb-2 flex items-center gap-1">
+            {item.name}
+            {servingsIconHtml && <Fragment set:html={servingsIconHtml} />}
+        </h3>
         <img
             alt={item.alt || item.name}
             class="w-full h-32 object-cover rounded-md"

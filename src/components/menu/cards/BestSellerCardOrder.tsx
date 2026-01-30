@@ -11,6 +11,7 @@ import {
     $cart
 } from '../../../stores/cartStore';
 import QuantityControl from '../../cart/QuantityControl';
+import ServingsIcon from '../icons/ServingsIcon';
 import { getImageUrl } from '../../../lib/imageUrl';
 
 interface BestSellerCardProps {
@@ -25,6 +26,7 @@ interface BestSellerCardProps {
         alt?: string;
         bestSeller?: boolean;
         isNew?: boolean;
+        servings?: number;
         sectionExtras?: {
             extras1?: any[];
             extras2?: any[];
@@ -159,8 +161,11 @@ export default function BestSellerCardOrder({
                 {...vanillaModalAttributes}
                 onClick={isOrderMode ? handleDetailClick : undefined}
             >
-                <h3 className="font-bold text-[var(--color-bestsellers-text-name)] line-clamp-2 min-h-[2.5rem] mb-2 text-sm">
+                <h3 className="font-bold text-[var(--color-bestsellers-text-name)] line-clamp-2 min-h-[2.5rem] mb-2 text-sm flex items-center gap-1">
                     {item.name}
+                    {item.servings && item.servings >= 2 && (
+                        <ServingsIcon servings={item.servings} size="sm" className="opacity-70" />
+                    )}
                 </h3>
 
                 <div className="relative">
