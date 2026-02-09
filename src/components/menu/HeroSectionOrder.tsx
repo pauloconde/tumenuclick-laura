@@ -39,6 +39,7 @@ export default function HeroSectionOrder({
 
     const item = seasonalSpecials.items[0];
     const imageUrl = getImageUrl(item.imgSrc, 800);
+    const highResImageUrl = getImageUrl(item.imgSrc, 1080, { quality: 100 });
 
     // Check quantity in cart
     const simpleUniqueId = generateUniqueId(item.slug || item.name, []);
@@ -48,8 +49,9 @@ export default function HeroSectionOrder({
     const basePrice = parseFloat(item.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
 
     // Determine if we need modal (multiple prices or extras)
-    // Seasonal items usually don't have sectionExtras, but might have price2/price3
-    const hasMultiplePrices = item.price2 || item.price3;
+    // Seasonal items usually don't have sectionExtras, but might have price2/price3, or item-specific extras/options
+    const hasExtras = (item.extras && item.extras.length > 0) || (item.optionGroups && item.optionGroups.length > 0);
+    const requiresModal = item.price2 || item.price3 || hasExtras;
 
     const handleDetailClick = () => {
         openProductModal({
@@ -59,16 +61,24 @@ export default function HeroSectionOrder({
             price2: item.price2,
             price3: item.price3,
             description: item.description,
-            image: imageUrl,
+            image: getImageUrl(item.imgSrc, 1080, { quality: 100 }),
+            placeholderImage: imageUrl,
             currency: currencySymbol,
             section: seasonalSpecials.title,
-            availability: item.availability
+            availability: item.availability,
+            extras: item.extras,
+            extrasMin: item.extrasMin,
+            extrasIncluded: item.extrasIncluded,
+            extrasMax: item.extrasMax,
+            extrasTitleSingular: item.extrasTitleSingular,
+            extrasTitlePlural: item.extrasTitlePlural,
+            optionGroups: item.optionGroups
         });
     };
 
     const handleQuickAdd = (e: React.MouseEvent) => {
         e.stopPropagation();
-        if (hasMultiplePrices) {
+        if (requiresModal) {
             handleDetailClick();
             return;
         }
@@ -84,7 +94,7 @@ export default function HeroSectionOrder({
     };
 
     const handleIncrement = () => {
-        if (hasMultiplePrices) {
+        if (requiresModal) {
             handleDetailClick();
         } else {
             incrementQuantity(simpleUniqueId);
@@ -102,7 +112,8 @@ export default function HeroSectionOrder({
         'data-price2': item.price2, // Seasonal items usually don't have price2, but good to have
         'data-price3': item.price3,
         'data-description': item.description,
-        'data-image': imageUrl,
+        'data-image': highResImageUrl,
+        'data-placeholder-image': imageUrl,
         'data-currency': currencySymbol,
         'data-best-seller': "false",
         'data-section': seasonalSpecials.title || 'Especiales',
@@ -178,7 +189,7 @@ export default function HeroSectionOrder({
                                 className="mt-2"
                             >
                                 <AnimatePresence mode="wait" initial={false}>
-                                    {quantityInCart > 0 && !hasMultiplePrices ? (
+                                    {quantityInCart > 0 && !requiresModal ? (
                                         <motion.div
                                             key="quantity-controls"
                                             initial={{ opacity: 0, scale: 0.8 }}

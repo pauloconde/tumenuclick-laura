@@ -106,7 +106,7 @@ export default function MobileCartSheet({
                         className="
               fixed bottom-0 left-0 right-0 z-[80]
               h-[80vh]
-              bg-[var(--color-bg-main)]
+              bg-[var(--color-cart-bg)]
               rounded-t-3xl
               shadow-[0_-10px_40px_rgba(0,0,0,0.4)]
               flex flex-col
@@ -120,7 +120,7 @@ export default function MobileCartSheet({
 
                         {/* Header */}
                         <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-                            <h2 className="text-base font-bold text-[var(--color-text-title)]">
+                            <h2 className="text-3xl! uppercase font-bold text-[var(--color-cart-header-text)]" style={{ fontFamily: 'var(--font-section-title-family, Arial, sans-serif)' }}>
                                 Tu Pedido
                             </h2>
                             <div className="flex gap-2">
@@ -137,7 +137,7 @@ export default function MobileCartSheet({
                                 )}
                                 <button
                                     onClick={onClose}
-                                    className="p-2 -m-2 text-white/70 hover:text-white"
+                                    className="p-2 -m-2 text-[var(--color-cart-header-text)] hover:text-white"
                                 >
                                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

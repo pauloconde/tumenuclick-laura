@@ -85,16 +85,16 @@ export default function FulfillmentModal({
                             <div className="p-6 flex flex-col items-center">
                                 {/* Logo (same style as SplashScreen) */}
                                 {logoUrl && (
-                                    <div className="mb-6 w-30 h-30 relative">
+                                    <div className="mb-6 h-32 w-auto flex justify-center items-center">
                                         <img
                                             src={logoUrl}
                                             alt="Logo"
-                                            className="w-full h-full object-cover "
+                                            className="h-full w-auto object-contain max-w-[80vw]"
                                         />
                                     </div>
                                 )}
 
-                                <h2 className="text-xl font-bold text-[var(--color-text-subtitle)] mb-2 text-center">
+                                <h2 className="text-xl font-bold text-[var(--color-fulfillment-modal-text,var(--color-text-title))] mb-2 text-center">
                                     ¿Cómo deseas recibir tu pedido?
                                 </h2>
 
@@ -115,7 +115,7 @@ export default function FulfillmentModal({
                                                 </div>
                                             </div>
                                             {selectedMethod === 'dine-in' && (
-                                                <div className="w-6 h-6 rounded-full bg-[var(--color-fulfillment-option-selected-text,var(--color-brand-primary))] text-white flex items-center justify-center animate-in fade-in zoom-in duration-200">
+                                                <div className="w-6 h-6 rounded-full bg-[var(--color-fulfillment-check-bg,var(--color-brand-primary))] text-[var(--color-fulfillment-check-icon,white)] flex items-center justify-center animate-in fade-in zoom-in duration-200">
                                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                                                     </svg>
@@ -131,7 +131,7 @@ export default function FulfillmentModal({
                                             className="overflow-hidden"
                                         >
                                             <div className="p-2 pl-4 border-l-2 border-[var(--color-fulfillment-option-selected-border,var(--color-brand-primary))] ml-4">
-                                                <label className="block text-sm font-medium text-[var(--color-text-subtitle)] mb-1">
+                                                <label className="block text-sm font-medium text-[var(--color-fulfillment-modal-text,var(--color-text-subtitle))] mb-1">
                                                     Número de Mesa
                                                 </label>
                                                 <input
@@ -176,7 +176,7 @@ export default function FulfillmentModal({
                                                 </div>
                                             </div>
                                             {selectedMethod === 'pickup' && (
-                                                <div className="w-6 h-6 rounded-full bg-[var(--color-fulfillment-option-selected-text,var(--color-brand-primary))] text-white flex items-center justify-center animate-in fade-in zoom-in duration-200">
+                                                <div className="w-6 h-6 rounded-full bg-[var(--color-fulfillment-check-bg,var(--color-brand-primary))] text-[var(--color-fulfillment-check-icon,white)] flex items-center justify-center animate-in fade-in zoom-in duration-200">
                                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                                                     </svg>
@@ -201,7 +201,7 @@ export default function FulfillmentModal({
                                                 </div>
                                             </div>
                                             {selectedMethod === 'delivery' && (
-                                                <div className="w-6 h-6 rounded-full bg-[var(--color-fulfillment-option-selected-text,var(--color-brand-primary))] text-white flex items-center justify-center animate-in fade-in zoom-in duration-200">
+                                                <div className="w-6 h-6 rounded-full bg-[var(--color-fulfillment-check-bg,var(--color-brand-primary))] text-[var(--color-fulfillment-check-icon,white)] flex items-center justify-center animate-in fade-in zoom-in duration-200">
                                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                                                     </svg>

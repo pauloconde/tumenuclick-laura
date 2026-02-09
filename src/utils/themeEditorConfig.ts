@@ -284,6 +284,7 @@ export const THEME_CATEGORIES: ThemeCategory[] = [
         icon: '🚚',
         colors: [
             { cssVar: '--color-fulfillment-modal-bg', sanityPath: 'themeOrdering.fulfillmentModalBg', label: 'Modal - Fondo' },
+            { cssVar: '--color-fulfillment-modal-text', sanityPath: 'themeOrdering.fulfillmentModalText', label: 'Modal - Texto Principal' },
             { cssVar: '--color-fulfillment-option-bg', sanityPath: 'themeOrdering.fulfillmentOptionBg', label: 'Opción - Fondo' },
             { cssVar: '--color-fulfillment-option-border', sanityPath: 'themeOrdering.fulfillmentOptionBorder', label: 'Opción - Borde' },
             { cssVar: '--color-fulfillment-option-text', sanityPath: 'themeOrdering.fulfillmentOptionText', label: 'Opción - Texto' },
@@ -299,6 +300,8 @@ export const THEME_CATEGORIES: ThemeCategory[] = [
             { cssVar: '--color-fulfillment-confirm-btn-text', sanityPath: 'themeOrdering.fulfillmentConfirmBtnText', label: 'Btn Confirmar - Texto' },
             { cssVar: '--color-fulfillment-cancel-btn-border', sanityPath: 'themeOrdering.fulfillmentCancelBtnBorder', label: 'Btn Cancelar - Borde' },
             { cssVar: '--color-fulfillment-cancel-btn-text', sanityPath: 'themeOrdering.fulfillmentCancelBtnText', label: 'Btn Cancelar - Texto' },
+            { cssVar: '--color-fulfillment-check-bg', sanityPath: 'themeOrdering.fulfillmentCheckBg', label: 'Check - Fondo' },
+            { cssVar: '--color-fulfillment-check-icon', sanityPath: 'themeOrdering.fulfillmentCheckIcon', label: 'Check - Icono' },
         ],
     },
     // ========== PRODUCT BUILDER ==========

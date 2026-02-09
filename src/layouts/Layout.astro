@@ -11,6 +11,7 @@ import { SERVICE_PROVIDER, CLIENT_CONFIG } from "../config";
 import { getThemeColorFromCSS } from "../utils/theme";
 import { loadTheme, generateCSSVariables } from "../utils/loadTheme";
 import { getImageUrl } from "../lib/imageUrl";
+import { getFontDefinition, type FontConfig } from "../lib/fontUtils";
 
 export interface Props {
   title?: string;
@@ -58,6 +59,65 @@ if (!useLocalCSS) {
 }
 
 const canonicalUrl = `${siteUrl}${Astro.url.pathname}`;
+
+// --- Typography Logic ---
+// --- Typography Logic ---
+const typography = menuData?.brand?.typography;
+let fontDefinitions: any[] = [];
+let typographyCSS = "";
+
+if (typography) {
+  const fontFields = [
+    "sectionTitle",
+    "productTitle",
+    "productPrice",
+    "productDescription",
+  ];
+
+  fontFields.forEach((field) => {
+    const config = typography[field] as FontConfig;
+    if (!config) return;
+
+    // 1. Get Loading Definition (Link or Style)
+    const def = getFontDefinition(config);
+    if (def) {
+      fontDefinitions.push(def);
+    }
+
+    // 2. Generate CSS Variables
+    const cssPrefix = field
+      .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+      .toLowerCase();
+
+    const family =
+      config.origin === "custom" ? config.customFamily : config.family;
+
+    if (family) {
+      typographyCSS += `--font-${cssPrefix}-family: '${family}', sans-serif;\n`;
+      typographyCSS += `--font-${cssPrefix}-style: ${config.style || "normal"};\n`;
+      typographyCSS += `--font-${cssPrefix}-weight: ${config.weight || "400"};\n`;
+
+      if (config.sizeValue !== undefined && config.sizeValue !== null) {
+        const unit = config.sizeUnit || "px";
+        typographyCSS += `--font-${cssPrefix}-size: ${config.sizeValue}${unit};\n`;
+      }
+
+      if (config.lineHeight !== undefined && config.lineHeight !== null) {
+        typographyCSS += `--font-${cssPrefix}-line-height: ${config.lineHeight}px;\n`;
+      }
+    }
+  });
+
+  // Simple deduplication based on content/href
+  const uniqueDefs = new Map();
+  fontDefinitions.forEach((def) => {
+    const key = def.tag === "link" ? def.attributes.href : def.content;
+    if (!uniqueDefs.has(key)) {
+      uniqueDefs.set(key, def);
+    }
+  });
+  fontDefinitions = Array.from(uniqueDefs.values());
+}
 ---
 
 <!doctype html>
@@ -113,6 +173,20 @@ const canonicalUrl = `${siteUrl}${Astro.url.pathname}`;
       rel="stylesheet"
     />
 
+    {
+      fontDefinitions.map((def: any) =>
+        def.tag === "link" ? (
+          <link
+            rel="stylesheet"
+            href={def.attributes.href}
+            crossorigin="anonymous"
+          />
+        ) : (
+          <style set:html={def.content} />
+        ),
+      )
+    }
+
     <!-- Google Fonts: Async loading to prevent render blocking -->
     <!-- Preload the font stylesheet for faster discovery -->
     <link
@@ -139,9 +213,11 @@ const canonicalUrl = `${siteUrl}${Astro.url.pathname}`;
     <GA4Script ga4Id={ga4Id} restaurantId={menuData?.config?.restaurantId} />
 
     {
-      !useLocalCSS && dynamicThemeStyles && (
-        <style set:html={`:root {\n    ${dynamicThemeStyles}\n  }`} />
-      )
+      (!useLocalCSS && dynamicThemeStyles) || typographyCSS ? (
+        <style
+          set:html={`:root {\n    ${dynamicThemeStyles}\n    ${typographyCSS}\n  }`}
+        />
+      ) : null
     }
 
     <style>
@@ -195,7 +271,7 @@ const canonicalUrl = `${siteUrl}${Astro.url.pathname}`;
             bestSellerLabel={menuData.bestSellersTitleSingular}
             newLabel={menuData.newsTitleSingular}
             logoUrl={getImageUrl(
-              menuData.brand?.logoOverlay || menuData.brand?.logo,
+              menuData.brand?.logo || menuData.brand?.logoOverlay,
             )}
             fulfillmentConfig={{
               hasDelivery: menuData.config?.hasDelivery,

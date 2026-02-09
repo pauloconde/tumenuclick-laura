@@ -298,6 +298,13 @@ export const optionGroupType = defineType({
       description: 'Ej: "Temperatura", "Endulzante", "Tamaño"'
     }),
     defineField({
+      name: 'showTitle',
+      type: 'boolean',
+      title: 'Mostrar Título',
+      description: 'Si se desactiva, el título del grupo no se mostrará en el modal.',
+      initialValue: true
+    }),
+    defineField({
       name: 'options',
       title: 'Opciones',
       type: 'array',
@@ -407,6 +414,51 @@ export const menuItemType = defineType({
     defineField({ name: 'bestSellersOrder', type: 'number', title: 'Orden del Bestseller (Opcional)' }),
     defineField({ name: 'isNew', type: 'boolean', title: 'Producto Nuevo', description: 'Mostrar etiqueta "Nuevo" en el producto', initialValue: false }),
     defineField({ name: 'servings', type: 'number', title: 'Porciones / Personas', description: 'Para cuántas personas es este plato. Si está vacío o es 1, se asume individual.' }),
+
+    // --- EXTRAS DEL PRODUCTO ---
+    defineField({
+      name: 'extras',
+      title: 'Extras (Adicionales)',
+      type: 'array',
+      of: [{ type: 'extraItem' }],
+      description: 'Lista de ingredientes o complementos adicionales con costo.'
+    }),
+    defineField({
+      name: 'extrasTitleSingular',
+      title: 'Título Extras (Singular)',
+      type: 'string',
+      description: 'Ej: Contorno, Ingrediente. Por defecto: Extra',
+      initialValue: 'Extra'
+    }),
+    defineField({
+      name: 'extrasTitlePlural',
+      title: 'Título Extras (Plural)',
+      type: 'string',
+      description: 'Ej: Contornos, Ingredientes. Por defecto: Extras',
+      initialValue: 'Extras'
+    }),
+    defineField({
+      name: 'extrasMin',
+      title: 'Mínimo de Extras Requeridos',
+      type: 'number',
+      initialValue: 0,
+      description: '0 = Opcional. Si es mayor a 0, el usuario debe seleccionar al menos esta cantidad.'
+    }),
+    defineField({
+      name: 'extrasIncluded',
+      title: 'Extras Incluidos en el Precio',
+      type: 'number',
+      initialValue: 0,
+      description: 'Cantidad de extras que se pueden seleccionar sin costo adicional.'
+    }),
+    defineField({
+      name: 'extrasMax',
+      title: 'Máximo de Extras Permitidos',
+      type: 'number',
+      initialValue: 0,
+      description: '0 = Sin límite. Establece un tope de selección.'
+    }),
+
     // Grupos de opciones del producto (cada grupo es mutuamente excluyente)
     defineField({
       name: 'optionGroups',
@@ -684,6 +736,7 @@ export const themeOrderingType = defineType({
 
     // Modal de Entrega (Fulfillment)
     colorField('fulfillmentModalBg', 'Modal Entrega - Fondo'),
+    colorField('fulfillmentModalText', 'Modal Entrega - Texto Principal'),
     colorField('fulfillmentOptionBg', 'Opción - Fondo'),
     colorField('fulfillmentOptionBorder', 'Opción - Borde'),
     colorField('fulfillmentOptionText', 'Opción - Texto'),
@@ -699,6 +752,8 @@ export const themeOrderingType = defineType({
     colorField('fulfillmentConfirmBtnText', 'Botón Confirmar - Texto'),
     colorField('fulfillmentCancelBtnBorder', 'Botón Cancelar - Borde'),
     colorField('fulfillmentCancelBtnText', 'Botón Cancelar - Texto'),
+    colorField('fulfillmentCheckBg', 'Check - Fondo'),
+    colorField('fulfillmentCheckIcon', 'Check - Icono'),
   ],
 });
 
@@ -745,6 +800,147 @@ export const themeProductBuilderType = defineType({
 
 // --- 4. Tipos Principales (Singletons) ---
 
+export const fontType = defineType({
+  name: 'font',
+  title: 'Gestión de Tipografía',
+  type: 'object',
+  fieldsets: [
+    { name: 'source', title: 'Origen de la Fuente', options: { columns: 2 } },
+    { name: 'settings', title: 'Configuración de Estilo', options: { columns: 2 } },
+    { name: 'metrics', title: 'Dimensiones', options: { columns: 2 } }
+  ],
+  fields: [
+    // 1. Selector de origen
+    defineField({
+      name: 'origin',
+      title: 'Origen',
+      type: 'string',
+      fieldset: 'source',
+      options: {
+        list: [
+          { title: 'Google Fonts', value: 'google' },
+          { title: 'Archivo Local (Custom)', value: 'custom' }
+        ],
+        layout: 'radio'
+      },
+      initialValue: 'google'
+    }),
+
+    // 2. Campo para Google Fonts (Solo si origin == google)
+    defineField({
+      name: 'family',
+      type: 'string',
+      title: 'Familia Google Font',
+      description: 'Nombre exacto en Google Fonts',
+      fieldset: 'source',
+      hidden: ({ parent }) => parent?.origin !== 'google'
+    }),
+
+    // 3. Campo para Archivo Local (Solo si origin == custom)
+    defineField({
+      name: 'customFile',
+      type: 'file',
+      title: 'Archivo de Fuente',
+      description: 'Formatos recomendados: .woff2, .woff',
+      fieldset: 'source',
+      hidden: ({ parent }) => parent?.origin !== 'custom',
+      options: {
+        accept: '.ttf,.otf,.woff,.woff2'
+      }
+    }),
+
+    // 4. Nombre de familia para fuente personalizada
+    defineField({
+      name: 'customFamily',
+      type: 'string',
+      title: 'Nombre de Familia Custom',
+      description: 'Ej: "MiFuenteSaaS-Bold"',
+      fieldset: 'source',
+      hidden: ({ parent }) => parent?.origin !== 'custom'
+    }),
+
+    // --- Configuración común ---
+    defineField({
+      name: 'weight',
+      type: 'string',
+      title: 'Peso',
+      fieldset: 'settings',
+      options: {
+        list: [
+          { title: '100 - Thin', value: '100' },
+          { title: '200 - Extra Light', value: '200' },
+          { title: '300 - Light', value: '300' },
+          { title: '400 - Regular', value: '400' },
+          { title: '500 - Medium', value: '500' },
+          { title: '600 - Semi Bold', value: '600' },
+          { title: '700 - Bold', value: '700' },
+          { title: '800 - Extra Bold', value: '800' },
+          { title: '900 - Black', value: '900' },
+        ]
+      },
+      initialValue: '400'
+    }),
+    defineField({
+      name: 'style',
+      type: 'string',
+      title: 'Estilo',
+      fieldset: 'settings',
+      options: {
+        list: [
+          { title: 'Normal', value: 'normal' },
+          { title: 'Cursiva', value: 'italic' },
+        ]
+      },
+      initialValue: 'normal'
+    }),
+    defineField({
+      name: 'sizeValue',
+      type: 'number',
+      title: 'Tamaño',
+      fieldset: 'metrics'
+    }),
+    defineField({
+      name: 'sizeUnit',
+      type: 'string',
+      title: 'Unidad',
+      fieldset: 'metrics',
+      options: {
+        list: [
+          { title: 'px', value: 'px' },
+          { title: 'rem', value: 'rem' },
+          { title: 'em', value: 'em' },
+          { title: '%', value: '%' },
+        ]
+      },
+      initialValue: 'px'
+    }),
+    defineField({
+      name: 'lineHeight',
+      type: 'number',
+      title: 'Alto de Línea (px)',
+      fieldset: 'metrics',
+      description: 'Opcional. Deja vacío para usar el valor por defecto.'
+    }),
+  ],
+  preview: {
+    select: {
+      origin: 'origin',
+      googleFamily: 'family',
+      customFamily: 'customFamily',
+      weight: 'weight',
+      size: 'sizeValue',
+      unit: 'sizeUnit'
+    },
+    prepare({ origin, googleFamily, customFamily, weight, size, unit }) {
+      const name = origin === 'google' ? googleFamily : customFamily
+      return {
+        title: name || 'Fuente no configurada',
+        subtitle: `[${(origin || 'google').toUpperCase()}] ${weight || '400'} - ${size ? size + unit : 'Default size'}`
+      }
+    }
+  }
+});
+
 export const brandType = defineType({
   name: 'brand',
   title: 'Marca',
@@ -753,6 +949,7 @@ export const brandType = defineType({
     { name: 'general', title: '©️ General' },
     { name: 'seo', title: '🎯 SEO' },
     { name: 'theme', title: '🎨 Tema y Colores' },
+    { name: 'typography', title: '📝 Tipografía' },
   ],
   fields: [
     // ===== GENERAL =====
@@ -773,6 +970,40 @@ export const brandType = defineType({
     // ===== SEO =====
     defineField({ name: 'description', title: 'Descripción SEO (Meta)', type: 'text', rows: 3, validation: Rule => Rule.max(160).warning('Las descripciones óptimas tienen menos de 160 caracteres.'), group: 'seo' }),
     defineField({ name: 'keywords', title: 'Palabras Clave (SEO)', type: 'string', description: 'Separadas por comas. Ej: restaurante, comida, domicilio', group: 'seo' }),
+
+    // ===== TIPOGRAFÍA =====
+    defineField({
+      name: 'typography',
+      title: 'Configuración Tipográfica',
+      type: 'object',
+      group: 'typography',
+      fields: [
+        defineField({
+          name: 'sectionTitle',
+          title: 'Títulos de Sección',
+          type: 'font',
+          description: 'Fuente para los encabezados de las secciones del menú.'
+        }),
+        defineField({
+          name: 'productTitle',
+          title: 'Títulos de Producto',
+          type: 'font',
+          description: 'Fuente para los nombres de los productos.'
+        }),
+        defineField({
+          name: 'productPrice',
+          title: 'Precios',
+          type: 'font',
+          description: 'Fuente para los precios de los productos.'
+        }),
+        defineField({
+          name: 'productDescription',
+          title: 'Descripciones de Producto',
+          type: 'font',
+          description: 'Fuente para las descripciones de los productos.'
+        })
+      ]
+    }),
 
     // ===== TEMA Y COLORES =====
 

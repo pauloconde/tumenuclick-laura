@@ -271,6 +271,18 @@ export default function ThemeEditorPanel() {
                     </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <a
+                        href="/admin/bulk-theme-editor"
+                        style={{
+                            fontSize: '12px',
+                            color: '#58a6ff',
+                            textDecoration: 'none',
+                            marginRight: '8px',
+                            fontWeight: 500
+                        }}
+                    >
+                        Bulk Editor ↗
+                    </a>
                     <span style={{
                         display: 'inline-flex',
                         alignItems: 'center',

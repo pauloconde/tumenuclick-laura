@@ -10,6 +10,11 @@ interface Extra {
     price: string;
 }
 
+interface OptionGroup {
+    title: string;
+    options: OptionItem[];
+}
+
 interface MenuItem {
     name: string;
     slug?: string;
@@ -21,6 +26,14 @@ interface MenuItem {
     alt?: string;
     bestSeller?: boolean;
     imageUrl: string; // Pre-calculated image URL
+    servings?: number;
+    optionGroups?: OptionGroup[];
+
+    // Extras directos del producto
+    extras?: Extra[];
+    extrasMin?: number;
+    extrasIncluded?: number;
+    extrasMax?: number;
 }
 
 interface Section {
@@ -79,7 +92,16 @@ export default function MenuSectionOrder({
 
     return (
         <section className="scroll-mt-24 pt-16" id={sectionId}>
-            <h2 className="text-[var(--color-text-section)] text-center mb-2" style={{ fontFamily: 'var(--font-limelight)' }}>
+            <h2
+                className="uppercase text-[var(--color-text-section)] text-center mb-2 leading-none!"
+                style={{
+                    fontFamily: 'var(--font-section-title-family, Arial, sans-serif)',
+                    fontStyle: 'var(--font-section-title-style, normal)',
+                    fontWeight: 'var(--font-section-title-weight, 400)',
+                    fontSize: 'var(--font-section-title-size, 40px)',
+                    lineHeight: 'var(--font-section-title-line-height, 1.2)'
+                }}
+            >
                 {section.title}
             </h2>
 

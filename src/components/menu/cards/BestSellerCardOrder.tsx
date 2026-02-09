@@ -34,6 +34,16 @@ interface BestSellerCardProps {
             extras2title?: string;
         };
         sectionName?: string;
+        optionGroups?: any[];
+        extras?: {
+            name: string;
+            price: string;
+        }[];
+        extrasMin?: number;
+        extrasIncluded?: number;
+        extrasMax?: number;
+        extrasTitleSingular?: string;
+        extrasTitlePlural?: string;
     };
     currencySymbol: string;
     priceDivider: string;
@@ -55,7 +65,9 @@ export default function BestSellerCardOrder({
     const cart = useStore($cart);
 
     // Get image URL
+    // Get image URL
     const imageUrl = getImageUrl(item.imgSrc, 300);
+    const highResImageUrl = getImageUrl(item.imgSrc, 1080, { quality: 100 });
 
     // Check quantity in cart
     const simpleUniqueId = generateUniqueId(item.slug || item.name, []);
@@ -66,10 +78,10 @@ export default function BestSellerCardOrder({
     const basePrice = parseFloat(item.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
 
     // Check for extras
-    const hasExtras = item.sectionExtras && (
+    const hasExtras = (item.sectionExtras && (
         (item.sectionExtras.extras1 && item.sectionExtras.extras1.length > 0) ||
         (item.sectionExtras.extras2 && item.sectionExtras.extras2.length > 0)
-    );
+    )) || (item.optionGroups && item.optionGroups.length > 0) || (item.extras && item.extras.length > 0);
 
     // Open detail modal
     const handleDetailClick = () => {
@@ -80,12 +92,20 @@ export default function BestSellerCardOrder({
             price2: item.price2,
             price3: item.price3,
             description: item.description,
-            image: imageUrl,
+            image: getImageUrl(item.imgSrc, 1080, { quality: 100 }),
+            placeholderImage: imageUrl,
             currency: currencySymbol,
             bestSeller: item.bestSeller,
             isNew: item.isNew,
             section: item.sectionName,
-            sectionExtras: item.sectionExtras
+            sectionExtras: item.sectionExtras,
+            optionGroups: item.optionGroups,
+            extras: item.extras,
+            extrasMin: item.extrasMin,
+            extrasIncluded: item.extrasIncluded,
+            extrasMax: item.extrasMax,
+            extrasTitleSingular: item.extrasTitleSingular,
+            extrasTitlePlural: item.extrasTitlePlural
         });
     };
 
@@ -137,7 +157,8 @@ export default function BestSellerCardOrder({
         'data-price2': item.price2,
         'data-price3': item.price3,
         'data-description': item.description,
-        'data-image': imageUrl,
+        'data-image': highResImageUrl,
+        'data-placeholder-image': imageUrl,
         'data-currency': currencySymbol,
         'data-best-seller': item.bestSeller ? "true" : "false",
         'data-best-seller-label': bestSellersTitleSingular || "Favorito",
@@ -245,9 +266,9 @@ export default function BestSellerCardOrder({
                                     flex items-center justify-center
                                     rounded-full
                                     border-2 border-[var(--color-navbar-select-border)]
-                                    text-[var(--color-bestsellers-card-bg)]
-                                    bg-[var(--color-bestsellers-text-title)]
-                                    hover:bg-[var(--color-navbar-select-border)]
+                                    text-[var(--color-product-add-btn-text)]
+                                    bg-[var(--color-product-add-btn-bg)]
+                                    hover:bg-[var(--color-bestsellers-card-bg)]
                                     hover:text-[var(--color-bg-main)]
                                     transition-colors duration-200
                                     font-bold text-lg

@@ -47,7 +47,7 @@ const client = createClient({
 });
 
 // Ruta a la imagen
-const imagePath = path.resolve(process.cwd(), "foto.webp");
+const imagePath = path.resolve(process.cwd(), "plato.webp");
 
 async function uploadImageAndAssignToProducts() {
     console.log("\n🖼️  Script: Asignar imagen a todos los productos\n");
@@ -70,7 +70,7 @@ async function uploadImageAndAssignToProducts() {
     let uploadedAsset;
     try {
         uploadedAsset = await client.assets.upload("image", imageFile, {
-            filename: "foto.webp",
+            filename: "plato.webp",
             contentType: "image/webp",
         });
         console.log(`   ✅ Imagen subida exitosamente`);

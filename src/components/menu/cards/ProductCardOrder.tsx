@@ -17,6 +17,7 @@ import {
 } from '../../../stores/cartStore';
 import QuantityControl from '../../cart/QuantityControl';
 import { ServingsBadge } from '../icons/ServingsIcon';
+import { getImageUrl } from '../../../lib/imageUrl';
 
 interface ProductExtra {
     name: string;
@@ -36,6 +37,15 @@ interface ProductCardProps {
         bestSeller?: boolean;
         isNew?: boolean;
         servings?: number;
+        extras?: {
+            name: string;
+            price: string;
+        }[];
+        extrasMin?: number;
+        extrasIncluded?: number;
+        extrasMax?: number;
+        extrasTitleSingular?: string;
+        extrasTitlePlural?: string;
         optionGroups?: {
             title: string;
             options: { name: string; price: string; isDefault?: boolean }[];
@@ -74,6 +84,9 @@ export default function ProductCardOrder({
     const isOrderMode = useStore($isOrderMode);
     const cart = useStore($cart);
 
+    // Generate high-res image for modal
+    const highResImageUrl = getImageUrl(item.imgSrc, 1080, { quality: 100 });
+
     // Normalize title
     const formattedName = formatProductTitle(item.name);
 
@@ -83,7 +96,7 @@ export default function ProductCardOrder({
         (sectionExtras.extras2 && sectionExtras.extras2.length > 0) ||
         (sectionExtras.options1 && sectionExtras.options1.length > 0) ||
         (sectionExtras.options2 && sectionExtras.options2.length > 0)
-    )) || (item.optionGroups && item.optionGroups.length > 0);
+    )) || (item.optionGroups && item.optionGroups.length > 0) || (item.extras && item.extras.length > 0);
 
     // Parse base price
     const basePrice = parseFloat(item.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
@@ -105,14 +118,22 @@ export default function ProductCardOrder({
             price: item.price,
             price2: item.price2,
             description: item.description,
-            image: imageUrl,
+            image: getImageUrl(item.imgSrc, 1080, { quality: 100 }),
+            placeholderImage: imageUrl,
             currency: currencySymbol,
             bestSeller: item.bestSeller,
             isNew: item.isNew,
             servings: item.servings,
             section: sectionName,
             sectionExtras,
-            optionGroups: item.optionGroups
+
+            optionGroups: item.optionGroups,
+            extras: item.extras,
+            extrasMin: item.extrasMin,
+            extrasIncluded: item.extrasIncluded,
+            extrasMax: item.extrasMax,
+            extrasTitleSingular: item.extrasTitleSingular,
+            extrasTitlePlural: item.extrasTitlePlural
         });
     };
 
@@ -156,7 +177,8 @@ export default function ProductCardOrder({
         'data-price': item.price,
         'data-price2': item.price2,
         'data-description': item.description,
-        'data-image': imageUrl,
+        'data-image': highResImageUrl,
+        'data-placeholder-image': imageUrl,
         'data-currency': currencySymbol,
         'data-best-seller': item.bestSeller ? "true" : "false",
         'data-best-seller-label': bestSellersTitleSingular || "Favorito",
@@ -250,11 +272,29 @@ export default function ProductCardOrder({
             {/* Content - Click opens modal */}
             <div className="flex-grow">
                 <div className="flex justify-between items-start">
-                    <h3 className="font-bold text-lg text-[var(--color-text-title)]">
+                    <h3
+                        className="font-bold text-lg text-[var(--color-text-title)]"
+                        style={{
+                            fontFamily: 'var(--font-product-title-family, inherit)',
+                            fontStyle: 'var(--font-product-title-style, normal)',
+                            fontWeight: 'var(--font-product-title-weight, bold)',
+                            fontSize: 'var(--font-product-title-size, 1.125rem)',
+                            lineHeight: 'var(--font-product-title-line-height, 1.2)'
+                        }}
+                    >
                         {formattedName}
                     </h3>
                     <div className="flex flex-col items-end flex-shrink-0 ml-2">
-                        <p className="font-bold text-[var(--color-text-price)]">
+                        <p
+                            className="font-bold text-[var(--color-text-price)]"
+                            style={{
+                                fontFamily: 'var(--font-product-price-family, inherit)',
+                                fontStyle: 'var(--font-product-price-style, normal)',
+                                fontWeight: 'var(--font-product-price-weight, bold)',
+                                fontSize: 'var(--font-product-price-size, 1rem)',
+                                lineHeight: 'var(--font-product-price-line-height, 1.5)'
+                            }}
+                        >
                             {currencySymbol}{item.price}
                             {item.price2 && (
                                 <>
@@ -274,7 +314,14 @@ export default function ProductCardOrder({
                 <p
                     className={`text-[var(--color-text-subtitle)] text-sm mt-1 line-clamp-2 ${isOrderMode ? (quantityInCart > 0 && !hasExtras ? 'pr-28' : 'pr-12') : ''
                         }`}
-                    style={{ whiteSpace: 'pre-line' }}
+                    style={{
+                        whiteSpace: 'pre-line',
+                        fontFamily: 'var(--font-product-description-family, inherit)',
+                        fontStyle: 'var(--font-product-description-style, normal)',
+                        fontWeight: 'var(--font-product-description-weight, normal)',
+                        fontSize: 'var(--font-product-description-size, 0.875rem)',
+                        lineHeight: 'var(--font-product-description-line-height, 1.5)'
+                    }}
                 >
                     {item.description}
                 </p>

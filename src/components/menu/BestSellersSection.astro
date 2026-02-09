@@ -1,5 +1,5 @@
 ---
-import BestSellerCard from "./cards/BestSellerCard.astro";
+import BestSellerCard from "./cards/BestsellerCard.astro";
 
 interface Props {
     menuData: any;
@@ -28,7 +28,7 @@ const bestSellers = menuData.sections
             <div class="mb-3">
                 <h2
                     class="font-bold text-bestsellers-text-title"
-                    style="font-family: var(--font-limelight)"
+                    style="font-family: var(--font-section-title-family, var(--font-belanosima)); font-style: var(--font-section-title-style, normal); font-weight: var(--font-section-title-weight, 700); font-size: var(--font-section-title-size, 1.25rem);"
                 >
                     {menuData.bestSellersTitlePlural || "Tus favoritos..."}
                 </h2>

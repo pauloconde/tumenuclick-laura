@@ -39,12 +39,21 @@ export default function CartItem({ item, currency }: CartItemProps) {
             {/* Content */}
             <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-start gap-2">
-                    <h4 className="font-bold text-[var(--color-text-title)] truncate">
+                    <h4
+                        className="font-bold text-[var(--color-text-title)] truncate"
+                        style={{
+                            fontFamily: 'var(--font-product-title-family, inherit)',
+                            fontStyle: 'var(--font-product-title-style, normal)',
+                            fontWeight: 'var(--font-product-title-weight, bold)',
+                            fontSize: 'var(--font-product-title-size, 1rem)',
+                            lineHeight: 'var(--font-product-title-line-height, 1.2)',
+                        }}
+                    >
                         {formattedName}
                     </h4>
                     <button
                         onClick={() => removeFromCart(item.uniqueId)}
-                        className="text-red-400 hover:text-red-300 p-1 -m-1"
+                        className="text-white hover:text-white p-1 -m-1"
                         aria-label="Eliminar del carrito"
                     >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -55,7 +64,16 @@ export default function CartItem({ item, currency }: CartItemProps) {
 
                 {/* Extras */}
                 {item.extras.length > 0 && (
-                    <ul className="text-xs text-[var(--color-text-subtitle)] opacity-70 mt-1">
+                    <ul
+                        className="text-xs text-[var(--color-text-subtitle)] opacity-70 mt-1"
+                        style={{
+                            fontFamily: 'var(--font-product-description-family, inherit)',
+                            fontStyle: 'var(--font-product-description-style, normal)',
+                            fontWeight: 'var(--font-product-description-weight, normal)',
+                            fontSize: 'var(--font-product-description-size, 0.75rem)',
+                            lineHeight: 'var(--font-product-description-line-height, 1.5)',
+                        }}
+                    >
                         {item.extras.map((extra, idx) => (
                             <li key={idx}>+ {extra.name}</li>
                         ))}
@@ -71,7 +89,16 @@ export default function CartItem({ item, currency }: CartItemProps) {
                         size="sm"
                         showZero
                     />
-                    <span className="font-bold text-[var(--color-cart-item-price)]">
+                    <span
+                        className="font-bold text-[var(--color-cart-item-price)]"
+                        style={{
+                            fontFamily: 'var(--font-product-price-family, inherit)',
+                            fontStyle: 'var(--font-product-price-style, normal)',
+                            fontWeight: 'var(--font-product-price-weight, bold)',
+                            fontSize: 'var(--font-product-price-size, 1rem)',
+                            lineHeight: 'var(--font-product-price-line-height, 1.5)',
+                        }}
+                    >
                         {currency}{subtotal.toFixed(2)}
                     </span>
                 </div>

@@ -25,7 +25,8 @@ import {
   themeSubfooterType,
   themeUIType,
   themeOrderingType,
-  themeProductBuilderType
+  themeProductBuilderType,
+  fontType
 } from './menuTypes';
 
 export const schema = [
@@ -41,6 +42,7 @@ export const schema = [
   extraType,
   optionItemType, // Nuevo: opciones mutuamente excluyentes
   optionGroupType, // Nuevo: grupos de opciones
+  fontType, // Nuevo: Configuración de fuentes
   menuItemType,
   menuSectionType,
   seasonalSpecialsType,

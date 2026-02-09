@@ -18,13 +18,13 @@ const logoUrl = brand?.logo
 <nav
     class="sticky top-0 z-50 bg-navbar-bg shadow-md p-4 flex justify-between items-center gap-4"
 >
-    <div class="flex items-center">
+    <div class="flex items-center flex-shrink-0">
         <h1 class="sr-only">{brand?.name || "Restaurante"}</h1>
         <img
             src={logoUrl}
             alt={brand?.name || "Logo"}
-            class="h-18 w-auto object-contain"
-            height="72"
+            class="h-12 sm:h-16 w-auto object-contain transition-all duration-300"
+            height="64"
             loading="eager"
             decoding="async"
             fetchpriority="high"
@@ -33,7 +33,7 @@ const logoUrl = brand?.logo
         />
     </div>
 
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-4 flex-1 justify-end min-w-0">
         {
             sections && sections.length > 1 && (
                 <div class="relative">
@@ -42,7 +42,7 @@ const logoUrl = brand?.logo
                     </label>
                     <select
                         id="section-select"
-                        class="navbar-select appearance-none bg-navbar-select-bg border border-navbar-select-border text-navbar-select-text py-2 px-4 pr-8 rounded-[var(--radius-navbar-select)] leading-tight focus:outline-none"
+                        class="navbar-select appearance-none bg-navbar-select-bg border border-navbar-select-border text-navbar-select-text py-2 px-4 pr-8 rounded-[var(--radius-navbar-select)] leading-tight focus:outline-none truncate max-w-[140px] sm:max-w-xs"
                         onchange="document.getElementById(this.value).scrollIntoView({ behavior: 'smooth' })"
                     >
                         <option value="" disabled selected>

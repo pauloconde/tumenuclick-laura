@@ -152,6 +152,7 @@ export interface ThemeColors {
         newBadgeBg?: string;
         newBadgeText?: string;
         fulfillmentModalBg?: string;
+        fulfillmentModalText?: string;
         fulfillmentOptionBg?: string;
         fulfillmentOptionBorder?: string;
         fulfillmentOptionText?: string;
@@ -167,6 +168,8 @@ export interface ThemeColors {
         fulfillmentConfirmBtnText?: string;
         fulfillmentCancelBtnBorder?: string;
         fulfillmentCancelBtnText?: string;
+        fulfillmentCheckBg?: string;
+        fulfillmentCheckIcon?: string;
     };
     themeProductBuilder?: {
         cardBg?: string;
@@ -400,6 +403,7 @@ export function generateCSSVariables(theme: ThemeColors): string {
 
         // Fulfillment Modal
         if (theme.themeOrdering.fulfillmentModalBg) vars.push(`--color-fulfillment-modal-bg: ${theme.themeOrdering.fulfillmentModalBg};`);
+        if (theme.themeOrdering.fulfillmentModalText) vars.push(`--color-fulfillment-modal-text: ${theme.themeOrdering.fulfillmentModalText};`);
         if (theme.themeOrdering.fulfillmentOptionBg) vars.push(`--color-fulfillment-option-bg: ${theme.themeOrdering.fulfillmentOptionBg};`);
         if (theme.themeOrdering.fulfillmentOptionBorder) vars.push(`--color-fulfillment-option-border: ${theme.themeOrdering.fulfillmentOptionBorder};`);
         if (theme.themeOrdering.fulfillmentOptionText) vars.push(`--color-fulfillment-option-text: ${theme.themeOrdering.fulfillmentOptionText};`);
@@ -415,6 +419,8 @@ export function generateCSSVariables(theme: ThemeColors): string {
         if (theme.themeOrdering.fulfillmentConfirmBtnText) vars.push(`--color-fulfillment-confirm-btn-text: ${theme.themeOrdering.fulfillmentConfirmBtnText};`);
         if (theme.themeOrdering.fulfillmentCancelBtnBorder) vars.push(`--color-fulfillment-cancel-btn-border: ${theme.themeOrdering.fulfillmentCancelBtnBorder};`);
         if (theme.themeOrdering.fulfillmentCancelBtnText) vars.push(`--color-fulfillment-cancel-btn-text: ${theme.themeOrdering.fulfillmentCancelBtnText};`);
+        if (theme.themeOrdering.fulfillmentCheckBg) vars.push(`--color-fulfillment-check-bg: ${theme.themeOrdering.fulfillmentCheckBg};`);
+        if (theme.themeOrdering.fulfillmentCheckIcon) vars.push(`--color-fulfillment-check-icon: ${theme.themeOrdering.fulfillmentCheckIcon};`);
     }
 
     // Product Builder (Arma tu Producto)

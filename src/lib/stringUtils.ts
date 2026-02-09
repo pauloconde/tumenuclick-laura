@@ -14,16 +14,27 @@ export function formatProductTitle(title: string): string {
     const exceptions = [
         'de', 'del', 'el', 'la', 'los', 'las',
         'y', 'o', 'con', 'en', 'por', 'para',
-        'sin', 'al', 'a'
+        'sin', 'al', 'a', 'fue', 'and', 'or', 'of', 'with'
     ];
 
     return title
         .toLowerCase()
         .split(' ')
         .map((word, index) => {
+            // Helper for proper capitalization handling ¡ and ¿
+            const capitalize = (w: string) => {
+                if (w.startsWith('¡') || w.startsWith('¿')) {
+                    if (w.length > 1) {
+                        return w.charAt(0) + w.charAt(1).toUpperCase() + w.slice(2);
+                    }
+                    return w;
+                }
+                return w.charAt(0).toUpperCase() + w.slice(1);
+            };
+
             // Always capitalize the first word
             if (index === 0) {
-                return word.charAt(0).toUpperCase() + word.slice(1);
+                return capitalize(word);
             }
 
             // Check if it's an exception
@@ -32,7 +43,7 @@ export function formatProductTitle(title: string): string {
             }
 
             // Capitalize normally
-            return word.charAt(0).toUpperCase() + word.slice(1);
+            return capitalize(word);
         })
         .join(' ');
 }

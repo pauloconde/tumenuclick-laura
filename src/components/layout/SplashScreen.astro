@@ -45,10 +45,11 @@ const logoSrc = logoUrl;
     }
 
     #overlay-logo img {
-        width: min(300px, 80vw); /* Responsive width */
-        height: auto; /* Auto height to maintain aspect ratio */
-        aspect-ratio: 1/1; /* Ensure it stays square */
-        object-fit: cover; /* Cover the area without distortion */
+        width: auto;
+        height: auto;
+        max-width: min(400px, 80vw);
+        max-height: 60vh;
+        object-fit: contain;
         opacity: 1;
         transform: scale(1) translateZ(0); /* translateZ fuerza GPU layer */
         transition:

@@ -97,7 +97,7 @@ export default function DesktopCartSidebar({ currency, phone, restaurantName, wh
             fixed top-0 right-0
             w-80 xl:w-96
             h-screen
-            bg-[var(--color-bg-main)]
+            bg-[var(--color-cart-bg)]
             border-l border-[var(--color-extras-border)]
             flex-col
             z-40
@@ -105,8 +105,8 @@ export default function DesktopCartSidebar({ currency, phone, restaurantName, wh
           "
                     >
                         {/* Header */}
-                        <div className="flex items-center justify-between p-4 border-b border-[var(--color-extras-border)]">
-                            <h2 className="text-base font-bold text-[var(--color-text-title)]">
+                        <div className="flex items-center justify-between p-4 border-b bg-[var(--color-cart-header-bg)] border-[var(--color-extras-border)]">
+                            <h2 className="text-3xl! uppercase font-bold text-[var(--color-cart-header-text)]" style={{ fontFamily: 'var(--font-section-title-family, Arial, sans-serif)' }}>
                                 Tu Pedido
                             </h2>
                             <div className="flex items-center gap-2">
@@ -124,7 +124,7 @@ export default function DesktopCartSidebar({ currency, phone, restaurantName, wh
                                 )}
                                 <button
                                     onClick={disableOrderMode}
-                                    className="p-2 text-[var(--color-text-subtitle)]/70 hover:text-[var(--color-text-subtitle)] hover:bg-[var(--color-text-subtitle)]/10 rounded-full transition-colors"
+                                    className="p-2 text-[var(--color-cart-header-text)] hover:text-[var(--color-text-subtitle)] hover:bg-[var(--color-text-subtitle)]/10 rounded-full transition-colors"
                                     aria-label="Cerrar carrito"
                                 >
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

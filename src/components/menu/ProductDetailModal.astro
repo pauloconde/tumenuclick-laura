@@ -61,7 +61,18 @@
                 src=""
                 alt=""
                 class="w-full h-auto object-cover"
+                src=""
+                alt=""
+                class="w-full h-auto object-cover opacity-0 transition-opacity duration-500"
                 decoding="async"
+            />
+            <!-- Placeholder Image -->
+            <img
+                id="product-detail-modal-placeholder"
+                src=""
+                alt=""
+                class="absolute inset-0 w-full h-full object-cover blur-sm scale-105 -z-10"
+                aria-hidden="true"
             />
             <div
                 class="absolute inset-0 bg-gradient-to-t from-modal-gradient-from to-transparent"
@@ -71,7 +82,8 @@
                 <div class="flex items-center gap-2 flex-wrap">
                     <h3
                         id="product-detail-modal-title"
-                        class="text-2xl font-bold text-white drop-shadow-md"
+                        class="text-3xl font-bold text-white drop-shadow-md"
+                        style="font-family: var(--font-product-title-family, inherit); font-style: var(--font-product-title-style, normal); font-weight: var(--font-product-title-weight, bold); line-height: var(--font-product-title-line-height, 1.2);"
                     >
                     </h3>
                     <span
@@ -124,519 +136,563 @@
             </p>
         </div>
     </div>
-</div>
 
-<script>
-    // Extend Window interface for GA4 tracking function
-    declare global {
-        interface Window {
-            trackMenuClick?: (
-                slug: string,
-                name: string,
-                section?: string,
-            ) => void;
-        }
-        // GA4 gtag function
-        function gtag(...args: any[]): void;
-    }
-
-    const modal = document.getElementById("product-detail-modal");
-    const modalContent = document.getElementById(
-        "product-detail-modal-content",
-    );
-    const modalImg = document.getElementById("product-detail-modal-img");
-    const modalTitle = document.getElementById("product-detail-modal-title");
-    const modalDescription = document.getElementById(
-        "product-detail-modal-description",
-    );
-    const modalPrices = document.getElementById("product-detail-modal-prices");
-    const modalServings = document.getElementById(
-        "product-detail-modal-servings",
-    );
-    const modalBadge = document.getElementById("product-detail-modal-badge");
-    const modalBadgeText = document.getElementById(
-        "product-detail-modal-badge-text",
-    );
-    const modalNewBadge = document.getElementById(
-        "product-detail-modal-new-badge",
-    );
-    const closeBtn = document.getElementById("product-detail-modal-close");
-    const shareBtn = document.getElementById("product-detail-modal-share");
-
-    let isModalOpen = false;
-    let currentSourceCard: any = null;
-    let currentSourceImage: any = null;
-    let currentProductData: any = null;
-
-    function openModal(
-        data: any,
-        sourceImage: any = null,
-        sourceCard: any = null,
-    ) {
-        if (!modal || !modalContent) return;
-
-        // Store both for reverse animation on close
-        currentSourceCard = sourceCard;
-        currentSourceImage = sourceImage;
-        currentProductData = data; // Store product data for sharing
-
-        // Set content first
-        if (modalImg && modalImg instanceof HTMLImageElement) {
-            modalImg.src = data.image;
-            modalImg.alt = data.name;
-        }
-        if (modalTitle) modalTitle.textContent = data.name;
-        if (modalDescription) modalDescription.textContent = data.description;
-
-        // Show/hide best seller badge
-        if (modalBadge && modalBadgeText) {
-            if (data.bestSeller === "true") {
-                modalBadge.classList.remove("hidden");
-                modalBadge.classList.add("flex");
-                modalBadgeText.textContent = data.bestSellerLabel || "Favorito";
-            } else {
-                modalBadge.classList.add("hidden");
-                modalBadge.classList.remove("flex");
+    <script>
+        // Extend Window interface for GA4 tracking function
+        declare global {
+            interface Window {
+                trackMenuClick?: (
+                    slug: string,
+                    name: string,
+                    section?: string,
+                ) => void;
             }
+            // GA4 gtag function
+            function gtag(...args: any[]): void;
         }
 
-        // Show/hide new badge
-        if (modalNewBadge) {
-            if (data.isNew === "true") {
-                modalNewBadge.classList.remove("hidden");
-                modalNewBadge.classList.add("flex");
-                modalNewBadge.textContent = data.newLabel || "Nuevo";
-            } else {
-                modalNewBadge.classList.add("hidden");
-                modalNewBadge.classList.remove("flex");
+        const modal = document.getElementById("product-detail-modal");
+        const modalContent = document.getElementById(
+            "product-detail-modal-content",
+        );
+        const modalImg = document.getElementById(
+            "product-detail-modal-img",
+        ) as HTMLImageElement;
+        const modalPlaceholder = document.getElementById(
+            "product-detail-modal-placeholder",
+        ) as HTMLImageElement;
+        const modalTitle = document.getElementById(
+            "product-detail-modal-title",
+        );
+        const modalDescription = document.getElementById(
+            "product-detail-modal-description",
+        );
+        const modalPrices = document.getElementById(
+            "product-detail-modal-prices",
+        );
+        const modalServings = document.getElementById(
+            "product-detail-modal-servings",
+        );
+        const modalBadge = document.getElementById(
+            "product-detail-modal-badge",
+        );
+        const modalBadgeText = document.getElementById(
+            "product-detail-modal-badge-text",
+        );
+        const modalNewBadge = document.getElementById(
+            "product-detail-modal-new-badge",
+        );
+        const closeBtn = document.getElementById("product-detail-modal-close");
+        const shareBtn = document.getElementById("product-detail-modal-share");
+
+        let isModalOpen = false;
+        let currentSourceCard: any = null;
+        let currentSourceImage: any = null;
+        let currentProductData: any = null;
+
+        function openModal(
+            data: any,
+            sourceImage: any = null,
+            sourceCard: any = null,
+        ) {
+            if (!modal || !modalContent) return;
+
+            // Store both for reverse animation on close
+            currentSourceCard = sourceCard;
+            currentSourceImage = sourceImage;
+            currentProductData = data; // Store product data for sharing
+
+            // Set content first
+            // Set content first
+            if (modalImg) {
+                // Reset state
+                modalImg.classList.add("opacity-0");
+                modalImg.classList.remove("opacity-100");
+
+                // Set image sources
+                modalImg.src = data.image;
+                modalImg.alt = data.name;
+
+                // Handle Placeholder
+                if (modalPlaceholder) {
+                    if (data.placeholderImage) {
+                        modalPlaceholder.src = data.placeholderImage;
+                        modalPlaceholder.classList.remove("hidden");
+                    } else {
+                        modalPlaceholder.classList.add("hidden");
+                    }
+                }
+
+                // On Load Handler
+                modalImg.onload = () => {
+                    modalImg.classList.remove("opacity-0");
+                    modalImg.classList.add("opacity-100");
+                };
             }
-        }
+            if (modalTitle) modalTitle.textContent = data.name;
+            if (modalDescription)
+                modalDescription.textContent = data.description;
 
-        // Clear and set prices
-        if (modalPrices) {
-            modalPrices.innerHTML = "";
-            const currency = data.currency || "$";
-
-            const createPriceTag = (price: any) => {
-                const span = document.createElement("span");
-                span.className =
-                    "px-3 py-1 bg-modal-price-bg text-modal-price-text text-sm font-bold rounded-full shadow-sm";
-                span.textContent = `${currency}${price}`;
-                return span;
-            };
-
-            if (data.price) modalPrices.appendChild(createPriceTag(data.price));
-            if (data.price2)
-                modalPrices.appendChild(createPriceTag(data.price2));
-            if (data.price3)
-                modalPrices.appendChild(createPriceTag(data.price3));
-        }
-
-        // Show/hide servings badge
-        if (modalServings) {
-            const servings = parseInt(data.servings) || 0;
-            if (servings >= 2) {
-                modalServings.classList.remove("hidden");
-                // Generate person icons HTML
-                const personCount = Math.min(servings, 3);
-                const showPlus = servings > 3;
-                let iconsHtml = "";
-                for (let i = 0; i < personCount; i++) {
-                    const marginLeft = i === 0 ? "0" : "-0.4em";
-                    iconsHtml += `<svg viewBox="0 0 24 24" fill="currentColor" style="width: 1.1em; height: 1.1em; margin-left: ${marginLeft};"><circle cx="12" cy="7" r="4"/><path d="M12 14c-4.42 0-8 1.79-8 4v2h16v-2c0-2.21-3.58-4-8-4z"/></svg>`;
+            // Show/hide best seller badge
+            if (modalBadge && modalBadgeText) {
+                if (data.bestSeller === "true") {
+                    modalBadge.classList.remove("hidden");
+                    modalBadge.classList.add("flex");
+                    modalBadgeText.textContent =
+                        data.bestSellerLabel || "Favorito";
+                } else {
+                    modalBadge.classList.add("hidden");
+                    modalBadge.classList.remove("flex");
                 }
-                if (showPlus) {
-                    iconsHtml += `<span style="font-size: 0.8em; font-weight: bold; margin-left: 0.125rem;">+</span>`;
+            }
+
+            // Show/hide new badge
+            if (modalNewBadge) {
+                if (data.isNew === "true") {
+                    modalNewBadge.classList.remove("hidden");
+                    modalNewBadge.classList.add("flex");
+                    modalNewBadge.textContent = data.newLabel || "Nuevo";
+                } else {
+                    modalNewBadge.classList.add("hidden");
+                    modalNewBadge.classList.remove("flex");
                 }
-                modalServings.style.display = "block";
-                modalServings.classList.remove("hidden");
-                modalServings.innerHTML = `
+            }
+
+            // Clear and set prices
+            if (modalPrices) {
+                modalPrices.innerHTML = "";
+                const currency = data.currency || "$";
+
+                const createPriceTag = (price: any) => {
+                    const span = document.createElement("span");
+                    span.className =
+                        "px-3 py-1 bg-modal-price-bg text-modal-price-text text-sm font-bold rounded-full shadow-sm";
+                    span.textContent = `${currency}${price}`;
+                    return span;
+                };
+
+                if (data.price)
+                    modalPrices.appendChild(createPriceTag(data.price));
+                if (data.price2)
+                    modalPrices.appendChild(createPriceTag(data.price2));
+                if (data.price3)
+                    modalPrices.appendChild(createPriceTag(data.price3));
+            }
+
+            // Show/hide servings badge
+            if (modalServings) {
+                const servings = parseInt(data.servings) || 0;
+                if (servings >= 2) {
+                    modalServings.classList.remove("hidden");
+                    // Generate person icons HTML
+                    const personCount = Math.min(servings, 3);
+                    const showPlus = servings > 3;
+                    let iconsHtml = "";
+                    for (let i = 0; i < personCount; i++) {
+                        const marginLeft = i === 0 ? "0" : "-0.4em";
+                        iconsHtml += `<svg viewBox="0 0 24 24" fill="currentColor" style="width: 1.1em; height: 1.1em; margin-left: ${marginLeft};"><circle cx="12" cy="7" r="4"/><path d="M12 14c-4.42 0-8 1.79-8 4v2h16v-2c0-2.21-3.58-4-8-4z"/></svg>`;
+                    }
+                    if (showPlus) {
+                        iconsHtml += `<span style="font-size: 0.8em; font-weight: bold; margin-left: 0.125rem;">+</span>`;
+                    }
+                    modalServings.style.display = "block";
+                    modalServings.classList.remove("hidden");
+                    modalServings.innerHTML = `
                     <span style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; font-weight: 500; background-color: var(--color-modal-price-bg); color: var(--color-modal-price-text);">
                         <span style="display: inline-flex; align-items: center;">${iconsHtml}</span>
                         <span>Compartir: ${servings} personas</span>
                     </span>
                 `;
-            } else {
-                modalServings.style.display = "none";
-                modalServings.classList.add("hidden");
-                modalServings.innerHTML = "";
+                } else {
+                    modalServings.style.display = "none";
+                    modalServings.classList.add("hidden");
+                    modalServings.innerHTML = "";
+                }
             }
-        }
 
-        // Track menu item click in GA4
-        if (
-            typeof window.trackMenuClick === "function" &&
-            data.slug &&
-            data.name
-        ) {
-            window.trackMenuClick(data.slug, data.name, data.section);
-        }
+            // Track menu item click in GA4
+            if (
+                typeof window.trackMenuClick === "function" &&
+                data.slug &&
+                data.name
+            ) {
+                window.trackMenuClick(data.slug, data.name, data.section);
+            }
 
-        // FLIP Animation from image to full modal
-        if (sourceImage && modalContent) {
-            // Get source image position (First)
-            const sourceRect = sourceImage.getBoundingClientRect();
+            // FLIP Animation from image to full modal
+            if (sourceImage && modalContent) {
+                // Get source image position (First)
+                const sourceRect = sourceImage.getBoundingClientRect();
 
-            // Show modal but make it invisible
-            modal.classList.remove("hidden");
-            modal.style.opacity = "0";
-            modalContent.style.opacity = "0";
+                // Show modal but make it invisible
+                modal.classList.remove("hidden");
+                modal.style.opacity = "0";
+                modalContent.style.opacity = "0";
 
-            // Force layout
-            modalContent.offsetHeight;
+                // Force layout
+                modalContent.offsetHeight;
 
-            // Get final modal position (Last)
-            const targetRect = modalContent.getBoundingClientRect();
+                // Get final modal position (Last)
+                const targetRect = modalContent.getBoundingClientRect();
 
-            // Calculate transformation from image to modal (Invert)
-            const scaleX = sourceRect.width / targetRect.width;
-            const scaleY = sourceRect.height / targetRect.height;
-            const translateX =
-                sourceRect.left +
-                sourceRect.width / 2 -
-                (targetRect.left + targetRect.width / 2);
-            const translateY =
-                sourceRect.top +
-                sourceRect.height / 2 -
-                (targetRect.top + targetRect.height / 2);
+                // Calculate transformation from image to modal (Invert)
+                const scaleX = sourceRect.width / targetRect.width;
+                const scaleY = sourceRect.height / targetRect.height;
+                const translateX =
+                    sourceRect.left +
+                    sourceRect.width / 2 -
+                    (targetRect.left + targetRect.width / 2);
+                const translateY =
+                    sourceRect.top +
+                    sourceRect.height / 2 -
+                    (targetRect.top + targetRect.height / 2);
 
-            // Set initial state with transform
-            modalContent.style.transformOrigin = "center center";
-            modalContent.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scaleX}, ${scaleY})`;
+                // Set initial state with transform
+                modalContent.style.transformOrigin = "center center";
+                modalContent.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scaleX}, ${scaleY})`;
 
-            // Make visible
-            modal.style.opacity = "1";
-            modalContent.style.opacity = "1";
+                // Make visible
+                modal.style.opacity = "1";
+                modalContent.style.opacity = "1";
 
-            // Double RAF for smoother animation
-            requestAnimationFrame(() => {
+                // Double RAF for smoother animation
                 requestAnimationFrame(() => {
-                    modalContent.style.transition =
-                        "transform 350ms cubic-bezier(0.4, 0.0, 0.2, 1)";
-                    modalContent.style.transform = "translate(0, 0) scale(1)";
-                    modal.classList.remove("opacity-0");
-                });
-            });
-
-            // Cleanup
-            setTimeout(() => {
-                modalContent.style.transition = "";
-                modalContent.style.transform = "";
-                modalContent.style.transformOrigin = "";
-            }, 350);
-        } else {
-            // Fallback: simple fade-in
-            modal.classList.remove("hidden");
-            setTimeout(() => {
-                modal.classList.remove("opacity-0");
-            }, 10);
-        }
-
-        modal.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
-        isModalOpen = true;
-    }
-
-    function closeModal() {
-        if (!modal || !modalContent) return;
-
-        // Reverse FLIP animation to source image
-        if (currentSourceImage && modalContent) {
-            // Get current modal position
-            const currentRect = modalContent.getBoundingClientRect();
-
-            // Get target (source image) position
-            const targetRect = currentSourceImage.getBoundingClientRect();
-
-            // Calculate reverse transformation to image
-            const scaleX = targetRect.width / currentRect.width;
-            const scaleY = targetRect.height / currentRect.height;
-            const translateX =
-                targetRect.left +
-                targetRect.width / 2 -
-                (currentRect.left + currentRect.width / 2);
-            const translateY =
-                targetRect.top +
-                targetRect.height / 2 -
-                (currentRect.top + currentRect.height / 2);
-
-            // Animate back to source image position
-            modalContent.style.transition =
-                "transform 300ms cubic-bezier(0.4, 0.0, 1, 1)";
-            modalContent.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scaleX}, ${scaleY})`;
-            modal.classList.add("opacity-0");
-
-            // After animation, hide modal and reset
-            setTimeout(() => {
-                modal.classList.add("hidden");
-                modal.setAttribute("aria-hidden", "true");
-                modalContent.style.transition = "";
-                modalContent.style.transform = "";
-                modal.classList.remove("opacity-0");
-                document.body.style.overflow = "";
-                isModalOpen = false;
-                currentSourceCard = null;
-                currentSourceImage = null;
-            }, 300);
-        } else {
-            // Fallback: simple fade out
-            modal.classList.add("opacity-0");
-            setTimeout(() => {
-                modal.classList.add("hidden");
-                modal.setAttribute("aria-hidden", "true");
-                modal.classList.remove("opacity-0");
-                document.body.style.overflow = "";
-                isModalOpen = false;
-                currentSourceCard = null;
-                currentSourceImage = null;
-            }, 300);
-        }
-    }
-
-    /**
-     * Fetches an image via the proxy to bypass CORS restrictions
-     */
-    async function fetchImageViaProxy(
-        imageUrl: string,
-        fileName: string,
-    ): Promise<File | null> {
-        try {
-            // Use our serverless proxy to fetch the image
-            const proxyUrl = `/api/fetch-image?url=${encodeURIComponent(imageUrl)}`;
-            const response = await fetch(proxyUrl);
-
-            if (!response.ok) {
-                console.warn("Proxy fetch failed:", response.status);
-                return null;
-            }
-
-            const blob = await response.blob();
-
-            // Determine file extension from content type
-            let extension = "jpg";
-            if (blob.type.includes("png")) extension = "png";
-            else if (blob.type.includes("webp")) extension = "webp";
-
-            return new File([blob], `${fileName}.${extension}`, {
-                type: blob.type,
-            });
-        } catch (error) {
-            console.warn("Error fetching image via proxy:", error);
-            return null;
-        }
-    }
-
-    /**
-     * Detects if the user is on iOS
-     */
-    function isIOS(): boolean {
-        return (
-            /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-        );
-    }
-
-    async function shareProduct() {
-        if (!currentProductData) return;
-
-        // Check if Web Share API is supported
-        if (!navigator.share) {
-            // Fallback: copy to clipboard
-            try {
-                const productName = currentProductData.name || "Plato";
-                const shareUrl = window.location.href;
-                await navigator.clipboard.writeText(
-                    `${productName} - ${shareUrl}`,
-                );
-                alert(
-                    "Enlace copiado al portapapeles. ¡Compártelo donde quieras!",
-                );
-            } catch {
-                alert("Tu navegador no soporta la función de compartir.");
-            }
-            return;
-        }
-
-        try {
-            const productName = currentProductData.name || "Plato";
-            const productDescription = currentProductData.description || "";
-            const productImageUrl = currentProductData.image || "";
-            const currency = currentProductData.currency || "$";
-            const productSlug = currentProductData.slug || "";
-
-            // Build deep link URL with tracking
-            const shareUrl = `${window.location.origin}${window.location.pathname}?ref=product_share#${productSlug}`;
-
-            // Build price text
-            let priceText = "";
-            const prices: string[] = [];
-            if (currentProductData.price)
-                prices.push(`${currency}${currentProductData.price}`);
-            if (currentProductData.price2)
-                prices.push(`${currency}${currentProductData.price2}`);
-            if (currentProductData.price3)
-                prices.push(`${currency}${currentProductData.price3}`);
-            if (prices.length > 0) {
-                priceText = `\n💰 ${prices.join(" | ")}`;
-            }
-
-            // Build formatted share text (like before)
-            const shareText = `🍽️ *${productName}*${productDescription ? `\n\n${productDescription}` : ""}${priceText}\n\n📍 Ver menú completo:`;
-
-            // Base share data (text only fallback)
-            let shareData: ShareData = {
-                title: productName,
-                text: shareText,
-                url: shareUrl,
-            };
-
-            // Try to fetch the image via proxy
-            if (productImageUrl) {
-                const fileName = productName
-                    .replace(/[^a-z0-9]/gi, "_")
-                    .toLowerCase();
-                const imageFile = await fetchImageViaProxy(
-                    productImageUrl,
-                    fileName,
-                );
-
-                if (imageFile) {
-                    // Check if device supports sharing files
-                    // WhatsApp ignores text when sharing files, but URL should still work
-                    const shareDataWithFile: ShareData = {
-                        files: [imageFile],
-                        title: productName,
-                        text: shareText,
-                        url: shareUrl,
-                    };
-
-                    if (
-                        navigator.canShare &&
-                        navigator.canShare(shareDataWithFile)
-                    ) {
-                        // iOS + WhatsApp has issues sharing image + text together
-                        if (isIOS()) {
-                            shareData = {
-                                files: [imageFile],
-                                title: productName,
-                            };
-                        } else {
-                            shareData = shareDataWithFile;
-                        }
-                    }
-                }
-            }
-
-            // Share the content
-            await navigator.share(shareData);
-        } catch (error: any) {
-            // User cancelled the share or an error occurred
-            if (error.name !== "AbortError") {
-                console.error("Error al compartir:", error);
-                if (error.name !== "NotAllowedError") {
-                    alert(
-                        "Hubo un error al intentar compartir. Intenta de nuevo.",
-                    );
-                }
-            }
-        }
-    }
-
-    // Event Listeners
-    document.addEventListener("click", (e) => {
-        const target = e.target as HTMLElement;
-        const trigger = target.closest(".product-detail-trigger");
-
-        if (trigger && trigger instanceof HTMLElement) {
-            e.preventDefault();
-
-            const data = {
-                name: trigger.dataset.name,
-                slug: trigger.dataset.slug,
-                price: trigger.dataset.price,
-                price2: trigger.dataset.price2,
-                price3: trigger.dataset.price3,
-                description: trigger.dataset.description,
-                image: trigger.dataset.image,
-                currency: trigger.dataset.currency,
-                bestSeller: trigger.dataset.bestSeller,
-                bestSellerLabel: trigger.dataset.bestSellerLabel,
-                isNew: trigger.dataset.isNew,
-                newLabel: trigger.dataset.newLabel,
-                newLabel: trigger.dataset.newLabel,
-                section: trigger.dataset.section, // Capture section name
-                servings: trigger.getAttribute("data-servings"), // Capture servings via getAttribute
-            };
-
-            // Find the image element within the trigger for animation source
-            const sourceImage = trigger.querySelector("img");
-
-            // Pass image for open animation, card for close animation
-            openModal(data, sourceImage, trigger);
-        }
-    });
-
-    closeBtn?.addEventListener("click", closeModal);
-
-    shareBtn?.addEventListener("click", shareProduct);
-
-    modal?.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal();
-    });
-
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && isModalOpen) closeModal();
-    });
-
-    // Deep link: Open modal from URL hash (e.g., #pepito-redondo)
-    function handleDeepLink() {
-        const hash = window.location.hash.slice(1);
-        if (hash) {
-            // Find the product trigger with matching slug
-            const trigger = document.querySelector(
-                `[data-slug="${hash}"]`,
-            ) as HTMLElement;
-            if (trigger) {
-                // Small delay to ensure page is loaded
-                setTimeout(() => {
-                    trigger.click();
-                    // Scroll to the element
-                    trigger.scrollIntoView({
-                        behavior: "smooth",
-                        block: "center",
+                    requestAnimationFrame(() => {
+                        modalContent.style.transition =
+                            "transform 350ms cubic-bezier(0.4, 0.0, 0.2, 1)";
+                        modalContent.style.transform =
+                            "translate(0, 0) scale(1)";
+                        modal.classList.remove("opacity-0");
                     });
+                });
 
-                    // Track if coming from share
-                    if (window.location.search.includes("ref=product_share")) {
-                        // Fire GA4 event for shared product view
-                        if (typeof gtag === "function") {
-                            gtag("event", "shared_product_view", {
-                                product_slug: hash,
-                                product_name: trigger.dataset.name || hash,
-                            });
-                        }
-                    }
+                // Cleanup
+                setTimeout(() => {
+                    modalContent.style.transition = "";
+                    modalContent.style.transform = "";
+                    modalContent.style.transformOrigin = "";
+                }, 350);
+            } else {
+                // Fallback: simple fade-in
+                modal.classList.remove("hidden");
+                setTimeout(() => {
+                    modal.classList.remove("opacity-0");
+                }, 10);
+            }
 
-                    // Clean URL without reloading
-                    history.replaceState(null, "", window.location.pathname);
+            modal.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+            isModalOpen = true;
+        }
+
+        function closeModal() {
+            if (!modal || !modalContent) return;
+
+            // Reverse FLIP animation to source image
+            if (currentSourceImage && modalContent) {
+                // Get current modal position
+                const currentRect = modalContent.getBoundingClientRect();
+
+                // Get target (source image) position
+                const targetRect = currentSourceImage.getBoundingClientRect();
+
+                // Calculate reverse transformation to image
+                const scaleX = targetRect.width / currentRect.width;
+                const scaleY = targetRect.height / currentRect.height;
+                const translateX =
+                    targetRect.left +
+                    targetRect.width / 2 -
+                    (currentRect.left + currentRect.width / 2);
+                const translateY =
+                    targetRect.top +
+                    targetRect.height / 2 -
+                    (currentRect.top + currentRect.height / 2);
+
+                // Animate back to source image position
+                modalContent.style.transition =
+                    "transform 300ms cubic-bezier(0.4, 0.0, 1, 1)";
+                modalContent.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scaleX}, ${scaleY})`;
+                modal.classList.add("opacity-0");
+
+                // After animation, hide modal and reset
+                setTimeout(() => {
+                    modal.classList.add("hidden");
+                    modal.setAttribute("aria-hidden", "true");
+                    modalContent.style.transition = "";
+                    modalContent.style.transform = "";
+                    modal.classList.remove("opacity-0");
+                    document.body.style.overflow = "";
+                    isModalOpen = false;
+                    currentSourceCard = null;
+                    currentSourceImage = null;
+                }, 300);
+            } else {
+                // Fallback: simple fade out
+                modal.classList.add("opacity-0");
+                setTimeout(() => {
+                    modal.classList.add("hidden");
+                    modal.setAttribute("aria-hidden", "true");
+                    modal.classList.remove("opacity-0");
+                    document.body.style.overflow = "";
+                    isModalOpen = false;
+                    currentSourceCard = null;
+                    currentSourceImage = null;
                 }, 300);
             }
         }
-    }
 
-    // Run on page load
-    handleDeepLink();
-</script>
+        /**
+         * Fetches an image via the proxy to bypass CORS restrictions
+         */
+        async function fetchImageViaProxy(
+            imageUrl: string,
+            fileName: string,
+        ): Promise<File | null> {
+            try {
+                // Use our serverless proxy to fetch the image
+                const proxyUrl = `/api/fetch-image?url=${encodeURIComponent(imageUrl)}`;
+                const response = await fetch(proxyUrl);
 
-<style>
-    .custom-scrollbar::-webkit-scrollbar {
-        width: 6px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-track {
-        background: var(--color-scrollbar-modal-track);
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-        background-color: var(--color-scrollbar-modal-thumb);
-        border-radius: 20px;
-    }
-</style>
+                if (!response.ok) {
+                    console.warn("Proxy fetch failed:", response.status);
+                    return null;
+                }
+
+                const blob = await response.blob();
+
+                // Determine file extension from content type
+                let extension = "jpg";
+                if (blob.type.includes("png")) extension = "png";
+                else if (blob.type.includes("webp")) extension = "webp";
+
+                return new File([blob], `${fileName}.${extension}`, {
+                    type: blob.type,
+                });
+            } catch (error) {
+                console.warn("Error fetching image via proxy:", error);
+                return null;
+            }
+        }
+
+        /**
+         * Detects if the user is on iOS
+         */
+        function isIOS(): boolean {
+            return (
+                /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" &&
+                    navigator.maxTouchPoints > 1)
+            );
+        }
+
+        async function shareProduct() {
+            if (!currentProductData) return;
+
+            // Check if Web Share API is supported
+            if (!navigator.share) {
+                // Fallback: copy to clipboard
+                try {
+                    const productName = currentProductData.name || "Plato";
+                    const shareUrl = window.location.href;
+                    await navigator.clipboard.writeText(
+                        `${productName} - ${shareUrl}`,
+                    );
+                    alert(
+                        "Enlace copiado al portapapeles. ¡Compártelo donde quieras!",
+                    );
+                } catch {
+                    alert("Tu navegador no soporta la función de compartir.");
+                }
+                return;
+            }
+
+            try {
+                const productName = currentProductData.name || "Plato";
+                const productDescription = currentProductData.description || "";
+                const productImageUrl = currentProductData.image || "";
+                const currency = currentProductData.currency || "$";
+                const productSlug = currentProductData.slug || "";
+
+                // Build deep link URL with tracking
+                const shareUrl = `${window.location.origin}${window.location.pathname}?ref=product_share#${productSlug}`;
+
+                // Build price text
+                let priceText = "";
+                const prices: string[] = [];
+                if (currentProductData.price)
+                    prices.push(`${currency}${currentProductData.price}`);
+                if (currentProductData.price2)
+                    prices.push(`${currency}${currentProductData.price2}`);
+                if (currentProductData.price3)
+                    prices.push(`${currency}${currentProductData.price3}`);
+                if (prices.length > 0) {
+                    priceText = `\n💰 ${prices.join(" | ")}`;
+                }
+
+                // Build formatted share text (like before)
+                const shareText = `🍽️ *${productName}*${productDescription ? `\n\n${productDescription}` : ""}${priceText}\n\n📍 Ver menú completo:`;
+
+                // Base share data (text only fallback)
+                let shareData: ShareData = {
+                    title: productName,
+                    text: shareText,
+                    url: shareUrl,
+                };
+
+                // Try to fetch the image via proxy
+                if (productImageUrl) {
+                    const fileName = productName
+                        .replace(/[^a-z0-9]/gi, "_")
+                        .toLowerCase();
+                    const imageFile = await fetchImageViaProxy(
+                        productImageUrl,
+                        fileName,
+                    );
+
+                    if (imageFile) {
+                        // Check if device supports sharing files
+                        // WhatsApp ignores text when sharing files, but URL should still work
+                        const shareDataWithFile: ShareData = {
+                            files: [imageFile],
+                            title: productName,
+                            text: shareText,
+                            url: shareUrl,
+                        };
+
+                        if (
+                            navigator.canShare &&
+                            navigator.canShare(shareDataWithFile)
+                        ) {
+                            // iOS + WhatsApp has issues sharing image + text together
+                            if (isIOS()) {
+                                shareData = {
+                                    files: [imageFile],
+                                    title: productName,
+                                };
+                            } else {
+                                shareData = shareDataWithFile;
+                            }
+                        }
+                    }
+                }
+
+                // Share the content
+                await navigator.share(shareData);
+            } catch (error: any) {
+                // User cancelled the share or an error occurred
+                if (error.name !== "AbortError") {
+                    console.error("Error al compartir:", error);
+                    if (error.name !== "NotAllowedError") {
+                        alert(
+                            "Hubo un error al intentar compartir. Intenta de nuevo.",
+                        );
+                    }
+                }
+            }
+        }
+
+        // Event Listeners
+        document.addEventListener("click", (e) => {
+            const target = e.target as HTMLElement;
+            const trigger = target.closest(".product-detail-trigger");
+
+            if (trigger && trigger instanceof HTMLElement) {
+                e.preventDefault();
+
+                const data = {
+                    name: trigger.dataset.name,
+                    slug: trigger.dataset.slug,
+                    price: trigger.dataset.price,
+                    price2: trigger.dataset.price2,
+                    price3: trigger.dataset.price3,
+                    description: trigger.dataset.description,
+                    image: trigger.dataset.image,
+                    placeholderImage: trigger.dataset.placeholderImage,
+                    currency: trigger.dataset.currency,
+                    bestSeller: trigger.dataset.bestSeller,
+                    bestSellerLabel: trigger.dataset.bestSellerLabel,
+                    isNew: trigger.dataset.isNew,
+                    newLabel: trigger.dataset.newLabel,
+                    section: trigger.dataset.section, // Capture section name
+                    servings: trigger.getAttribute("data-servings"), // Capture servings via getAttribute
+                };
+
+                // Find the image element within the trigger for animation source
+                const sourceImage = trigger.querySelector("img");
+
+                // Pass image for open animation, card for close animation
+                openModal(data, sourceImage, trigger);
+            }
+        });
+
+        closeBtn?.addEventListener("click", closeModal);
+
+        shareBtn?.addEventListener("click", shareProduct);
+
+        modal?.addEventListener("click", (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && isModalOpen) closeModal();
+        });
+
+        // Deep link: Open modal from URL hash (e.g., #pepito-redondo)
+        function handleDeepLink() {
+            const hash = window.location.hash.slice(1);
+            if (hash) {
+                // Find the product trigger with matching slug
+                const trigger = document.querySelector(
+                    `[data-slug="${hash}"]`,
+                ) as HTMLElement;
+                if (trigger) {
+                    // Small delay to ensure page is loaded
+                    setTimeout(() => {
+                        trigger.click();
+                        // Scroll to the element
+                        trigger.scrollIntoView({
+                            behavior: "smooth",
+                            block: "center",
+                        });
+
+                        // Track if coming from share
+                        if (
+                            window.location.search.includes("ref=product_share")
+                        ) {
+                            // Fire GA4 event for shared product view
+                            if (typeof gtag === "function") {
+                                gtag("event", "shared_product_view", {
+                                    product_slug: hash,
+                                    product_name: trigger.dataset.name || hash,
+                                });
+                            }
+                        }
+
+                        // Clean URL without reloading
+                        history.replaceState(
+                            null,
+                            "",
+                            window.location.pathname,
+                        );
+                    }, 300);
+                }
+            }
+        }
+
+        // Run on page load
+        handleDeepLink();
+    </script>
+
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: var(--color-scrollbar-modal-track);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: var(--color-scrollbar-modal-thumb);
+            border-radius: 20px;
+        }
+    </style>
+</div>

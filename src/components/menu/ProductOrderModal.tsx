@@ -21,6 +21,7 @@ interface OptionItem {
 
 interface OptionGroup {
     title: string;
+    showTitle?: boolean;
     options: OptionItem[];
 }
 
@@ -42,6 +43,7 @@ interface ProductData {
     price2?: string;
     description: string;
     image: string;
+    placeholderImage?: string;
     currency: string;
     bestSeller?: boolean;
     isNew?: boolean;
@@ -49,6 +51,12 @@ interface ProductData {
     section: string;
     sectionExtras?: SectionExtras;
     optionGroups?: OptionGroup[];
+    extras?: Extra[];
+    extrasTitleSingular?: string;
+    extrasTitlePlural?: string;
+    extrasMin?: number;
+    extrasIncluded?: number;
+    extrasMax?: number;
 }
 
 interface ProductModalProps {
@@ -68,7 +76,12 @@ export default function ProductOrderModal({
     bestSellerLabel = 'Favorito',
     newLabel = 'Nuevo'
 }: ProductModalProps) {
+    // State for product-specific selected extras
+    const [selectedProductExtras, setSelectedProductExtras] = useState<CartExtra[]>([]);
+
+    // Legacy section extras
     const [selectedExtras, setSelectedExtras] = useState<CartExtra[]>([]);
+
     const [selectedOptions, setSelectedOptions] = useState<Record<string, CartExtra>>({});
     const [quantity, setQuantity] = useState(1);
 
@@ -76,6 +89,7 @@ export default function ProductOrderModal({
     useEffect(() => {
         if (isOpen && product) {
             setSelectedExtras([]);
+            setSelectedProductExtras([]); // Reset product extras
             setQuantity(1);
 
             // Initialize default options
@@ -123,10 +137,23 @@ export default function ProductOrderModal({
         : 0;
 
     const extrasTotal = selectedExtras.reduce((sum, e) => sum + e.price, 0);
-    const optionsTotal = Object.values(selectedOptions).reduce((sum, o) => sum + o.price, 0);
-    const itemTotal = (basePrice + extrasTotal + optionsTotal) * quantity;
 
-    // Toggle extra selection (Multiple)
+    // Calculate product extras likely free items logic
+    // We assume selectedProductExtras preserves insertion order (which it does with simple append)
+    // The first N items are free (where N = extrasIncluded)
+    // Note: If user unselects the 1st item, the 2nd becomes 1st?
+    // Arrays in state: removing an item shifts indices. So yes.
+    const productExtrasIncludedCount = product?.extrasIncluded || 0;
+
+    const productExtrasTotal = selectedProductExtras.reduce((sum, e, idx) => {
+        if (idx < productExtrasIncludedCount) return sum; // Free
+        return sum + e.price;
+    }, 0);
+
+    const optionsTotal = Object.values(selectedOptions).reduce((sum, o) => sum + o.price, 0);
+    const itemTotal = (basePrice + extrasTotal + productExtrasTotal + optionsTotal) * quantity;
+
+    // Toggle extra selection (Multiple) - Legacy Section Extras
     const toggleExtra = useCallback((extra: Extra) => {
         // Allow negative numbers by including '-' in the regex
         const price = parseFloat(extra.price.replace(/[^0-9.,-]/g, '').replace(',', '.')) || 0;
@@ -139,6 +166,24 @@ export default function ProductOrderModal({
             return [...prev, { name: extra.name, price }];
         });
     }, []);
+
+    // Toggle Product Specific Extra
+    const toggleProductExtra = useCallback((extra: Extra) => {
+        const price = parseFloat(extra.price?.toString().replace(/[^0-9.,-]/g, '').replace(',', '.') || '0');
+        const max = product?.extrasMax || 0;
+
+        setSelectedProductExtras(prev => {
+            const exists = prev.find(e => e.name === extra.name);
+            if (exists) {
+                // Remove
+                return prev.filter(e => e.name !== extra.name);
+            } else {
+                // Add (check limit)
+                if (max > 0 && prev.length >= max) return prev;
+                return [...prev, { name: extra.name, price }];
+            }
+        });
+    }, [product]);
 
     // Select option (Single per group)
     const selectOption = useCallback((groupTitle: string, option: OptionItem) => {
@@ -156,6 +201,10 @@ export default function ProductOrderModal({
 
     const isExtraSelected = (name: string) => {
         return selectedExtras.some(e => e.name === name);
+    };
+
+    const isProductExtraSelected = (name: string) => {
+        return selectedProductExtras.some(e => e.name === name);
     };
 
     const isOptionSelected = (groupTitle: string, optionName: string) => {
@@ -176,9 +225,29 @@ export default function ProductOrderModal({
     const handleAddToCart = () => {
         if (!product) return;
 
+        // Validate min selection for product extras
+        if (product.extrasMin && product.extrasMin > 0) {
+            if (selectedProductExtras.length < product.extrasMin) {
+                alert(`Debes seleccionar al menos ${product.extrasMin} extra${product.extrasMin > 1 ? 's' : ''}`);
+                return;
+            }
+        }
+
         // Combine extras and selected options into a single list for the cart
+        // We need to mark which product extras were free? Or just pass value 0 price?
+        // CartExtra has { name, price }. The cart store likely just sums prices.
+        // So we should pass the effective price for product extras.
+
+        const effectiveProductExtras = selectedProductExtras.map((e, idx) => {
+            if (idx < productExtrasIncludedCount) {
+                return { ...e, price: 0, name: `${e.name} (Incluido)` };
+            }
+            return e;
+        });
+
         const allExtras = [
             ...selectedExtras,
+            ...effectiveProductExtras,
             ...Object.values(selectedOptions)
         ];
 
@@ -218,6 +287,14 @@ export default function ProductOrderModal({
         (product.sectionExtras.extras1 && product.sectionExtras.extras1.length > 0) ||
         (product.sectionExtras.extras2 && product.sectionExtras.extras2.length > 0)
     );
+
+    const hasProductExtras = product.extras && product.extras.length > 0;
+
+    // Logic for hiding prices if quota not met
+    const productExtrasIncluded = product.extrasIncluded || 0;
+
+    const productExtrasMax = product.extrasMax || 0;
+    const isProductExtrasMaxReached = productExtrasMax > 0 && selectedProductExtras.length >= productExtrasMax;
 
     // Collect all option groups for rendering
     const allOptionGroups: OptionGroup[] = [];
@@ -296,11 +373,29 @@ export default function ProductOrderModal({
                             </button>
 
                             {/* Image */}
-                            <div className="w-full relative flex-shrink-0">
+                            <div className="w-full relative flex-shrink-0 bg-gray-900">
+                                {/* Placeholder (Low Res) */}
+                                {product.placeholderImage && (
+                                    <img
+                                        src={product.placeholderImage}
+                                        alt={product.name}
+                                        className="absolute inset-0 w-full h-48 sm:h-64 object-cover blur-sm scale-105"
+                                        aria-hidden="true"
+                                    />
+                                )}
+
+                                {/* Main Image (High Res) */}
                                 <img
                                     src={product.image}
                                     alt={product.name}
-                                    className="w-full h-48 sm:h-64 object-cover"
+                                    className={`
+                                        relative w-full h-48 sm:h-64 object-cover transition-opacity duration-500
+                                        ${product.placeholderImage ? 'opacity-0' : 'opacity-100'}
+                                    `}
+                                    onLoad={(e) => {
+                                        e.currentTarget.classList.remove('opacity-0');
+                                        e.currentTarget.classList.add('opacity-100');
+                                    }}
                                     decoding="async"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-modal-gradient-from)] to-transparent" />
@@ -308,7 +403,16 @@ export default function ProductOrderModal({
                                 {/* Title overlay on image */}
                                 <div className="absolute bottom-4 left-4 right-4">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="text-2xl font-bold text-white drop-shadow-lg">
+                                        <h3
+                                            className="text-2xl font-bold text-white drop-shadow-lg"
+                                            style={{
+                                                fontFamily: 'var(--font-product-title-family, inherit)',
+                                                fontStyle: 'var(--font-product-title-style, normal)',
+                                                fontWeight: 'var(--font-product-title-weight, bold)',
+                                                // fontSize: 'var(--font-product-title-size, 1.5rem)' // Keep 2xl (1.5rem) or override? Let's use the variable if it exists but fallback to class
+                                                lineHeight: 'var(--font-product-title-line-height, 1.2)'
+                                            }}
+                                        >
                                             {product.name}
                                         </h3>
                                         {product.bestSeller && (
@@ -359,9 +463,11 @@ export default function ProductOrderModal({
                                      `}>
                                         {allOptionGroups.map((group, groupIdx) => (
                                             <div key={groupIdx} className="flex flex-col h-full">
-                                                <h4 className="font-bold text-[var(--color-product-extra-text)] mb-3 sticky top-0 bg-[var(--color-product-modal-bg)] z-10 pb-1">
-                                                    {group.title}
-                                                </h4>
+                                                {group.showTitle !== false && (
+                                                    <h4 className="font-bold text-[var(--color-product-extra-text)] mb-3 sticky top-0 bg-[var(--color-product-modal-bg)] z-10 pb-1">
+                                                        {group.title}
+                                                    </h4>
+                                                )}
                                                 <div className="space-y-2">
                                                     {group.options.map((option, optIdx) => (
                                                         <button
@@ -405,7 +511,78 @@ export default function ProductOrderModal({
                                     </div>
                                 )}
 
-                                {/* Extras Selection (Multi Select) */}
+                                {/* PRODUCT EXTRAS (New Field) */}
+                                {hasProductExtras && product.extras && (
+                                    <div className="space-y-6 pt-4 border-t border-white/10">
+                                        <div>
+                                            <h4 className="font-bold text-[var(--color-text-subtitle)] mb-1">
+                                                {product.extrasTitlePlural || 'Extras'}
+                                            </h4>
+                                            {(product.extrasMax || 0) > 0 && (
+                                                <p className="text-sm text-[var(--color-text-subtitle)] opacity-70 mb-2">
+                                                    Máximo {product.extrasMax} {product.extrasTitlePlural?.toLowerCase() || 'extras'} &nbsp;
+                                                    {(product.extrasIncluded || 0) > 0 && (
+                                                        <span>· {product.extrasIncluded} incluidos en el precio
+                                                        </span>
+                                                    )}
+                                                </p>
+                                            )}
+
+
+                                            <div className="grid grid-cols-2 gap-2">
+                                                {product.extras.map((extra, idx) => {
+                                                    const isSelected = isProductExtraSelected(extra.name);
+                                                    const isDisabled = !isSelected && isProductExtrasMaxReached;
+
+                                                    // Determine if this extra is (or would be) free
+                                                    const selectedIndex = selectedProductExtras.findIndex(e => e.name === extra.name);
+                                                    const includedCount = product.extrasIncluded || 0;
+                                                    const isFree = isSelected
+                                                        ? selectedIndex < includedCount
+                                                        : selectedProductExtras.length < includedCount;
+
+                                                    return (
+                                                        <button
+                                                            key={idx}
+                                                            onClick={() => toggleProductExtra(extra)}
+                                                            disabled={isDisabled}
+                                                            className={`
+                                                            flex justify-between items-center gap-2
+                                                            p-3 rounded-lg
+                                                            border-2 transition-all
+                                                            ${isSelected
+                                                                    ? 'border-[var(--color-product-extra-selected)] bg-[var(--color-product-extra-selected)]'
+                                                                    : 'border-[var(--color-product-extra-bg)] bg-[var(--color-product-extra-bg)] hover:brightness-110'
+                                                                }
+                                                            ${isDisabled ? 'opacity-50 cursor-not-allowed grayscale' : ''}
+                                                        `}
+                                                        >
+                                                            <span className={`text-sm text-left flex-1 ${isSelected ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
+                                                                {extra.name}
+                                                            </span>
+                                                            <div className={`flex items-center gap-1 text-sm font-bold shrink-0 ${isSelected ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
+                                                                {isSelected ? (
+                                                                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                                                    </svg>
+                                                                ) : (
+                                                                    <span>+</span>
+                                                                )}
+                                                                {!isFree ? (
+                                                                    <span>{currency}{extra.price}</span>
+                                                                ) : (
+                                                                    null
+                                                                )}
+                                                            </div>
+                                                        </button>
+                                                    )
+                                                })}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Extras Selection (Multi Select) - Legacy Section Extras */}
                                 {hasExtras && (
                                     <div className="space-y-6 pt-4 border-t border-white/10">
                                         {/* Extras Group 1 */}
@@ -440,7 +617,9 @@ export default function ProductOrderModal({
                                                                 ) : (
                                                                     <span>+</span>
                                                                 )}
-                                                                <span>{currency}{extra.price}</span>
+                                                                {(parseFloat(extra.price.replace(/[^0-9.,-]/g, '').replace(',', '.')) || 0) > 0 && (
+                                                                    <span>{currency}{extra.price}</span>
+                                                                )}
                                                             </div>
                                                         </button>
                                                     ))}
@@ -480,7 +659,9 @@ export default function ProductOrderModal({
                                                                 ) : (
                                                                     <span>+</span>
                                                                 )}
-                                                                <span>{currency}{extra.price}</span>
+                                                                {(parseFloat(extra.price.replace(/[^0-9.,-]/g, '').replace(',', '.')) || 0) > 0 && (
+                                                                    <span>{currency}{extra.price}</span>
+                                                                )}
                                                             </div>
                                                         </button>
                                                     ))}
@@ -515,21 +696,41 @@ export default function ProductOrderModal({
                                 <motion.button
                                     whileTap={{ scale: 0.98 }}
                                     onClick={handleAddToCart}
-                                    className="
+                                    disabled={selectedProductExtras.length < (product.extrasMin || 0)}
+                                    className={`
                     flex-1
                     py-4 px-6
-                    bg-[var(--color-product-modal-btn-bg)]
-                    text-[var(--color-product-modal-btn-text)]
                     font-bold text-lg
                     rounded-xl
                     shadow-lg
                     border border-white
                     flex items-center justify-center gap-2
-                  "
+                    transition-all duration-200
+                    ${selectedProductExtras.length < (product.extrasMin || 0)
+                                            ? 'bg-gray-400 text-gray-200 cursor-not-allowed opacity-70'
+                                            : 'bg-[var(--color-product-modal-btn-bg)] text-[var(--color-product-modal-btn-text)]'
+                                        }
+                  `}
                                 >
-                                    <span>Agregar</span>
-                                    <span>•</span>
-                                    <span>{currency}{itemTotal.toFixed(2)}</span>
+                                    {(() => {
+                                        const missingCount = (product.extrasMin || 0) - selectedProductExtras.length;
+                                        if (missingCount <= 0) {
+                                            return (
+                                                <>
+                                                    <span>Agregar</span>
+                                                    <span>•</span>
+                                                    <span>{currency}{itemTotal.toFixed(2)}</span>
+                                                </>
+                                            );
+                                        }
+                                        const isSingular = missingCount === 1;
+                                        const title = isSingular
+                                            ? (product.extrasTitleSingular?.toLowerCase() || 'extra')
+                                            : (product.extrasTitlePlural?.toLowerCase() || 'extras');
+
+                                        // return <span>Falt{isSingular ? 'a' : 'an'} {missingCount} {title}</span>;
+                                        return <span>Selecciona mínimo {missingCount} {title}</span>;
+                                    })()}
                                 </motion.button>
                             </div>
                         </div>

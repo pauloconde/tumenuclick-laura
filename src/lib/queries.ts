@@ -29,7 +29,25 @@ const menuDataQuery = `{
     whatsappNumber,
     whatsappMessage,
     cartWhatsappButtonText,
-    whatsappFooterText
+    whatsappFooterText,
+    typography {
+      sectionTitle {
+        ...,
+        "customFileUrl": customFile.asset->url
+      },
+      productTitle {
+        ...,
+        "customFileUrl": customFile.asset->url
+      },
+      productPrice {
+        ...,
+        "customFileUrl": customFile.asset->url
+      },
+      productDescription {
+        ...,
+        "customFileUrl": customFile.asset->url
+      }
+    }
   },
   "menu": *[_type == "menu" && _id == "menu"][0]{
     title,
@@ -55,12 +73,20 @@ const menuDataQuery = `{
         servings,
         optionGroups[]{
           title,
+          showTitle,
           options[]{
             name,
             price,
             isDefault
           }
-        }
+        },
+        extras[]{
+          name,
+          price
+        },
+        extrasMin,
+        extrasIncluded,
+        extrasMax
       }
     },
     sections[]{
@@ -84,12 +110,22 @@ const menuDataQuery = `{
         servings,
         optionGroups[]{
           title,
+          showTitle,
           options[]{
             name,
             price,
             isDefault
           }
-        }
+        },
+        extras[]{
+          name,
+          price
+        },
+        extrasTitleSingular,
+        extrasTitlePlural,
+        extrasMin,
+        extrasIncluded,
+        extrasMax
       },
       extras1[]{
         name,
@@ -184,7 +220,8 @@ export async function getMenuData() {
         logoOverlay: data.brand.logoOverlay,
         favicon: data.brand.favicon,
         description: data.brand.description,
-        keywords: data.brand.keywords
+        keywords: data.brand.keywords,
+        typography: data.brand.typography
       },
       // WhatsApp button config
       showWhatsappButton: data.brand.showWhatsappButton,
@@ -216,7 +253,24 @@ const bestSellersQuery = `*[_type == "menu" && _id == "menu"][0]{
     alt,
     bestSellersOrder,
     isNew,
-    servings
+    servings,
+    extras[]{
+      name,
+      price
+    },
+    extrasTitleSingular,
+    extrasTitlePlural,
+    extrasMin,
+    extrasIncluded,
+    extrasMax,
+    optionGroups[]{
+      title,
+      options[]{
+        name,
+        price,
+        isDefault
+      }
+    }
   }
 }`;
 

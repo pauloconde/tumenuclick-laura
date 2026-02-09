@@ -29,10 +29,27 @@ async function generateIcons(backgroundColor: string = '#ffffff') {
         sharp = (await import('sharp')).default;
     } catch (e) {
         console.warn('⚠️ Sharp no está instalado. Saltando generación de iconos.');
-        return;
+        return { success: false };
     }
 
-    const sourcePath = join(process.cwd(), 'public', 'favicon.svg');
+    const possibleExtensions = ['.svg', '.png', '.webp', '.jpg', '.jpeg'];
+    let sourcePath = '';
+    let foundExtension = '';
+
+    for (const ext of possibleExtensions) {
+        const path = join(process.cwd(), 'public', `favicon${ext}`);
+        if (existsSync(path)) {
+            sourcePath = path;
+            foundExtension = ext;
+            break;
+        }
+    }
+
+    if (!sourcePath) {
+        console.warn('⚠️ No se encontró el archivo base (favicon.svg/png/webp) en /public');
+        return { success: false };
+    }
+
     // Definimos la carpeta de destino: "static" en la raíz
     const destDir = join(process.cwd(), 'static');
 
@@ -43,9 +60,10 @@ async function generateIcons(backgroundColor: string = '#ffffff') {
     }
 
     try {
-        const svgBuffer = readFileSync(sourcePath);
+        const imageBuffer = readFileSync(sourcePath);
+        const isSvg = foundExtension === '.svg';
 
-        console.log('🖼️  Generando iconos en carpeta /static...');
+        console.log(`🖼️  Generando iconos desde ${foundExtension} en carpeta /static...`);
 
         // 2. Lista de PNGs a generar
         const iconsToGenerate = [
@@ -57,7 +75,7 @@ async function generateIcons(backgroundColor: string = '#ffffff') {
 
         // Generar PNGs
         for (const { name, size } of iconsToGenerate) {
-            await sharp(svgBuffer)
+            await sharp(imageBuffer)
                 .resize(size, size)
                 .flatten({ background: backgroundColor })
                 .png()
@@ -66,20 +84,24 @@ async function generateIcons(backgroundColor: string = '#ffffff') {
         }
 
         // 3. Generar favicon.ico (Estándar 32x32)
-        // Nota: Sharp infiere el formato .ico por la extensión o usamos .toFormat
-        await sharp(svgBuffer)
+        await sharp(imageBuffer)
             .resize(32, 32)
             .flatten({ background: backgroundColor })
             .toFile(join(destDir, 'favicon.ico'));
         console.log(`   ✅ Generado: static/favicon.ico (32x32)`);
 
-        // 4. Copiar el SVG original
-        copyFileSync(sourcePath, join(destDir, 'favicon.svg'));
-        console.log(`   ✅ Copiado: static/favicon.svg`);
+        // 4. Copiar el archivo original si es SVG o manejar alternativos
+        if (isSvg) {
+            copyFileSync(sourcePath, join(destDir, 'favicon.svg'));
+            console.log(`   ✅ Copiado: static/favicon.svg`);
+        }
+
+        return { success: true, hasSvg: isSvg };
 
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : String(error);
-        console.warn('⚠️ Error generando iconos (verifica que public/favicon.svg exista):', errorMessage);
+        console.warn('⚠️ Error procesando la imagen de origen:', errorMessage);
+        return { success: false };
     }
 }
 
@@ -99,7 +121,40 @@ async function generateManifest() {
         const themeColor = getThemeColorFromCSS();
 
         // 🚀 EJECUTAR LA GENERACIÓN DE ICONOS
-        await generateIcons('#ffffff');
+        const iconResult = await generateIcons('#ffffff');
+
+        const icons: any[] = [];
+
+        // Agregar SVG si existe
+        if (iconResult.hasSvg) {
+            icons.push({
+                src: "/static/favicon.svg",
+                sizes: "any",
+                type: "image/svg+xml",
+                purpose: "any"
+            });
+        }
+
+        // Agregar los PNGs estándar
+        icons.push(
+            {
+                src: "/static/favicon-192.png",
+                sizes: "192x192",
+                type: "image/png",
+                purpose: "any maskable"
+            },
+            {
+                src: "/static/favicon-512.png",
+                sizes: "512x512",
+                type: "image/png",
+                purpose: "any maskable"
+            },
+            {
+                src: "/static/apple-touch-icon.png",
+                sizes: "180x180",
+                type: "image/png"
+            }
+        );
 
         const manifest = {
             name: `${brandName}`,
@@ -109,31 +164,7 @@ async function generateManifest() {
             display: "standalone",
             background_color: "#ffffff",
             theme_color: themeColor,
-            icons: [
-                {
-                    src: "/static/favicon.svg", // Ahora apuntan a static si tu server lo sirve
-                    sizes: "any",
-                    type: "image/svg+xml",
-                    purpose: "any"
-                },
-                {
-                    src: "/static/favicon-192.png",
-                    sizes: "192x192",
-                    type: "image/png",
-                    purpose: "any maskable"
-                },
-                {
-                    src: "/static/favicon-512.png",
-                    sizes: "512x512",
-                    type: "image/png",
-                    purpose: "any maskable"
-                },
-                {
-                    src: "/static/apple-touch-icon.png",
-                    sizes: "180x180",
-                    type: "image/png"
-                }
-            ]
+            icons
         };
 
         // El manifest.json usualmente se queda en public para que sea accesible en root
