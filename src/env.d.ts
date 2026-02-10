@@ -6,4 +6,3 @@ interface Window {
     trackMenuClick: (slug: string, name: string, sectionName: string) => void;
     trackOrderEvent: (eventName: string, items: any[], value?: number, transactionId?: string) => void;
 }
-

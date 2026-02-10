@@ -60,9 +60,6 @@
                 id="product-detail-modal-img"
                 src=""
                 alt=""
-                class="w-full h-auto object-cover"
-                src=""
-                alt=""
                 class="w-full h-auto object-cover opacity-0 transition-opacity duration-500"
                 decoding="async"
             />
@@ -138,19 +135,6 @@
     </div>
 
     <script>
-        // Extend Window interface for GA4 tracking function
-        declare global {
-            interface Window {
-                trackMenuClick?: (
-                    slug: string,
-                    name: string,
-                    section?: string,
-                ) => void;
-            }
-            // GA4 gtag function
-            function gtag(...args: any[]): void;
-        }
-
         const modal = document.getElementById("product-detail-modal");
         const modalContent = document.getElementById(
             "product-detail-modal-content",
@@ -312,11 +296,15 @@
 
             // Track menu item click in GA4
             if (
-                typeof window.trackMenuClick === "function" &&
+                typeof (window as any).trackMenuClick === "function" &&
                 data.slug &&
                 data.name
             ) {
-                window.trackMenuClick(data.slug, data.name, data.section);
+                (window as any).trackMenuClick(
+                    data.slug,
+                    data.name,
+                    data.section,
+                );
             }
 
             // FLIP Animation from image to full modal
@@ -660,11 +648,16 @@
                             window.location.search.includes("ref=product_share")
                         ) {
                             // Fire GA4 event for shared product view
-                            if (typeof gtag === "function") {
-                                gtag("event", "shared_product_view", {
-                                    product_slug: hash,
-                                    product_name: trigger.dataset.name || hash,
-                                });
+                            if (typeof (window as any).gtag === "function") {
+                                (window as any).gtag(
+                                    "event",
+                                    "shared_product_view",
+                                    {
+                                        product_slug: hash,
+                                        product_name:
+                                            trigger.dataset.name || hash,
+                                    },
+                                );
                             }
                         }
 
