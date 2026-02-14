@@ -708,19 +708,57 @@ export const menuSectionType = defineType({
     defineField({ name: 'title', type: 'string', title: 'Título Sección' }),
     defineField({ name: 'subtitle', type: 'string', title: 'Subtítulo' }),
     defineField({
-      name: 'sectionLayout',
-      title: 'Diseño de esta Sección',
+      name: 'version',
+      title: 'Versión del Componente',
       type: 'string',
       options: {
         list: [
           { title: 'Usar Configuración Global', value: '' },
-          { title: 'Cuadrícula', value: 'grid' },
-          { title: 'Lista', value: 'list' },
-          { title: 'Carrusel', value: 'carousel' }
+          { title: 'Cuadrícula Clásica (Grid)', value: 'grid' },
+          { title: 'Lista Minimalista (List)', value: 'list' },
+          { title: 'Carrusel Pro (Carousel)', value: 'carousel' },
         ],
       },
       initialValue: '',
-      description: 'Si se deja vacío, usará la configuración global del menú.'
+      description: 'Define qué componente renderizará esta sección.'
+    }),
+    defineField({
+      name: 'designConfig',
+      title: 'Configuración de Diseño',
+      type: 'object',
+      fields: [
+        // Campos para la versión GRID
+        defineField({
+          name: 'columns',
+          title: 'Columnas',
+          type: 'number',
+          initialValue: 3,
+          description: 'Número de columnas en desktop (Grid)',
+          hidden: ({ parent }) => parent?.version !== 'grid' && parent?.version !== '',
+        }),
+        // Campos para la versión CAROUSEL
+        defineField({
+          name: 'autoplay',
+          title: 'Reproducción Automática',
+          type: 'boolean',
+          initialValue: false,
+          hidden: ({ parent }) => parent?.version !== 'carousel',
+        }),
+        // Campo genérico
+        defineField({
+          name: 'backgroundColor',
+          title: 'Color de Fondo',
+          type: 'string',
+          description: 'Ej: #ffffff, transparent, var(--color-bg-main)'
+        }),
+      ],
+    }),
+    defineField({
+      name: 'customStyles',
+      title: 'Estilos Personalizados (JSON)',
+      type: 'text',
+      rows: 3,
+      description: 'JSON válido para estilos inline. Ej: {"paddingTop": "50px"}'
     }),
     defineField({
       name: 'items',

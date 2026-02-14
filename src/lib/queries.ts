@@ -119,7 +119,9 @@ const menuDataQuery = `{
       _type,
       title,
       subtitle,
-      sectionLayout,
+      version,
+      designConfig,
+      customStyles,
       // Regular menuSection fields
       items[]{
         name,

@@ -1,5 +1,6 @@
 import React from 'react';
-import MenuSectionOrder from '../MenuSectionOrder';
+import DefaultSectionLayout from '../DefaultSectionLayout';
+import CarouselSectionLayout from '../CarouselSectionLayout'; // Assuming this will be created next
 
 interface SectionFactoryProps {
     section: any; // Type should be imported from types but using any for now to avoid circular deps or complex imports
@@ -29,7 +30,7 @@ export default function SectionFactory({
             // For now, fallback to default or show a "Not Implemented" placeholder if dev mode?
             // Falling back to grid/default for safety
             return (
-                <MenuSectionOrder
+                <DefaultSectionLayout
                     section={section}
                     currencySymbol={currencySymbol}
                     priceDivider={priceDivider}
@@ -38,9 +39,8 @@ export default function SectionFactory({
                 />
             );
         case 'carousel':
-            // TODO: Implement Carousel layout
             return (
-                <MenuSectionOrder
+                <CarouselSectionLayout
                     section={section}
                     currencySymbol={currencySymbol}
                     priceDivider={priceDivider}
@@ -51,7 +51,7 @@ export default function SectionFactory({
         case 'grid':
         default:
             return (
-                <MenuSectionOrder
+                <DefaultSectionLayout
                     section={section}
                     currencySymbol={currencySymbol}
                     priceDivider={priceDivider}

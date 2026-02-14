@@ -5,6 +5,7 @@
 <div
     id="product-detail-modal"
     class="fixed inset-0 z-[60] hidden bg-modal-overlay flex items-center justify-center p-4 opacity-0 transition-opacity duration-300 backdrop-blur-sm"
+    style="position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 99999 !important;"
     aria-hidden="true"
 >
     <!-- Close Button - Outside modal, top-right of screen -->
@@ -55,16 +56,16 @@
         </button>
 
         <!-- Image -->
-        <div class="w-full relative flex-shrink-0">
+        <div
+            class="w-full relative flex-shrink-0 bg-gray-200 min-h-[250px] aspect-video"
+        >
             <img
                 id="product-detail-modal-img"
                 src=""
                 alt=""
-                class="w-full h-auto object-cover"
-                src=""
-                alt=""
-                class="w-full h-auto object-cover opacity-0 transition-opacity duration-500"
+                class="w-full h-full object-cover transition-opacity duration-500"
                 decoding="async"
+                onerror="this.src='/images/placeholder.svg'; this.classList.remove('opacity-0');"
             />
             <!-- Placeholder Image -->
             <img
@@ -142,11 +143,7 @@
         // Extend Window interface for GA4 tracking function
         declare global {
             interface Window {
-                trackMenuClick?: (
-                    slug: string,
-                    name: string,
-                    section?: string,
-                ) => void;
+                // trackMenuClick is defined in env.d.ts
             }
             // GA4 gtag function
             function gtag(...args: any[]): void;
@@ -156,6 +153,24 @@
         const modalContent = document.getElementById(
             "product-detail-modal-content",
         );
+
+        // Hoist modal to body to prevent stacking context issues
+        function hoistModal() {
+            const modal = document.getElementById("product-detail-modal");
+            if (
+                modal &&
+                document.body &&
+                modal.parentElement !== document.body
+            ) {
+                document.body.appendChild(modal);
+            }
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", hoistModal);
+        } else {
+            hoistModal();
+        }
         const modalImg = document.getElementById(
             "product-detail-modal-img",
         ) as HTMLImageElement;
@@ -211,7 +226,12 @@
                 modalImg.classList.remove("opacity-100");
 
                 // Set image sources
-                modalImg.src = data.image;
+                // Set image sources
+                if (data.image) {
+                    modalImg.src = data.image;
+                } else {
+                    modalImg.src = "/images/placeholder.svg";
+                }
                 modalImg.alt = data.name;
 
                 // Handle Placeholder

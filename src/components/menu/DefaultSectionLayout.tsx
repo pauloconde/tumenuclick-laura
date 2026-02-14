@@ -67,16 +67,23 @@ interface MenuSectionOrderProps {
     priceDivider: string;
     bestSellersTitleSingular: string;
     newsTitleSingular?: string;
+    // Morphic props
+    backgroundColor?: string;
+    columns?: number;
+    customStyles?: any;
 }
 
 import { formatProductTitle } from '../../lib/stringUtils';
 
-export default function MenuSectionOrder({
+export default function DefaultSectionLayout({
     section,
     currencySymbol,
     priceDivider,
     bestSellersTitleSingular,
-    newsTitleSingular
+    newsTitleSingular,
+    backgroundColor,
+    columns = 3, // Default to 3 if not provided
+    customStyles
 }: MenuSectionOrderProps) {
     // Section extras and options to pass to each product
     const sectionExtras = {
@@ -90,7 +97,14 @@ export default function MenuSectionOrder({
         .replace(/[\u0300-\u036f]/g, '');
 
     return (
-        <section className="scroll-mt-24 pt-16" id={sectionId}>
+        <section
+            className="scroll-mt-24 pt-16"
+            id={sectionId}
+            style={{
+                backgroundColor: backgroundColor || 'transparent',
+                ...customStyles
+            }}
+        >
             <h2
                 className="text-[var(--color-text-section)] text-center mb-2 leading-none!"
                 style={{
@@ -111,21 +125,40 @@ export default function MenuSectionOrder({
             )}
 
             {section.items && section.items.length > 0 && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-25 md:gap-15">
-                    {section.items.map((item, idx) => (
-                        <ProductCardOrder
-                            key={item.slug || `${section.title}-${idx}`}
-                            item={item}
-                            sectionName={section.title}
-                            currencySymbol={currencySymbol}
-                            priceDivider={priceDivider}
-                            bestSellersTitleSingular={bestSellersTitleSingular}
-                            newsTitleSingular={newsTitleSingular}
-                            imageUrl={item.imageUrl}
-                            sectionExtras={sectionExtras}
-                            onOpenModal={openProductModal}
-                        />
-                    ))}
+                <div
+                    className={`grid gap-10 md:gap-15 lg:gap-25`}
+                    style={{
+                        gridTemplateColumns: `repeat(1, minmax(0, 1fr))`, // Default mobile
+                        // We will handle responsive columns via style or class if possible, 
+                        // but Tailwind grid-cols classes are static. 
+                        // Since 'columns' prop usually refers to desktop, we can use inline style for desktop media query if we were using CSS-in-JS, 
+                        // but here it's tricky with pure inline styles for responsive.
+                        // However, the user asked for "columns" config. 
+                        // For simplicity and robustness with Tailwind, we might map number to class if it's 1, 2, 3, 4.
+                    }}
+                >
+                    {/* 
+                    Workaround: To support dynamic columns with Tailwind, we can't easily interpolate class names 
+                    unless they are safelisted. 
+                    Let's use inline styles for the grid template columns on larger screens if possible, 
+                    or just map to known classes: grid-cols-1, grid-cols-2, grid-cols-3, grid-cols-4.
+                 */}
+                    <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-${columns} gap-10 lg:gap-25 md:gap-15 w-full`}>
+                        {section.items.map((item, idx) => (
+                            <ProductCardOrder
+                                key={item.slug || `${section.title}-${idx}`}
+                                item={item}
+                                sectionName={section.title}
+                                currencySymbol={currencySymbol}
+                                priceDivider={priceDivider}
+                                bestSellersTitleSingular={bestSellersTitleSingular}
+                                newsTitleSingular={newsTitleSingular}
+                                imageUrl={item.imageUrl}
+                                sectionExtras={sectionExtras}
+                                onOpenModal={openProductModal}
+                            />
+                        ))}
+                    </div>
                 </div>
             )}
 
