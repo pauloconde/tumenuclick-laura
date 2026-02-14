@@ -43,7 +43,6 @@ const logoUrl = brand?.logo
                     <select
                         id="section-select"
                         class="navbar-select appearance-none bg-navbar-select-bg border border-navbar-select-border text-navbar-select-text py-2 px-4 pr-8 rounded-[var(--radius-navbar-select)] leading-tight focus:outline-none truncate max-w-[140px] sm:max-w-xs"
-                        onchange="document.getElementById(this.value).scrollIntoView({ behavior: 'smooth' })"
                     >
                         <option value="" disabled selected>
                             Ir a...
@@ -76,6 +75,41 @@ const logoUrl = brand?.logo
         {enableOrdering && <OrderModeButton client:load />}
     </div>
 </nav>
+
+<script>
+    import { selectedCategory } from "../../stores/menuStore";
+
+    const select = document.getElementById(
+        "section-select",
+    ) as HTMLSelectElement;
+
+    if (select) {
+        select.addEventListener("change", (e) => {
+            const targetId = (e.target as HTMLSelectElement).value;
+            const element = document.getElementById(targetId);
+
+            if (element) {
+                // Classic Mode OR Single Category View (if rendered)
+                element.scrollIntoView({ behavior: "smooth" });
+                // Also update store to keep sync if we are in categories mode and user somehow sees the section
+                selectedCategory.set(targetId);
+            } else {
+                // Categories Mode (Grid View) - Element doesn't exist yet
+                // Update store to trigger MenuController to show the section
+                selectedCategory.set(targetId);
+            }
+        });
+
+        // Optional: Listen to store changes to update select value if changed from elsewhere (e.g. clicking a card)
+        selectedCategory.subscribe((slug) => {
+            if (slug && select) {
+                select.value = slug;
+            } else if (!slug && select) {
+                select.value = ""; // Reset to default
+            }
+        });
+    }
+</script>
 
 <style>
     /* Style for select dropdown options */

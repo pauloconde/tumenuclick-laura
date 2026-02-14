@@ -8,6 +8,7 @@ import BestSellersSectionOrder from "../components/menu/BestSellersSectionOrder"
 import HeroSectionOrder from "../components/menu/HeroSectionOrder";
 import SeasonalSection from "../components/menu/SeasonalSection.astro";
 import SplashScreen from "../components/layout/SplashScreen.astro";
+import MenuController from "../components/menu/MenuController";
 import { getMenuData } from "../lib/queries";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import { sanityClient } from "../lib/sanity";
@@ -141,41 +142,53 @@ const logoOverlayUrl = brand?.logoOverlay
     ) : null
   }
 
-  <main class="pt-10 pb-16 px-4 space-y-10">
+  <main class="md:pt-10 pb-16 px-4 space-y-10 min-h-screen">
     {
-      sectionsWithImages.map((section: any) =>
-        section._type === "productBuilder" ? (
-          <>
-            <ProductBuilderDisplay
-              client:load
-              title={section.title}
-              description={section.description}
-              basePrice={section.basePrice || 0}
-              slug={{ current: section.slug }}
-              steps={section.steps || []}
+      menuData.showCategoriesPage ? (
+        <MenuController
+          client:load
+          sections={sectionsWithImages}
+          showCategoriesPage={true}
+          defaultSectionLayout={menuData.defaultSectionLayout}
+          currencySymbol={currencySymbol}
+          priceDivider={priceDivider}
+          bestSellersTitleSingular={bestSellersTitleSingular}
+          newsTitleSingular={newsTitleSingular}
+        />
+      ) : (
+        sectionsWithImages.map((section: any) =>
+          section._type === "productBuilder" ? (
+            <>
+              <ProductBuilderDisplay
+                client:load
+                title={section.title}
+                description={section.description}
+                basePrice={section.basePrice || 0}
+                slug={{ current: section.slug }}
+                steps={section.steps || []}
+                currencySymbol={currencySymbol}
+              />
+              <ProductBuilderSectionOrder
+                client:load
+                title={section.title}
+                description={section.description}
+                basePrice={section.basePrice || 0}
+                slug={{ current: section.slug }}
+                steps={section.steps || []}
+                currencySymbol={currencySymbol}
+              />
+            </>
+          ) : (
+            <SectionFactory
+              section={section}
+              globalLayoutPreference={menuData.defaultSectionLayout}
               currencySymbol={currencySymbol}
+              priceDivider={priceDivider}
+              bestSellersTitleSingular={bestSellersTitleSingular}
+              newsTitleSingular={newsTitleSingular}
             />
-            <ProductBuilderSectionOrder
-              client:load
-              title={section.title}
-              description={section.description}
-              basePrice={section.basePrice || 0}
-              slug={{ current: section.slug }}
-              steps={section.steps || []}
-              currencySymbol={currencySymbol}
-            />
-          </>
-        ) : (
-          <SectionFactory
-            client:visible
-            section={section}
-            globalLayoutPreference={menuData.defaultSectionLayout}
-            currencySymbol={currencySymbol}
-            priceDivider={priceDivider}
-            bestSellersTitleSingular={bestSellersTitleSingular}
-            newsTitleSingular={newsTitleSingular}
-          />
-        ),
+          ),
+        )
       )
     }
   </main>

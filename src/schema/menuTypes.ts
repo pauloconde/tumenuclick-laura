@@ -1426,5 +1426,12 @@ export const menuType = defineType({
       initialValue: 'grid',
       description: 'Define cómo se verán los productos en las secciones, a menos que una sección específica tenga su propia configuración.'
     }),
+    defineField({
+      name: 'showCategoriesPage',
+      title: 'Mostrar Página de Categorías',
+      type: 'boolean',
+      initialValue: false,
+      description: 'Si se activa, se mostrará primero un índice de categorías. Al hacer clic, se entra a ver solo esa categoría.'
+    }),
   ],
 });

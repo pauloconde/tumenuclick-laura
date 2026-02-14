@@ -208,7 +208,9 @@ const menuDataQuery = `{
     showNewsSection,
     newsTitleSingular,
     newsTitlePlural,
-    defaultSectionLayout
+    newsTitlePlural,
+    defaultSectionLayout,
+    showCategoriesPage
   },
   "config": *[_type == "siteConfig" && _id == "siteConfig"][0]{
     ga4Id,
@@ -249,6 +251,7 @@ export async function getMenuData() {
       newsTitleSingular: data.menu.newsTitleSingular,
       newsTitlePlural: data.menu.newsTitlePlural,
       defaultSectionLayout: data.menu.defaultSectionLayout,
+      showCategoriesPage: data.menu.showCategoriesPage,
       // Add brand info if needed elsewhere, or keep it flat if that's what components expect
       brand: {
         name: data.brand.name,
