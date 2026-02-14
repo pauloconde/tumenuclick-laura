@@ -166,8 +166,15 @@ export default function ProductOrderModal({
             const initialOptions: Record<string, CartExtra> = {};
             const initialVariants: Record<string, VariantItem> = {};
 
+            const allGroups: OptionGroup[] = [];
+            if (product.optionGroups) allGroups.push(...product.optionGroups);
+            if (product.optionGroupsRefs) allGroups.push(...product.optionGroupsRefs);
+
+            // Helper to generate unique key
+            const getGroupKey = (index: number) => `group_${index}`;
+
             // Helper to set default option for a group
-            const setDefaultOption = (groupTitle: string, options: OptionItem[]) => {
+            const setDefaultOption = (key: string, options: OptionItem[]) => {
                 if (!options || options.length === 0) return;
                 // Find default or use first item
                 let defaultOption = options.find(o => o.isDefault);
@@ -176,12 +183,13 @@ export default function ProductOrderModal({
                 }
                 if (defaultOption) {
                     const price = parseFloat(defaultOption.price?.replace(/[^0-9.,-]/g, '').replace(',', '.') || '0');
-                    initialOptions[groupTitle] = {
+                    initialOptions[key] = {
                         name: defaultOption.name,
                         price: price
                     };
                 }
             };
+
 
             // Helper to set default variant for a group
             const setDefaultVariant = (groupTitle: string, variants: VariantItem[]) => {
@@ -203,12 +211,10 @@ export default function ProductOrderModal({
             };
 
             // Process Options
-            if (product.optionGroups) {
-                product.optionGroups.forEach(group => setDefaultOption(group.title, group.options));
-            }
-            if (product.optionGroupsRefs) {
-                product.optionGroupsRefs.forEach(group => setDefaultOption(group.title, group.options));
-            }
+            allGroups.forEach((group, idx) => {
+                setDefaultOption(getGroupKey(idx), group.options);
+            });
+
 
             // Process Variants
             if (product.variantGroups) {
@@ -290,11 +296,11 @@ export default function ProductOrderModal({
     }, []);
 
     // Select option (Single per group)
-    const selectOption = useCallback((groupTitle: string, option: OptionItem) => {
+    const selectOption = useCallback((key: string, option: OptionItem) => {
         const price = parseFloat(option.price?.replace(/[^0-9.,-]/g, '').replace(',', '.') || '0');
         setSelectedOptions(prev => ({
             ...prev,
-            [groupTitle]: { name: option.name, price: price }
+            [key]: { name: option.name, price: price }
         }));
     }, []);
 
@@ -310,9 +316,10 @@ export default function ProductOrderModal({
         return selectedExtrasByGroup[groupId]?.some(e => e.name === name);
     };
 
-    const isOptionSelected = (groupTitle: string, optionName: string) => {
-        return selectedOptions[groupTitle]?.name === optionName;
+    const isOptionSelected = (key: string, optionName: string) => {
+        return selectedOptions[key]?.name === optionName;
     };
+
 
     const isVariantSelected = (groupTitle: string, variantName: string) => {
         return selectedVariants[groupTitle]?.name === variantName;
@@ -624,53 +631,56 @@ export default function ProductOrderModal({
                                         grid gap-6 
                                         ${allOptionGroups.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}
                                      `}>
-                                        {allOptionGroups.map((group, groupIdx) => (
-                                            <div key={groupIdx} className="flex flex-col h-full">
-                                                {group.showTitle !== false && (
-                                                    <h4 className="font-bold text-[var(--color-product-extra-text)] mb-3 sticky top-0 bg-[var(--color-product-modal-bg)] z-10 pb-1">
-                                                        {group.title}
-                                                    </h4>
-                                                )}
-                                                <div className="space-y-2">
-                                                    {group.options.map((option, optIdx) => (
-                                                        <button
-                                                            key={optIdx}
-                                                            onClick={() => selectOption(group.title, option)}
-                                                            className={`
-                                                                w-full flex justify-between items-center gap-2
-                                                                p-3 rounded-lg border-2 transition-all text-left
-                                                                ${isOptionSelected(group.title, option.name)
-                                                                    ? 'border-[var(--color-product-extra-selected)] bg-[var(--color-product-extra-selected)]'
-                                                                    : 'border-[var(--color-product-extra-bg)] bg-[var(--color-product-extra-bg)] hover:brightness-110'
-                                                                }
-                                                            `}
-                                                        >
-                                                            <div className="flex items-center gap-2 flex-1 min-w-0">
-                                                                <div className={`
-                                                                    w-4 h-4 rounded-full border flex items-center justify-center shrink-0
-                                                                    ${isOptionSelected(group.title, option.name)
-                                                                        ? 'border-white'
-                                                                        : 'border-[var(--color-product-extra-text)] opacity-50'
+                                        {allOptionGroups.map((group, groupIdx) => {
+                                            const groupKey = `group_${groupIdx}`;
+                                            return (
+                                                <div key={groupIdx} className="flex flex-col h-full">
+                                                    {group.showTitle !== false && (
+                                                        <h4 className="font-bold text-[var(--color-product-extra-text)] mb-3 sticky top-0 bg-[var(--color-product-modal-bg)] z-10 pb-1">
+                                                            {group.title}
+                                                        </h4>
+                                                    )}
+                                                    <div className="space-y-2">
+                                                        {group.options.map((option, optIdx) => (
+                                                            <button
+                                                                key={optIdx}
+                                                                onClick={() => selectOption(groupKey, option)}
+                                                                className={`
+                                                                    w-full flex justify-between items-center gap-2
+                                                                    p-3 rounded-lg border-2 transition-all text-left
+                                                                    ${isOptionSelected(groupKey, option.name)
+                                                                        ? 'border-[var(--color-product-extra-selected)] bg-[var(--color-product-extra-selected)]'
+                                                                        : 'border-[var(--color-product-extra-bg)] bg-[var(--color-product-extra-bg)] hover:brightness-110'
                                                                     }
+                                                                `}
+                                                            >
+                                                                <div className="flex items-center gap-2 flex-1 min-w-0">
+                                                                    <div className={`
+                                                                    w-4 h-4 rounded-full border flex items-center justify-center shrink-0
+                                                                    ${isOptionSelected(groupKey, option.name)
+                                                                            ? 'border-white'
+                                                                            : 'border-[var(--color-product-extra-text)] opacity-50'
+                                                                        }
                                                                 `}>
-                                                                    {isOptionSelected(group.title, option.name) && (
-                                                                        <div className="w-2 h-2 rounded-full bg-white" />
-                                                                    )}
+                                                                        {isOptionSelected(groupKey, option.name) && (
+                                                                            <div className="w-2 h-2 rounded-full bg-white" />
+                                                                        )}
+                                                                    </div>
+                                                                    <span className={`text-sm truncate ${isOptionSelected(groupKey, option.name) ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
+                                                                        {option.name}
+                                                                    </span>
                                                                 </div>
-                                                                <span className={`text-sm truncate ${isOptionSelected(group.title, option.name) ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
-                                                                    {option.name}
-                                                                </span>
-                                                            </div>
-                                                            {option.price && (
-                                                                <span className={`text-sm font-bold shrink-0 ${isOptionSelected(group.title, option.name) ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
-                                                                    {renderPriceDiff(option.price)}
-                                                                </span>
-                                                            )}
-                                                        </button>
-                                                    ))}
+                                                                {option.price && (
+                                                                    <span className={`text-sm font-bold shrink-0 ${isOptionSelected(groupKey, option.name) ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
+                                                                        {renderPriceDiff(option.price)}
+                                                                    </span>
+                                                                )}
+                                                            </button>
+                                                        ))}
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                 )}
 
