@@ -60,6 +60,9 @@
                 id="product-detail-modal-img"
                 src=""
                 alt=""
+                class="w-full h-auto object-cover"
+                src=""
+                alt=""
                 class="w-full h-auto object-cover opacity-0 transition-opacity duration-500"
                 decoding="async"
             />
@@ -80,7 +83,7 @@
                     <h3
                         id="product-detail-modal-title"
                         class="text-3xl font-bold text-white drop-shadow-md"
-                        style="font-family: var(--font-product-title-family, inherit); font-style: var(--font-product-title-style, normal); font-weight: var(--font-product-title-weight, bold); line-height: var(--font-product-title-line-height, 1.2);"
+                        style="font-family: var(--font-product-name-modal-family, inherit); font-style: var(--font-product-name-modal-style, normal); font-weight: var(--font-product-name-modal-weight, bold); font-size: var(--font-product-name-modal-size, 1.875rem); line-height: var(--font-product-name-modal-line-height, 1.2);"
                     >
                     </h3>
                     <span
@@ -129,12 +132,26 @@
             <p
                 id="product-detail-modal-description"
                 class="text-base leading-relaxed whitespace-pre-line opacity-90"
+                style="font-family: var(--font-product-description-family, inherit); font-style: var(--font-product-description-style, normal); font-weight: var(--font-product-description-weight, normal); font-size: var(--font-product-description-size, 1rem); line-height: var(--font-product-description-line-height, 1.5);"
             >
             </p>
         </div>
     </div>
 
     <script>
+        // Extend Window interface for GA4 tracking function
+        declare global {
+            interface Window {
+                trackMenuClick?: (
+                    slug: string,
+                    name: string,
+                    section?: string,
+                ) => void;
+            }
+            // GA4 gtag function
+            function gtag(...args: any[]): void;
+        }
+
         const modal = document.getElementById("product-detail-modal");
         const modalContent = document.getElementById(
             "product-detail-modal-content",
@@ -296,15 +313,11 @@
 
             // Track menu item click in GA4
             if (
-                typeof (window as any).trackMenuClick === "function" &&
+                typeof window.trackMenuClick === "function" &&
                 data.slug &&
                 data.name
             ) {
-                (window as any).trackMenuClick(
-                    data.slug,
-                    data.name,
-                    data.section,
-                );
+                window.trackMenuClick(data.slug, data.name, data.section);
             }
 
             // FLIP Animation from image to full modal
@@ -648,16 +661,11 @@
                             window.location.search.includes("ref=product_share")
                         ) {
                             // Fire GA4 event for shared product view
-                            if (typeof (window as any).gtag === "function") {
-                                (window as any).gtag(
-                                    "event",
-                                    "shared_product_view",
-                                    {
-                                        product_slug: hash,
-                                        product_name:
-                                            trigger.dataset.name || hash,
-                                    },
-                                );
+                            if (typeof gtag === "function") {
+                                gtag("event", "shared_product_view", {
+                                    product_slug: hash,
+                                    product_name: trigger.dataset.name || hash,
+                                });
                             }
                         }
 

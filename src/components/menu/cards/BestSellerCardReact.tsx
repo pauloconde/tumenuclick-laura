@@ -24,12 +24,7 @@ interface BestSellerCardProps {
         imgSrc: any;
         alt?: string;
         bestSeller?: boolean;
-        sectionExtras?: {
-            extras1?: any[];
-            extras2?: any[];
-            extras1title?: string;
-            extras2title?: string;
-        };
+        // Legacy extras removed
         sectionName?: string;
     };
     currencySymbol: string;
@@ -61,10 +56,7 @@ export default function BestSellerCardReact({
     const basePrice = parseFloat(item.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
 
     // Check for extras
-    const hasExtras = item.sectionExtras && (
-        (item.sectionExtras.extras1 && item.sectionExtras.extras1.length > 0) ||
-        (item.sectionExtras.extras2 && item.sectionExtras.extras2.length > 0)
-    );
+    const hasExtras = false; // Legacy extras removed
 
     // Open detail modal
     const handleDetailClick = () => {
@@ -79,7 +71,7 @@ export default function BestSellerCardReact({
             currency: currencySymbol,
             bestSeller: item.bestSeller,
             section: item.sectionName,
-            sectionExtras: item.sectionExtras
+            // Legacy extras removed
         });
     };
 

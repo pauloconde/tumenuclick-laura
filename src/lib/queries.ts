@@ -46,6 +46,10 @@ const menuDataQuery = `{
       productDescription {
         ...,
         "customFileUrl": customFile.asset->url
+      },
+      productNameModal {
+        ...,
+        "customFileUrl": customFile.asset->url
       }
     }
   },
@@ -79,6 +83,26 @@ const menuDataQuery = `{
             price,
             isDefault
           }
+        },
+        variantGroups[]{
+          title,
+          variants[]{
+            name,
+            price,
+            isDefault
+          }
+        },
+        optionGroupsRefs[]->{
+            title,
+            options[]{ name, price, isDefault }
+        },
+        extraGroupsRefs[]->{
+            titleSingular,
+            titlePlural,
+            extras[]{ name, price },
+            min,
+            included,
+            max
         },
         extras[]{
           name,
@@ -117,9 +141,25 @@ const menuDataQuery = `{
             isDefault
           }
         },
-        extras[]{
-          name,
-          price
+        variantGroups[]{
+          title,
+          variants[]{
+            name,
+            price,
+            isDefault
+          }
+        },
+        optionGroupsRefs[]->{
+            title,
+            options[]{ name, price, isDefault }
+        },
+        extraGroupsRefs[]->{
+            titleSingular,
+            titlePlural,
+            extras[]{ name, price },
+            min,
+            included,
+            max
         },
         extrasTitleSingular,
         extrasTitlePlural,
@@ -127,28 +167,15 @@ const menuDataQuery = `{
         extrasIncluded,
         extrasMax
       },
-      extras1[]{
-        name,
-        price
+      extraGroupsRefs[]->{
+          titleSingular,
+          titlePlural,
+          extras[]{ name, price },
+          min,
+          included,
+          max
       },
-      extras2[]{
-        name,
-        price
-      },
-      extras1title,
-      extras2title,
-      options1title,
-      options1[]{
-        name,
-        price,
-        isDefault
-      },
-      options2title,
-      options2[]{
-        name,
-        price,
-        isDefault
-      },
+
       // productBuilder fields
       "slug": slug.current,
       description,
@@ -258,6 +285,14 @@ const bestSellersQuery = `*[_type == "menu" && _id == "menu"][0]{
       name,
       price
     },
+    extraGroupsRefs[]->{
+        titleSingular,
+        titlePlural,
+        extras[]{ name, price },
+        min,
+        included,
+        max
+    },
     extrasTitleSingular,
     extrasTitlePlural,
     extrasMin,
@@ -270,6 +305,18 @@ const bestSellersQuery = `*[_type == "menu" && _id == "menu"][0]{
         price,
         isDefault
       }
+    },
+    variantGroups[]{
+        title,
+        variants[]{
+            name,
+            price,
+            isDefault
+        }
+    },
+    optionGroupsRefs[]->{
+        title,
+        options[]{ name, price, isDefault }
     }
   }
 }`;

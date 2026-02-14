@@ -15,6 +15,15 @@ interface OptionGroup {
     options: OptionItem[];
 }
 
+interface ExtraGroupRef {
+    titleSingular?: string;
+    titlePlural?: string;
+    extras: Extra[];
+    min?: number;
+    included?: number;
+    max?: number;
+}
+
 interface MenuItem {
     name: string;
     slug?: string;
@@ -29,6 +38,9 @@ interface MenuItem {
     servings?: number;
     optionGroups?: OptionGroup[];
 
+    // Variantes
+    variantGroups?: any[]; // Using any[] or specific type if I redefine it here or import it. Let's use generic or duplicate the interface if needed. Ideally I should export these interfaces centrally but for now I'll just add it.
+
     // Extras directos del producto
     extras?: Extra[];
     extrasMin?: number;
@@ -40,14 +52,7 @@ interface Section {
     title: string;
     subtitle?: string;
     items?: MenuItem[];
-    extras1?: Extra[];
-    extras2?: Extra[];
-    extras1title?: string;
-    extras2title?: string;
-    options1?: OptionItem[];
-    options2?: OptionItem[];
-    options1title?: string;
-    options2title?: string;
+    extraGroupsRefs?: ExtraGroupRef[];
 }
 
 interface OptionItem {
@@ -64,6 +69,8 @@ interface MenuSectionOrderProps {
     newsTitleSingular?: string;
 }
 
+import { formatProductTitle } from '../../lib/stringUtils';
+
 export default function MenuSectionOrder({
     section,
     currencySymbol,
@@ -73,15 +80,7 @@ export default function MenuSectionOrder({
 }: MenuSectionOrderProps) {
     // Section extras and options to pass to each product
     const sectionExtras = {
-        extras1: section.extras1,
-        extras2: section.extras2,
-        extras1title: section.extras1title,
-        extras2title: section.extras2title,
-        // Add options data
-        options1: section.options1,
-        options2: section.options2,
-        options1title: section.options1title,
-        options2title: section.options2title
+        extraGroupsRefs: section.extraGroupsRefs
     };
 
     const sectionId = section.title
@@ -93,7 +92,7 @@ export default function MenuSectionOrder({
     return (
         <section className="scroll-mt-24 pt-16" id={sectionId}>
             <h2
-                className="uppercase text-[var(--color-text-section)] text-center mb-2 leading-none!"
+                className="text-[var(--color-text-section)] text-center mb-2 leading-none!"
                 style={{
                     fontFamily: 'var(--font-section-title-family, Arial, sans-serif)',
                     fontStyle: 'var(--font-section-title-style, normal)',
@@ -102,7 +101,7 @@ export default function MenuSectionOrder({
                     lineHeight: 'var(--font-section-title-line-height, 1.2)'
                 }}
             >
-                {section.title}
+                {formatProductTitle(section.title)}
             </h2>
 
             {section.subtitle && (
@@ -130,63 +129,36 @@ export default function MenuSectionOrder({
                 </div>
             )}
 
-            {/* Extras sections (static, no interaction needed) */}
-            {section.extras1 && section.extras1.length > 0 && (
-                <div className="mt-8">
-                    {section.extras1title && (
-                        <h3 className="text-xl font-bold text-[var(--color-text-section)] mb-4">
-                            {section.extras1title}
-                        </h3>
-                    )}
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                        {section.extras1.map((extra, idx) => (
-                            <div
-                                key={idx}
-                                className="flex justify-between items-center bg-[var(--color-extras-bg)] rounded-lg p-3"
-                                style={{
-                                    border: '1px solid rgba(255, 255, 255, 0.05)',
-                                    boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08)'
-                                }}
-                            >
-                                <span className="text-sm font-medium text-[var(--color-extras-text)]">
-                                    {extra.name}
-                                </span>
-                                <span className="text-sm font-bold text-[var(--color-extras-price)] ml-2 whitespace-nowrap">
-                                    {currencySymbol}{extra.price}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
 
-            {section.extras2 && section.extras2.length > 0 && (
-                <div className="mt-8">
-                    {section.extras2title && (
-                        <h3 className="text-xl font-bold text-[var(--color-text-section)] mb-4">
-                            {section.extras2title}
-                        </h3>
-                    )}
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                        {section.extras2.map((extra, idx) => (
-                            <div
-                                key={idx}
-                                className="flex justify-between items-center bg-[var(--color-extras-bg)] rounded-lg p-3"
-                                style={{
-                                    border: '1px solid rgba(255, 255, 255, 0.05)',
-                                    boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08)'
-                                }}
-                            >
-                                <span className="text-sm font-medium text-[var(--color-extras-text)]">
-                                    {extra.name}
-                                </span>
-                                <span className="text-sm font-bold text-[var(--color-extras-price)] ml-2 whitespace-nowrap">
-                                    {currencySymbol}{extra.price}
-                                </span>
-                            </div>
-                        ))}
+            {section.extraGroupsRefs && section.extraGroupsRefs.length > 0 && (
+                section.extraGroupsRefs.map((group, groupIdx) => (
+                    <div key={groupIdx} className="mt-8">
+                        {(group.titlePlural || group.titleSingular) && (
+                            <h3 className="text-xl font-bold text-[var(--color-text-section)] mb-4">
+                                {group.titlePlural || group.titleSingular}
+                            </h3>
+                        )}
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                            {group.extras.map((extra, idx) => (
+                                <div
+                                    key={idx}
+                                    className="flex justify-between items-center bg-[var(--color-extras-bg)] rounded-lg p-3"
+                                    style={{
+                                        border: '1px solid rgba(255, 255, 255, 0.05)',
+                                        boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08)'
+                                    }}
+                                >
+                                    <span className="text-sm font-medium text-[var(--color-extras-text)]">
+                                        {extra.name}
+                                    </span>
+                                    <span className="text-sm font-bold text-[var(--color-extras-price)] ml-2 whitespace-nowrap">
+                                        {currencySymbol}{extra.price}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                ))
             )}
         </section>
     );

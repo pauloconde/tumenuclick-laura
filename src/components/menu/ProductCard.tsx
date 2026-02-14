@@ -45,14 +45,14 @@ interface ProductCardProps {
     imageUrl: string;
     // Section extras - if present, product is "complex"
     sectionExtras?: {
-        extras1?: ProductExtra[];
-        extras2?: ProductExtra[];
-        extras1title?: string;
-        extras2title?: string;
-        options1?: { name: string; price: string; isDefault?: boolean }[];
-        options2?: { name: string; price: string; isDefault?: boolean }[];
-        options1title?: string;
-        options2title?: string;
+        extraGroupsRefs?: {
+            titleSingular?: string;
+            titlePlural?: string;
+            extras: { name: string; price: string }[];
+            min?: number;
+            included?: number;
+            max?: number;
+        }[];
     };
     onOpenModal: (data: any) => void;
 }
@@ -74,10 +74,7 @@ export default function ProductCard({
 
     // Check if product has extras (complex product)
     const hasExtras = (sectionExtras && (
-        (sectionExtras.extras1 && sectionExtras.extras1.length > 0) ||
-        (sectionExtras.extras2 && sectionExtras.extras2.length > 0) ||
-        (sectionExtras.options1 && sectionExtras.options1.length > 0) ||
-        (sectionExtras.options2 && sectionExtras.options2.length > 0)
+        (sectionExtras.extraGroupsRefs && sectionExtras.extraGroupsRefs.length > 0)
     )) || (item.optionGroups && item.optionGroups.length > 0);
 
     // Parse base price

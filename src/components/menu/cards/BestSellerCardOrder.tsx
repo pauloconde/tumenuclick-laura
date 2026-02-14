@@ -27,14 +27,10 @@ interface BestSellerCardProps {
         bestSeller?: boolean;
         isNew?: boolean;
         servings?: number;
-        sectionExtras?: {
-            extras1?: any[];
-            extras2?: any[];
-            extras1title?: string;
-            extras2title?: string;
-        };
+        // Legacy extras removed
         sectionName?: string;
         optionGroups?: any[];
+        variantGroups?: any[];
         extras?: {
             name: string;
             price: string;
@@ -78,10 +74,7 @@ export default function BestSellerCardOrder({
     const basePrice = parseFloat(item.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
 
     // Check for extras
-    const hasExtras = (item.sectionExtras && (
-        (item.sectionExtras.extras1 && item.sectionExtras.extras1.length > 0) ||
-        (item.sectionExtras.extras2 && item.sectionExtras.extras2.length > 0)
-    )) || (item.optionGroups && item.optionGroups.length > 0) || (item.extras && item.extras.length > 0);
+    const hasExtras = (item.variantGroups && item.variantGroups.length > 0) || (item.optionGroups && item.optionGroups.length > 0) || (item.extras && item.extras.length > 0);
 
     // Open detail modal
     const handleDetailClick = () => {
@@ -98,8 +91,9 @@ export default function BestSellerCardOrder({
             bestSeller: item.bestSeller,
             isNew: item.isNew,
             section: item.sectionName,
-            sectionExtras: item.sectionExtras,
+            // Legacy extras removed
             optionGroups: item.optionGroups,
+            variantGroups: item.variantGroups,
             extras: item.extras,
             extrasMin: item.extrasMin,
             extrasIncluded: item.extrasIncluded,

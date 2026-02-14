@@ -52,59 +52,36 @@ const {
             </div>
         )
     }
+
     {
-        section.extras1 && section.extras1.length > 0 && (
-            <div class="mt-8">
-                {section.extras1title && (
-                    <h3 class="text-xl font-bold text-text-section mb-4">
-                        {section.extras1title}
-                    </h3>
-                )}
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                    {section.extras1.map((extra: any) => (
-                        <div class="extra-item-inner-highlight flex justify-between items-center bg-extras-bg rounded-lg p-3">
-                            <span class="text-sm font-medium text-extras-text">
-                                {extra.name}
-                            </span>
-                            <span
-                                style="white-space: nowrap"
-                                class="text-sm font-bold text-extras-price ml-2"
-                            >
-                                {currencySymbol}
-                                {extra.price}
-                            </span>
-                        </div>
-                    ))}
+        section.extraGroupsRefs &&
+            section.extraGroupsRefs.length > 0 &&
+            section.extraGroupsRefs.map((group: any) => (
+                <div class="mt-8">
+                    {(group.titlePlural || group.titleSingular) && (
+                        <h3 class="text-xl font-bold text-text-section mb-4">
+                            {group.titlePlural || group.titleSingular}
+                        </h3>
+                    )}
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                        {group.extras &&
+                            group.extras.map((extra: any) => (
+                                <div class="extra-item-inner-highlight flex justify-between items-center bg-extras-bg rounded-lg p-3">
+                                    <span class="text-sm font-medium text-extras-text">
+                                        {extra.name}
+                                    </span>
+                                    <span
+                                        style="white-space: nowrap"
+                                        class="text-sm font-bold text-extras-price ml-2"
+                                    >
+                                        {currencySymbol}
+                                        {extra.price}
+                                    </span>
+                                </div>
+                            ))}
+                    </div>
                 </div>
-            </div>
-        )
-    }
-    {
-        section.extras2 && section.extras2.length > 0 && (
-            <div class="mt-8">
-                {section.extras2title && (
-                    <h3 class="text-xl font-bold text-text-section mb-4">
-                        {section.extras2title}
-                    </h3>
-                )}
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                    {section.extras2.map((extra: any) => (
-                        <div class="extra-item-inner-highlight flex justify-between items-center bg-extras-bg rounded-lg p-3">
-                            <span class="text-sm font-medium text-extras-text">
-                                {extra.name}
-                            </span>
-                            <span
-                                style="white-space: nowrap"
-                                class="text-sm font-bold text-extras-price ml-2"
-                            >
-                                {currencySymbol}
-                                {extra.price}
-                            </span>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        )
+            ))
     }
 </section>
 

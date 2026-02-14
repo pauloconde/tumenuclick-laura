@@ -298,13 +298,6 @@ export const optionGroupType = defineType({
       description: 'Ej: "Temperatura", "Endulzante", "Tamaño"'
     }),
     defineField({
-      name: 'showTitle',
-      type: 'boolean',
-      title: 'Mostrar Título',
-      description: 'Si se desactiva, el título del grupo no se mostrará en el modal.',
-      initialValue: true
-    }),
-    defineField({
       name: 'options',
       title: 'Opciones',
       type: 'array',
@@ -320,6 +313,181 @@ export const optionGroupType = defineType({
       return {
         title: title || 'Grupo sin título',
         subtitle: `${count} opciones${defaultOption ? ` • Default: ${defaultOption.name}` : ''}`
+      }
+    }
+  }
+});
+
+// --- 3a. Variantes (Precio Sustituto) ---
+
+export const variantItemType = defineType({
+  name: 'variantItem',
+  title: 'Variante de Producto',
+  type: 'object',
+  fields: [
+    defineField({ name: 'name', type: 'string', title: 'Nombre de la Variante' }),
+    defineField({
+      name: 'price',
+      type: 'string',
+      title: 'Precio de la Variante',
+      description: 'Este precio SUSTITUYE al precio base del producto.',
+      validation: Rule => Rule.required()
+    }),
+    defineField({
+      name: 'isDefault',
+      type: 'boolean',
+      title: 'Variante Predeterminada',
+      description: 'Marcar como la variante seleccionada por defecto',
+      initialValue: false
+    }),
+  ],
+  preview: {
+    select: { title: 'name', price: 'price', isDefault: 'isDefault' },
+    prepare({ title, price, isDefault }) {
+      return {
+        title: `${isDefault ? '✓ ' : ''}${title}`,
+        subtitle: `Precio: ${price}`
+      }
+    }
+  }
+});
+
+export const variantGroupType = defineType({
+  name: 'variantGroup',
+  title: 'Grupo de Variantes',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'title',
+      type: 'string',
+      title: 'Título del Grupo',
+      description: 'Ej: "Tamaño", "Proteína"'
+    }),
+    defineField({
+      name: 'variants',
+      title: 'Variantes',
+      type: 'array',
+      of: [{ type: 'variantItem' }],
+      description: 'Opciones donde el precio sustituye al base. Mutuamente excluyentes.'
+    }),
+  ],
+  preview: {
+    select: { title: 'title', variants: 'variants' },
+    prepare({ title, variants }) {
+      const count = variants ? variants.length : 0;
+      const defaultVariant = variants?.find((v: any) => v.isDefault);
+      return {
+        title: title || 'Grupo de Variantes',
+        subtitle: `${count} variantes${defaultVariant ? ` • Default: ${defaultVariant.name}` : ''}`
+      }
+    }
+  }
+});
+
+// --- 3b. Plantillas Reutilizables (References) ---
+
+export const optionGroupTemplateType = defineType({
+  name: 'optionGroupTemplate',
+  title: '📋 Plantilla: Grupo de Opciones',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'name',
+      type: 'string',
+      title: 'Nombre de la Plantilla',
+      description: 'Ej: "Temperatura Bebidas", "Endulzantes", "Tamaños"'
+    }),
+    defineField({
+      name: 'title',
+      type: 'string',
+      title: 'Título que se mostrará',
+      description: 'El título que verá el cliente. Ej: "Elige la temperatura"'
+    }),
+    defineField({
+      name: 'options',
+      title: 'Opciones',
+      type: 'array',
+      of: [{ type: 'optionItem' }],
+      description: 'Opciones mutuamente excluyentes'
+    }),
+  ],
+  preview: {
+    select: { title: 'name', options: 'options' },
+    prepare({ title, options }) {
+      const count = options ? options.length : 0;
+      return {
+        title: `📋 ${title}`,
+        subtitle: `${count} opciones disponibles`
+      }
+    }
+  }
+});
+
+export const extraGroupTemplateType = defineType({
+  name: 'extraGroupTemplate',
+  title: '➕ Plantilla: Grupo de Extras',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'name',
+      type: 'string',
+      title: 'Nombre de la Plantilla',
+      description: 'Ej: "Contornos Generales", "Toppings de Pizza", "Salsas"'
+    }),
+    defineField({
+      name: 'titleSingular',
+      type: 'string',
+      title: 'Título (Singular)',
+      description: 'Ej: Contorno, Ingrediente',
+      initialValue: 'Extra'
+    }),
+    defineField({
+      name: 'titlePlural',
+      type: 'string',
+      title: 'Título (Plural)',
+      description: 'Ej: Contornos, Ingredientes',
+      initialValue: 'Extras'
+    }),
+    defineField({
+      name: 'extras',
+      title: 'Lista de Extras',
+      type: 'array',
+      of: [{ type: 'extraItem' }]
+    }),
+    defineField({
+      name: 'min',
+      title: 'Mínimo Requerido',
+      type: 'number',
+      initialValue: 0,
+      description: '0 = Opcional'
+    }),
+    defineField({
+      name: 'included',
+      title: 'Incluidos en el Precio',
+      type: 'number',
+      initialValue: 0
+    }),
+    defineField({
+      name: 'max',
+      title: 'Máximo Permitido',
+      type: 'number',
+      initialValue: 0,
+      description: '0 = Sin límite'
+    }),
+  ],
+  preview: {
+    select: {
+      title: 'name',
+      extras: 'extras',
+      min: 'min',
+      max: 'max'
+    },
+    prepare({ title, extras, min, max }) {
+      const count = extras ? extras.length : 0;
+      const range = min > 0 ? `Min: ${min}` : max > 0 ? `Max: ${max}` : 'Opcional';
+      return {
+        title: `➕ ${title}`,
+        subtitle: `${count} extras • ${range}`
       }
     }
   }
@@ -415,7 +583,30 @@ export const menuItemType = defineType({
     defineField({ name: 'isNew', type: 'boolean', title: 'Producto Nuevo', description: 'Mostrar etiqueta "Nuevo" en el producto', initialValue: false }),
     defineField({ name: 'servings', type: 'number', title: 'Porciones / Personas', description: 'Para cuántas personas es este plato. Si está vacío o es 1, se asume individual.' }),
 
-    // --- EXTRAS DEL PRODUCTO ---
+    // --- REUTILIZABLES (REFERENCIAS) ---
+    defineField({
+      name: 'optionGroupsRefs',
+      title: 'Grupos de Opciones (Reutilizables)',
+      type: 'array',
+      of: [{
+        type: 'reference',
+        to: [{ type: 'optionGroupTemplate' }]
+      }],
+      description: 'Selecciona grupos de opciones predefinidos (ej: Temperatura, Endulzantes)'
+    }),
+
+    defineField({
+      name: 'extraGroupsRefs',
+      title: 'Grupos de Extras (Reutilizables)',
+      type: 'array',
+      of: [{
+        type: 'reference',
+        to: [{ type: 'extraGroupTemplate' }]
+      }],
+      description: 'Selecciona grupos de extras predefinidos (ej: Contornos, Salsas)'
+    }),
+
+    // --- EXTRAS DEL PRODUCTO (ÚNICOS) ---
     defineField({
       name: 'extras',
       title: 'Extras (Adicionales)',
@@ -467,6 +658,15 @@ export const menuItemType = defineType({
       of: [{ type: 'optionGroup' }],
       description: 'Ej: "Temperatura" (frío/caliente), "Endulzante" (azúcar/splenda/stevia)'
     }),
+
+    // Variantes (Precio sustituto)
+    defineField({
+      name: 'variantGroups',
+      title: 'Grupos de Variantes',
+      type: 'array',
+      of: [{ type: 'variantGroup' }],
+      description: 'Ej: "Tamaño" (Pequeño/Grande) donde el precio cambia completamente.'
+    }),
   ],
 });
 
@@ -485,15 +685,17 @@ export const menuSectionType = defineType({
         { type: 'menuItem' }
       ]
     }),
-    defineField({ name: 'extras1title', title: 'Título Extras 1', type: 'string' }),
-    defineField({ name: 'extras1', title: 'Extras 1', type: 'array', of: [{ type: 'extraItem' }] }),
-    defineField({ name: 'extras2title', title: 'Título Extras 2', type: 'string' }),
-    defineField({ name: 'extras2', title: 'Extras 2', type: 'array', of: [{ type: 'extraItem' }] }),
-    // Opciones mutuamente excluyentes (similar a extras pero solo se puede elegir 1)
-    defineField({ name: 'options1title', title: 'Título Opciones 1', type: 'string', description: 'Ej: "Elige tu opción", "Tamaño"' }),
-    defineField({ name: 'options1', title: 'Opciones 1 (Mutuamente Excluyentes)', type: 'array', of: [{ type: 'optionItem' }] }),
-    defineField({ name: 'options2title', title: 'Título Opciones 2', type: 'string' }),
-    defineField({ name: 'options2', title: 'Opciones 2 (Mutuamente Excluyentes)', type: 'array', of: [{ type: 'optionItem' }] })
+    defineField({
+      name: 'extraGroupsRefs',
+      title: 'Grupos de Extras (Templates)',
+      type: 'array',
+      of: [{
+        type: 'reference',
+        to: [{ type: 'extraGroupTemplate' }]
+      }],
+      description: 'Selecciona grupos de extras predefinidos que se aplicarán a TODOS los productos de esta sección (ej: Salsas, Contornos)'
+    }),
+
   ],
 });
 
@@ -1001,6 +1203,12 @@ export const brandType = defineType({
           title: 'Descripciones de Producto',
           type: 'font',
           description: 'Fuente para las descripciones de los productos.'
+        }),
+        defineField({
+          name: 'productNameModal',
+          title: 'Nombre de Producto (Modal)',
+          type: 'font',
+          description: 'Fuente para el nombre del producto dentro del modal de detalles.'
         })
       ]
     }),

@@ -106,7 +106,7 @@ export default function DesktopCartSidebar({ currency, phone, restaurantName, wh
                     >
                         {/* Header */}
                         <div className="flex items-center justify-between p-4 border-b bg-[var(--color-cart-header-bg)] border-[var(--color-extras-border)]">
-                            <h2 className="text-3xl! uppercase font-bold text-[var(--color-cart-header-text)]" style={{ fontFamily: 'var(--font-section-title-family, Arial, sans-serif)' }}>
+                            <h2 className="text-3xl! font-bold text-[var(--color-cart-header-text)]" style={{ fontFamily: 'var(--font-section-title-family, Arial, sans-serif)' }}>
                                 Tu Pedido
                             </h2>
                             <div className="flex items-center gap-2">

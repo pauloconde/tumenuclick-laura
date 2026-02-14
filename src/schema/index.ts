@@ -9,8 +9,12 @@ import {
   addressType,
   socialMediaType,
   extraType,
+  variantItemType, // Nuevo: variantes
+  variantGroupType, // Nuevo: grupos de variantes
   optionItemType, // Nuevo: opciones mutuamente excluyentes
   optionGroupType, // Nuevo: grupos de opciones
+  optionGroupTemplateType,
+  extraGroupTemplateType,
   menuItemType,
   menuSectionType,
   seasonalSpecialsType,
@@ -40,8 +44,12 @@ export const schema = [
   addressType,
   socialMediaType,
   extraType,
+  variantItemType,
+  variantGroupType,
   optionItemType, // Nuevo: opciones mutuamente excluyentes
   optionGroupType, // Nuevo: grupos de opciones
+  optionGroupTemplateType,
+  extraGroupTemplateType,
   fontType, // Nuevo: Configuración de fuentes
   menuItemType,
   menuSectionType,

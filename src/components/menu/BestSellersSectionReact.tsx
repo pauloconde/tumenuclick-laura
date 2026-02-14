@@ -23,10 +23,7 @@ export default function BestSellersSectionReact({ menuData }: BestSellersSection
                         ...item,
                         // Attach section extras to the item for the modal
                         sectionExtras: {
-                            extras1: section.extras1,
-                            extras2: section.extras2,
-                            extras1title: section.extras1title,
-                            extras2title: section.extras2title
+                            // Legacy extras removed
                         },
                         sectionName: section.title
                     }));

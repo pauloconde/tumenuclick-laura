@@ -10,6 +10,15 @@ interface Extra {
     price: string;
 }
 
+interface ExtraGroupRef {
+    titleSingular?: string;
+    titlePlural?: string;
+    extras: Extra[];
+    min?: number;
+    included?: number;
+    max?: number;
+}
+
 interface MenuItem {
     name: string;
     slug?: string;
@@ -27,14 +36,7 @@ interface Section {
     title: string;
     subtitle?: string;
     items?: MenuItem[];
-    extras1?: Extra[];
-    extras2?: Extra[];
-    extras1title?: string;
-    extras2title?: string;
-    options1?: OptionItem[];
-    options2?: OptionItem[];
-    options1title?: string;
-    options2title?: string;
+    extraGroupsRefs?: ExtraGroupRef[];
 }
 
 interface OptionItem {
@@ -58,15 +60,7 @@ export default function MenuSectionReact({
 }: MenuSectionReactProps) {
     // Section extras and options to pass to each product
     const sectionExtras = {
-        extras1: section.extras1,
-        extras2: section.extras2,
-        extras1title: section.extras1title,
-        extras2title: section.extras2title,
-        // Add options data
-        options1: section.options1,
-        options2: section.options2,
-        options1title: section.options1title,
-        options2title: section.options2title
+        extraGroupsRefs: section.extraGroupsRefs
     };
 
     const sectionId = section.title
@@ -106,62 +100,36 @@ export default function MenuSectionReact({
             )}
 
             {/* Extras sections (static, no interaction needed) */}
-            {section.extras1 && section.extras1.length > 0 && (
-                <div className="mt-8">
-                    {section.extras1title && (
-                        <h3 className="text-xl font-bold text-[var(--color-text-section)] mb-4">
-                            {section.extras1title}
-                        </h3>
-                    )}
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                        {section.extras1.map((extra, idx) => (
-                            <div
-                                key={idx}
-                                className="flex justify-between items-center bg-[var(--color-extras-bg)] rounded-lg p-3"
-                                style={{
-                                    border: '1px solid rgba(255, 255, 255, 0.05)',
-                                    boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08)'
-                                }}
-                            >
-                                <span className="text-sm font-medium text-[var(--color-extras-text)]">
-                                    {extra.name}
-                                </span>
-                                <span className="text-sm font-bold text-[var(--color-extras-price)] ml-2 whitespace-nowrap">
-                                    {currencySymbol}{extra.price}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
 
-            {section.extras2 && section.extras2.length > 0 && (
-                <div className="mt-8">
-                    {section.extras2title && (
-                        <h3 className="text-xl font-bold text-[var(--color-text-section)] mb-4">
-                            {section.extras2title}
-                        </h3>
-                    )}
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                        {section.extras2.map((extra, idx) => (
-                            <div
-                                key={idx}
-                                className="flex justify-between items-center bg-[var(--color-extras-bg)] rounded-lg p-3"
-                                style={{
-                                    border: '1px solid rgba(255, 255, 255, 0.05)',
-                                    boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08)'
-                                }}
-                            >
-                                <span className="text-sm font-medium text-[var(--color-extras-text)]">
-                                    {extra.name}
-                                </span>
-                                <span className="text-sm font-bold text-[var(--color-extras-price)] ml-2 whitespace-nowrap">
-                                    {currencySymbol}{extra.price}
-                                </span>
-                            </div>
-                        ))}
+            {section.extraGroupsRefs && section.extraGroupsRefs.length > 0 && (
+                section.extraGroupsRefs.map((group, groupIdx) => (
+                    <div key={groupIdx} className="mt-8">
+                        {(group.titlePlural || group.titleSingular) && (
+                            <h3 className="text-xl font-bold text-[var(--color-text-section)] mb-4">
+                                {group.titlePlural || group.titleSingular}
+                            </h3>
+                        )}
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                            {group.extras.map((extra, idx) => (
+                                <div
+                                    key={idx}
+                                    className="flex justify-between items-center bg-[var(--color-extras-bg)] rounded-lg p-3"
+                                    style={{
+                                        border: '1px solid rgba(255, 255, 255, 0.05)',
+                                        boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08)'
+                                    }}
+                                >
+                                    <span className="text-sm font-medium text-[var(--color-extras-text)]">
+                                        {extra.name}
+                                    </span>
+                                    <span className="text-sm font-bold text-[var(--color-extras-price)] ml-2 whitespace-nowrap">
+                                        {currencySymbol}{extra.price}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
-                </div>
+                ))
             )}
         </section>
     );
