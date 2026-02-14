@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import MenuSectionOrder from "../components/menu/MenuSectionOrder";
+import SectionFactory from "../components/menu/factories/SectionFactory";
 import ProductBuilderSectionOrder from "../components/menu/ProductBuilderSectionOrder";
 import ProductBuilderDisplay from "../components/menu/ProductBuilderDisplay";
 import BestSellersSectionOrder from "../components/menu/BestSellersSectionOrder";
@@ -139,6 +140,7 @@ const logoOverlayUrl = brand?.logoOverlay
       />
     ) : null
   }
+
   <main class="pt-10 pb-16 px-4 space-y-10">
     {
       sectionsWithImages.map((section: any) =>
@@ -164,9 +166,10 @@ const logoOverlayUrl = brand?.logoOverlay
             />
           </>
         ) : (
-          <MenuSectionOrder
+          <SectionFactory
             client:visible
             section={section}
+            globalLayoutPreference={menuData.defaultSectionLayout}
             currencySymbol={currencySymbol}
             priceDivider={priceDivider}
             bestSellersTitleSingular={bestSellersTitleSingular}

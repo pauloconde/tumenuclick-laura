@@ -110,13 +110,16 @@ const menuDataQuery = `{
         },
         extrasMin,
         extrasIncluded,
-        extrasMax
+        extrasMax,
+        modalMenuLayout,
+        modalOrderLayout
       }
     },
     sections[]{
       _type,
       title,
       subtitle,
+      sectionLayout,
       // Regular menuSection fields
       items[]{
         name,
@@ -165,7 +168,9 @@ const menuDataQuery = `{
         extrasTitlePlural,
         extrasMin,
         extrasIncluded,
-        extrasMax
+        extrasMax,
+        modalMenuLayout,
+        modalOrderLayout
       },
       extraGroupsRefs[]->{
           titleSingular,
@@ -200,7 +205,8 @@ const menuDataQuery = `{
     bestSellersTitlePlural,
     showNewsSection,
     newsTitleSingular,
-    newsTitlePlural
+    newsTitlePlural,
+    defaultSectionLayout
   },
   "config": *[_type == "siteConfig" && _id == "siteConfig"][0]{
     ga4Id,
@@ -240,6 +246,7 @@ export async function getMenuData() {
       showNewsSection: data.menu.showNewsSection,
       newsTitleSingular: data.menu.newsTitleSingular,
       newsTitlePlural: data.menu.newsTitlePlural,
+      defaultSectionLayout: data.menu.defaultSectionLayout,
       // Add brand info if needed elsewhere, or keep it flat if that's what components expect
       brand: {
         name: data.brand.name,
@@ -281,6 +288,8 @@ const bestSellersQuery = `*[_type == "menu" && _id == "menu"][0]{
     bestSellersOrder,
     isNew,
     servings,
+    modalMenuLayout,
+    modalOrderLayout,
     extras[]{
       name,
       price

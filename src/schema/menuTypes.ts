@@ -583,6 +583,36 @@ export const menuItemType = defineType({
     defineField({ name: 'isNew', type: 'boolean', title: 'Producto Nuevo', description: 'Mostrar etiqueta "Nuevo" en el producto', initialValue: false }),
     defineField({ name: 'servings', type: 'number', title: 'Porciones / Personas', description: 'Para cuántas personas es este plato. Si está vacío o es 1, se asume individual.' }),
 
+    // --- VISUALIZACIÓN ---
+    defineField({
+      name: 'modalMenuLayout',
+      title: 'Diseño en Menú (Card)',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Default (Estándar)', value: 'default' },
+          { title: 'Compacto', value: 'compact' },
+          { title: 'Imagen Grande', value: 'big-image' }
+        ]
+      },
+      initialValue: 'default',
+      description: 'Cómo se ve este producto en la lista del menú.'
+    }),
+    defineField({
+      name: 'modalOrderLayout',
+      title: 'Diseño en Modal (Pedido)',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Default (Estándar)', value: 'default' },
+          { title: 'Expandido', value: 'expanded' },
+          { title: 'Minimalista', value: 'minimal' }
+        ]
+      },
+      initialValue: 'default',
+      description: 'Cómo se ve el detalle del producto al hacer clic.'
+    }),
+
     // --- REUTILIZABLES (REFERENCIAS) ---
     defineField({
       name: 'optionGroupsRefs',
@@ -677,6 +707,21 @@ export const menuSectionType = defineType({
   fields: [
     defineField({ name: 'title', type: 'string', title: 'Título Sección' }),
     defineField({ name: 'subtitle', type: 'string', title: 'Subtítulo' }),
+    defineField({
+      name: 'sectionLayout',
+      title: 'Diseño de esta Sección',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Usar Configuración Global', value: '' },
+          { title: 'Cuadrícula', value: 'grid' },
+          { title: 'Lista', value: 'list' },
+          { title: 'Carrusel', value: 'carousel' }
+        ],
+      },
+      initialValue: '',
+      description: 'Si se deja vacío, usará la configuración global del menú.'
+    }),
     defineField({
       name: 'items',
       title: 'Lista de Productos',
@@ -1328,5 +1373,20 @@ export const menuType = defineType({
     defineField({ name: 'showNewsSection', title: 'Mostrar Sección Nuevos', type: 'boolean', initialValue: false }),
     defineField({ name: 'newsTitleSingular', title: 'Título Nuevo Singular', type: 'string' }),
     defineField({ name: 'newsTitlePlural', title: 'Título Nuevos Plural', type: 'string' }),
+    defineField({
+      name: 'defaultSectionLayout',
+      title: 'Diseño de Sección por Defecto',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Cuadrícula (Default)', value: 'grid' },
+          { title: 'Lista', value: 'list' },
+          { title: 'Carrusel', value: 'carousel' }
+        ],
+        layout: 'radio'
+      },
+      initialValue: 'grid',
+      description: 'Define cómo se verán los productos en las secciones, a menos que una sección específica tenga su propia configuración.'
+    }),
   ],
 });
