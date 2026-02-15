@@ -23,6 +23,7 @@ interface CarouselProductCardProps {
         price3?: string;
         description: string;
         imgSrc?: any;
+        gallery?: string[];
         imageUrl?: string; // Support pre-calculated
         alt?: string;
         bestSeller?: boolean;
@@ -69,6 +70,24 @@ export default function CarouselProductCard({
     const simpleUniqueId = generateUniqueId(item.slug || item.name, []);
     const quantityInCart = cart.find(i => i.uniqueId === simpleUniqueId)?.quantity || 0;
 
+    // Calculate variant images map for data attribute
+    const variantImages: Record<string, string> = {};
+    if (item.variantGroups) {
+        item.variantGroups.forEach((group: any) => {
+            if (group.variants) {
+                group.variants.forEach((variant: any) => {
+                    const img = getImageUrl(variant.image, 800);
+                    if (img) {
+                        variantImages[variant.name] = img;
+                    }
+                });
+            }
+        });
+    }
+
+    const galleryUrls = item.gallery ? item.gallery.map((img: any) => getImageUrl(img, 800)) : [];
+    console.log('CarouselProductCard galleryUrls:', item.name, galleryUrls, 'item.gallery:', item.gallery);
+
     const basePrice = parseFloat(item.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
 
     const hasExtras = (item.variantGroups && item.variantGroups.length > 0) ||
@@ -90,13 +109,16 @@ export default function CarouselProductCard({
             isNew: item.isNew,
             section: item.sectionName,
             optionGroups: item.optionGroups,
-            variantGroups: item.variantGroups,
+
+            // variantGroups removed here, added at the end
             extras: item.extras,
             extrasMin: item.extrasMin,
             extrasIncluded: item.extrasIncluded,
             extrasMax: item.extrasMax,
             extrasTitleSingular: item.extrasTitleSingular,
-            extrasTitlePlural: item.extrasTitlePlural
+            extrasTitlePlural: item.extrasTitlePlural,
+            gallery: item.gallery,
+            variantGroups: item.variantGroups
         });
     };
 
@@ -160,7 +182,9 @@ export default function CarouselProductCard({
                     'data-is-new': item.isNew ? "true" : "false",
                     'data-new-label': newsTitleSingular || "Nuevo",
                     'data-section': item.sectionName || 'Menu',
-                    'data-servings': item.servings
+                    'data-servings': item.servings,
+                    'data-gallery': JSON.stringify(galleryUrls),
+                    'data-variant-images': JSON.stringify(variantImages)
                 } : {})}
             >
                 <h3 className="font-bold text-[var(--color-bestsellers-text-name)] line-clamp-2 min-h-[2.5rem] mb-2 text-sm flex items-center gap-1">

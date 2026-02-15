@@ -64,8 +64,9 @@ interface ProductCardProps {
         }[];
         variantGroups?: {
             title: string;
-            variants: { name: string; price: string; isDefault?: boolean }[];
+            variants: { name: string; price: string; isDefault?: boolean; image?: any }[];
         }[];
+        gallery?: string[];
     };
     sectionName: string;
     currencySymbol: string;
@@ -123,6 +124,25 @@ export default function ProductCardOrder({
     // Get total quantity across ALL variants of this product (with/without extras)
     const totalQuantityInCart = getTotalQuantityBySlug(item.slug || item.name);
 
+    // Calculate gallery and variant images for data attributes
+    const galleryUrls = item.gallery ? item.gallery.map((img: any) => getImageUrl(img, 800)) : [];
+
+    const variantImages: Record<string, string> = {};
+    if (item.variantGroups) {
+        item.variantGroups.forEach((group: any) => {
+            if (group.variants) {
+                group.variants.forEach((variant: any) => {
+                    if (variant.image) {
+                        const img = getImageUrl(variant.image, 800);
+                        if (img) {
+                            variantImages[variant.name] = img;
+                        }
+                    }
+                });
+            }
+        });
+    }
+
     // Handle click on image/title area - opens modal
     const handleDetailClick = () => {
         onOpenModal({
@@ -141,7 +161,8 @@ export default function ProductCardOrder({
             sectionExtras,
 
             optionGroups: item.optionGroups,
-            variantGroups: item.variantGroups,
+
+            // variantGroups removed here, added at the end with comment
             optionGroupsRefs: item.optionGroupsRefs, // Pass refs
             extraGroupsRefs: item.extraGroupsRefs,   // Pass refs
             extras: item.extras,
@@ -149,7 +170,9 @@ export default function ProductCardOrder({
             extrasIncluded: item.extrasIncluded,
             extrasMax: item.extrasMax,
             extrasTitleSingular: item.extrasTitleSingular,
-            extrasTitlePlural: item.extrasTitlePlural
+            extrasTitlePlural: item.extrasTitlePlural,
+            gallery: item.gallery,
+            variantGroups: item.variantGroups // Contains images now
         });
     };
 
@@ -200,6 +223,8 @@ export default function ProductCardOrder({
         'data-best-seller-label': bestSellersTitleSingular || "Favorito",
         'data-section': sectionName,
         'data-servings': String(item.servings || 0),
+        'data-gallery': JSON.stringify(galleryUrls),
+        'data-variant-images': JSON.stringify(variantImages),
         className: `
             menu-item-inner-highlight
             flex items-start space-x-4 

@@ -200,8 +200,8 @@ const MenuController: React.FC<MenuControllerProps> = ({
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.2, duration: 0.3 }}
                     onClick={handleBack}
-                    className="fixed top-32 left-0 z-[9999] flex items-center space-x-2 px-4 py-2 rounded-r-[8px] rounded-l-none shadow-lg hover:shadow-xl transform transition-transform active:scale-95 pr-6"
-                    style={{ backgroundColor: 'var(--color-text-section)', color: 'var(--color-text-title)' }}
+                    className="fixed top-32 left-0 z-40 flex items-center space-x-2 px-4 py-2 rounded-r-[8px] rounded-l-none shadow-lg hover:shadow-xl transform transition-transform active:scale-95 pr-6"
+                    style={{ backgroundColor: 'var(--color-back-btn-bg, var(--color-text-section))', color: 'var(--color-back-btn-text, var(--color-text-title))' }}
                 >
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect x="3" y="3" width="7" height="7" rx="1" fill="currentColor" fillOpacity="0.9" />

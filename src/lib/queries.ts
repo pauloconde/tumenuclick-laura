@@ -89,6 +89,7 @@ const menuDataQuery = `{
           variants[]{
             name,
             price,
+            image,
             isDefault
           }
         },
@@ -131,6 +132,7 @@ const menuDataQuery = `{
         price2,
         description,
         imgSrc,
+        gallery,
         alt,
         available,
         bestSeller,
@@ -151,6 +153,7 @@ const menuDataQuery = `{
           variants[]{
             name,
             price,
+            image,
             isDefault
           }
         },
@@ -289,6 +292,7 @@ const bestSellersQuery = `*[_type == "menu" && _id == "menu"][0]{
     price2,
     description,
     imgSrc,
+    gallery,
     alt,
     bestSellersOrder,
     isNew,
@@ -325,6 +329,7 @@ const bestSellersQuery = `*[_type == "menu" && _id == "menu"][0]{
         variants[]{
             name,
             price,
+            image,
             isDefault
         }
     },

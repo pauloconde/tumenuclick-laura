@@ -12,6 +12,8 @@ interface Props {
         bestSeller?: boolean;
         isNew?: boolean;
         servings?: number;
+        gallery?: string[];
+        variantGroups?: any[];
     };
     currencySymbol: string;
     priceDivider: string;
@@ -29,6 +31,23 @@ const imageUrl = getImageUrl(item.imgSrc, 300);
 
 // Generar HTML del icono de porciones
 const servingsIconHtml = getServingsIconHtml(item.servings || 0);
+
+// Prepare variant images map
+const variantImages: Record<string, string> = {};
+if (item.variantGroups) {
+    item.variantGroups.forEach((group: any) => {
+        if (group.variants) {
+            group.variants.forEach((variant: any) => {
+                const img = getImageUrl(variant.image, 800);
+                if (img) {
+                    variantImages[variant.name] = img;
+                }
+            });
+        }
+    });
+}
+
+const galleryUrls = item.gallery ? item.gallery.map((img: string) => getImageUrl(img, 800)) : [];
 ---
 
 <div class="flex-shrink-0 w-40">
@@ -46,7 +65,10 @@ const servingsIconHtml = getServingsIconHtml(item.servings || 0);
         data-best-seller-label={bestSellersTitleSingular || "Favorito"}
         data-is-new={item.isNew ? "true" : "false"}
         data-new-label={newsTitleSingular || "Nuevo"}
+        data-new-label={newsTitleSingular || "Nuevo"}
         data-servings={String(item.servings || 0)}
+        data-gallery={JSON.stringify(galleryUrls)}
+        data-variant-images={JSON.stringify(variantImages)}
     >
         {item.isNew && (
             <span

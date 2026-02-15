@@ -12,7 +12,10 @@ interface Props {
         availability?: string;
         bestSeller?: boolean;
         isNew?: boolean;
+        isNew?: boolean;
         servings?: number;
+        gallery?: string[];
+        variantGroups?: any[];
     };
     section?: string;
     currencySymbol: string;
@@ -30,6 +33,23 @@ const imageUrl = getImageUrl(item.imgSrc, 300);
 
 // Generar HTML del icono de porciones
 const servingsIconHtml = getServingsIconHtml(item.servings || 0);
+
+// Prepare variant images map
+const variantImages: Record<string, string> = {};
+if (item.variantGroups) {
+    item.variantGroups.forEach((group: any) => {
+        if (group.variants) {
+            group.variants.forEach((variant: any) => {
+                const img = getImageUrl(variant.image, 800);
+                if (img) {
+                    variantImages[variant.name] = img;
+                }
+            });
+        }
+    });
+}
+
+const galleryUrls = item.gallery ? item.gallery.map((img: string) => getImageUrl(img, 800)) : [];
 ---
 
 <div class="flex-shrink-0 w-60">
@@ -48,7 +68,10 @@ const servingsIconHtml = getServingsIconHtml(item.servings || 0);
         data-is-new={item.isNew ? "true" : "false"}
         data-new-label={newsTitleSingular || "Nuevo"}
         data-section={section}
+        data-section={section}
         data-servings={String(item.servings || 0)}
+        data-gallery={JSON.stringify(galleryUrls)}
+        data-variant-images={JSON.stringify(variantImages)}
     >
         <!-- Image first for better visual hierarchy -->
         <img

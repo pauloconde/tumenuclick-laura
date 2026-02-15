@@ -15,6 +15,8 @@ interface MenuItemDetailedItem {
     bestSeller?: boolean;
     isNew?: boolean;
     servings?: number;
+    gallery?: string[];
+    variantGroups?: any[];
 }
 
 interface Props {
@@ -36,6 +38,23 @@ const imageUrl = getImageUrl(item.imgSrc, 400);
 
 // Generar HTML del badge de porciones (solo icono para cards)
 const servingsBadgeHtml = getServingsBadgeHtml(item.servings || 0, false);
+
+// Prepare variant images map
+const variantImages: Record<string, string> = {};
+if (item.variantGroups) {
+    item.variantGroups.forEach(group => {
+        if (group.variants) {
+            group.variants.forEach((variant: any) => {
+                const img = getImageUrl(variant.image, 800);
+                if (img) {
+                    variantImages[variant.name] = img;
+                }
+            });
+        }
+    });
+}
+
+const galleryUrls = item.gallery ? item.gallery.map(img => getImageUrl(img, 800)) : [];
 ---
 
 <div 
@@ -53,7 +72,10 @@ const servingsBadgeHtml = getServingsBadgeHtml(item.servings || 0, false);
     data-is-new={item.isNew ? "true" : "false"}
     data-new-label={newsTitleSingular || "Nuevo"}
     data-section={sectionName}
+    data-section={sectionName}
     data-servings={String(item.servings || 0)}
+    data-gallery={JSON.stringify(galleryUrls)}
+    data-variant-images={JSON.stringify(variantImages)}
 >
     <div class="relative flex-shrink-0">
         <img

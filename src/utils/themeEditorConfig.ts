@@ -80,6 +80,8 @@ export const THEME_CATEGORIES: ThemeCategory[] = [
             { cssVar: '--color-topbutton-icon', sanityPath: 'themeUI.topButtonIcon', label: 'Btn Arriba - Icono' },
             { cssVar: '--color-whatsapp-bg', sanityPath: 'themeUI.whatsappButtonBg', label: 'WhatsApp - Fondo' },
             { cssVar: '--color-whatsapp-icon', sanityPath: 'themeUI.whatsappButtonIcon', label: 'WhatsApp - Icono' },
+            { cssVar: '--color-back-btn-bg', sanityPath: 'themeUI.backBtnBg', label: 'Btn Volver - Fondo' },
+            { cssVar: '--color-back-btn-text', sanityPath: 'themeUI.backBtnText', label: 'Btn Volver - Texto' },
         ],
     },
     // ========== SECCIONES ESPECÍFICAS ==========
@@ -270,6 +272,7 @@ export const THEME_CATEGORIES: ThemeCategory[] = [
             { cssVar: '--color-product-extra-bg', sanityPath: 'themeOrdering.productExtraBg', label: 'Extra - Fondo' },
             { cssVar: '--color-product-extra-selected', sanityPath: 'themeOrdering.productExtraSelected', label: 'Extra - Seleccionado' },
             { cssVar: '--color-product-extra-text', sanityPath: 'themeOrdering.productExtraText', label: 'Extra - Texto' },
+            { cssVar: '--color-product-carousel-dot', sanityPath: 'themeOrdering.productCarouselDot', label: 'Carrusel - Puntos' },
             { cssVar: '--color-fab-bg', sanityPath: 'themeOrdering.fabBg', label: 'FAB - Fondo' },
             { cssVar: '--color-fab-text', sanityPath: 'themeOrdering.fabText', label: 'FAB - Icono' },
             { cssVar: '--color-fab-badge-bg', sanityPath: 'themeOrdering.fabBadgeBg', label: 'FAB - Badge Fondo' },

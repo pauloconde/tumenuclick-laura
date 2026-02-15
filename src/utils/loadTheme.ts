@@ -91,6 +91,8 @@ export interface ThemeColors {
         topButtonIcon?: string;
         whatsappButtonBg?: string;
         whatsappButtonIcon?: string;
+        backBtnBg?: string;
+        backBtnText?: string;
     };
     themeOrdering?: {
         orderingBtnDesktopBgInactive?: string;
@@ -145,6 +147,7 @@ export interface ThemeColors {
         productExtraBg?: string;
         productExtraSelected?: string;
         productExtraText?: string;
+        productCarouselDot?: string;
         fabBg?: string;
         fabText?: string;
         fabBadgeBg?: string;
@@ -323,6 +326,8 @@ export function generateCSSVariables(theme: ThemeColors): string {
         if (theme.themeUI.topButtonIcon) vars.push(`--color-topbutton-icon: ${theme.themeUI.topButtonIcon};`);
         if (theme.themeUI.whatsappButtonBg) vars.push(`--color-whatsapp-bg: ${theme.themeUI.whatsappButtonBg};`);
         if (theme.themeUI.whatsappButtonIcon) vars.push(`--color-whatsapp-icon: ${theme.themeUI.whatsappButtonIcon};`);
+        if (theme.themeUI.backBtnBg) vars.push(`--color-back-btn-bg: ${theme.themeUI.backBtnBg};`);
+        if (theme.themeUI.backBtnText) vars.push(`--color-back-btn-text: ${theme.themeUI.backBtnText};`);
     }
 
     // Ordering System
@@ -392,6 +397,7 @@ export function generateCSSVariables(theme: ThemeColors): string {
         if (theme.themeOrdering.productExtraBg) vars.push(`--color-product-extra-bg: ${theme.themeOrdering.productExtraBg};`);
         if (theme.themeOrdering.productExtraSelected) vars.push(`--color-product-extra-selected: ${theme.themeOrdering.productExtraSelected};`);
         if (theme.themeOrdering.productExtraText) vars.push(`--color-product-extra-text: ${theme.themeOrdering.productExtraText};`);
+        if (theme.themeOrdering.productCarouselDot) vars.push(`--color-product-carousel-dot: ${theme.themeOrdering.productCarouselDot};`);
         // FAB
         if (theme.themeOrdering.fabBg) vars.push(`--color-fab-bg: ${theme.themeOrdering.fabBg};`);
         if (theme.themeOrdering.fabText) vars.push(`--color-fab-text: ${theme.themeOrdering.fabText};`);

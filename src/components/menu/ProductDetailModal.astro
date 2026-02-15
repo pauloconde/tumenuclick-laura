@@ -59,14 +59,21 @@
         <div
             class="w-full relative flex-shrink-0 bg-gray-200 min-h-[250px] aspect-video"
         >
-            <img
-                id="product-detail-modal-img"
-                src=""
-                alt=""
-                class="w-full h-full object-cover transition-opacity duration-500"
-                decoding="async"
-                onerror="this.src='/images/placeholder.svg'; this.classList.remove('opacity-0');"
-            />
+            <!-- Carousel Container -->
+            <div
+                id="product-detail-carousel-track"
+                class="w-full h-full flex overflow-x-auto snap-x snap-mandatory scrollbar-hide"
+                style="scrollbar-width: none; -ms-overflow-style: none;"
+            >
+                <img
+                    id="product-detail-modal-img"
+                    src=""
+                    alt=""
+                    class="w-full h-full object-cover flex-shrink-0 snap-center transition-opacity duration-500"
+                    decoding="async"
+                    onerror="this.src='/images/placeholder.svg'; this.classList.remove('opacity-0');"
+                />
+            </div>
             <!-- Placeholder Image -->
             <img
                 id="product-detail-modal-placeholder"
@@ -171,6 +178,9 @@
         } else {
             hoistModal();
         }
+        const modalTrack = document.getElementById(
+            "product-detail-carousel-track",
+        );
         const modalImg = document.getElementById(
             "product-detail-modal-img",
         ) as HTMLImageElement;
@@ -205,6 +215,93 @@
         let currentSourceCard: any = null;
         let currentSourceImage: any = null;
         let currentProductData: any = null;
+        let carouselInterval: any = null;
+        let allCarouselImages: string[] = [];
+
+        function setupCarousel(
+            mainImage: string,
+            gallery: string[],
+            variantImages: any,
+        ) {
+            if (!modalTrack) return;
+
+            // 1. Construct List
+            const images = [];
+            if (mainImage) images.push(mainImage);
+            if (gallery && Array.isArray(gallery)) images.push(...gallery);
+            if (variantImages) {
+                const vImages =
+                    typeof variantImages === "string"
+                        ? JSON.parse(variantImages)
+                        : variantImages;
+                Object.values(vImages).forEach((img: any) => {
+                    if (img && !images.includes(img)) images.push(img);
+                });
+            }
+
+            allCarouselImages = images;
+
+            // 2. Clear Track (except main img which we preserve for transition? No, rebuild)
+            modalTrack.innerHTML = "";
+
+            // 3. Build DOM
+            if (images.length === 0) {
+                // Fallback
+                const img = document.createElement("img");
+                img.src = "/images/placeholder.svg";
+                img.className =
+                    "w-full h-full object-cover flex-shrink-0 snap-center";
+                modalTrack.appendChild(img);
+            } else {
+                images.forEach((src, idx) => {
+                    const img = document.createElement("img");
+                    img.src = src;
+                    img.alt = `Imagen ${idx + 1}`;
+                    img.className =
+                        "w-full h-full object-cover flex-shrink-0 snap-center";
+                    if (idx === 0) img.id = "product-detail-modal-img"; // Keep ID for animation target
+                    modalTrack.appendChild(img);
+                });
+            }
+
+            // 4. Start Auto-play if multiple
+            if (images.length > 1) {
+                startAutoPlay();
+            }
+        }
+
+        function startAutoPlay() {
+            stopAutoPlay();
+            carouselInterval = setInterval(() => {
+                if (!modalTrack) return;
+                const width = modalTrack.offsetWidth;
+                const currentScroll = modalTrack.scrollLeft;
+                const maxScroll = modalTrack.scrollWidth - width;
+
+                let nextScroll = currentScroll + width;
+                if (nextScroll > maxScroll + 10) {
+                    // Tolerance
+                    nextScroll = 0; // Loop back
+                    // Disable scroll behavior for instant jump back? Or smooth?
+                    // Smooth scroll back to start can be dizzying if long list.
+                    // Let's try smooth first.
+                }
+
+                modalTrack.scrollTo({
+                    left: nextScroll,
+                    behavior: "smooth",
+                });
+            }, 3000); // 3 seconds
+        }
+
+        function stopAutoPlay() {
+            if (carouselInterval) clearInterval(carouselInterval);
+        }
+
+        // Pause on interaction
+        modalTrack?.addEventListener("touchstart", stopAutoPlay);
+        modalTrack?.addEventListener("mousedown", stopAutoPlay);
+        // Resume? Maybe not, consistent with "user took control"
 
         function openModal(
             data: any,
@@ -218,21 +315,36 @@
             currentSourceImage = sourceImage;
             currentProductData = data; // Store product data for sharing
 
-            // Set content first
-            // Set content first
-            if (modalImg) {
-                // Reset state
-                modalImg.classList.add("opacity-0");
-                modalImg.classList.remove("opacity-100");
+            // Parse Gallery/Variants
+            const gallery = data.gallery ? JSON.parse(data.gallery) : [];
+            const variantImages = data.variantImages
+                ? JSON.parse(data.variantImages)
+                : {};
 
-                // Set image sources
-                // Set image sources
-                if (data.image) {
-                    modalImg.src = data.image;
-                } else {
-                    modalImg.src = "/images/placeholder.svg";
+            // Setup Carousel
+            setupCarousel(data.image, gallery, variantImages);
+
+            // Re-select modalImg after rebuild
+            const newModalImg = document.getElementById(
+                "product-detail-modal-img",
+            ) as HTMLImageElement;
+
+            // Set content first
+            if (newModalImg) {
+                // Reset state
+                newModalImg.classList.add("opacity-0");
+                newModalImg.classList.remove("opacity-100");
+
+                // On Load Handler
+                newModalImg.onload = () => {
+                    newModalImg.classList.remove("opacity-0");
+                    newModalImg.classList.add("opacity-100");
+                };
+                // If customized setupCarousel didn't set src (it does), ensuring it loads
+                if (newModalImg.complete) {
+                    newModalImg.classList.remove("opacity-0");
+                    newModalImg.classList.add("opacity-100");
                 }
-                modalImg.alt = data.name;
 
                 // Handle Placeholder
                 if (modalPlaceholder) {
@@ -243,12 +355,6 @@
                         modalPlaceholder.classList.add("hidden");
                     }
                 }
-
-                // On Load Handler
-                modalImg.onload = () => {
-                    modalImg.classList.remove("opacity-0");
-                    modalImg.classList.add("opacity-100");
-                };
             }
             if (modalTitle) modalTitle.textContent = data.name;
             if (modalDescription)
@@ -408,6 +514,9 @@
 
         function closeModal() {
             if (!modal || !modalContent) return;
+
+            // Stop Carousel
+            stopAutoPlay();
 
             // Reverse FLIP animation to source image
             if (currentSourceImage && modalContent) {
@@ -636,7 +745,14 @@
                     newLabel: trigger.dataset.newLabel,
                     section: trigger.dataset.section, // Capture section name
                     servings: trigger.getAttribute("data-servings"), // Capture servings via getAttribute
+                    gallery: trigger.getAttribute("data-gallery"),
+                    variantImages: trigger.getAttribute("data-variant-images"),
                 };
+                console.log(
+                    "ProductDetailModal RAW data-gallery:",
+                    trigger.getAttribute("data-gallery"),
+                );
+                console.log("ProductDetailModal click data:", data);
 
                 // Find the image element within the trigger for animation source
                 const sourceImage = trigger.querySelector("img");

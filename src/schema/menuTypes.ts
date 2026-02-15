@@ -334,6 +334,13 @@ export const variantItemType = defineType({
       validation: Rule => Rule.required()
     }),
     defineField({
+      name: 'image',
+      type: 'image',
+      title: 'Imagen de la Variante',
+      description: 'Opcional. Si se selecciona esta variante, se mostrará esta imagen.',
+      options: { hotspot: true }
+    }),
+    defineField({
       name: 'isDefault',
       type: 'boolean',
       title: 'Variante Predeterminada',
@@ -575,6 +582,13 @@ export const menuItemType = defineType({
     defineField({ name: 'price2', type: 'string', title: 'Segundo Precio / Grande (Opcional)' }),
     defineField({ name: 'description', type: 'text', title: 'Descripción' }),
     defineField({ name: 'imgSrc', type: 'image', title: 'Foto del Plato', options: { hotspot: true } }),
+    defineField({
+      name: 'gallery',
+      type: 'array',
+      title: 'Galería de Imágenes',
+      description: 'Imágenes adicionales para el carrusel.',
+      of: [{ type: 'image', options: { hotspot: true } }]
+    }),
     defineField({ name: 'alt', type: 'string', title: 'Texto Alternativo (SEO)' }),
     defineField({ name: 'availability', type: 'string', title: 'Disponibilidad', hidden: ({ parent }: any) => !parent.availability }),
     defineField({ name: 'available', type: 'boolean', title: 'Disponible', initialValue: true }),
@@ -935,6 +949,8 @@ export const themeUIType = defineType({
     colorField('topButtonIcon', 'Botón "Volver Arriba" - Icono'),
     colorField('whatsappButtonBg', 'Botón WhatsApp - Fondo'),
     colorField('whatsappButtonIcon', 'Botón WhatsApp - Icono'),
+    colorField('backBtnBg', 'Botón Volver - Fondo'),
+    colorField('backBtnText', 'Botón Volver - Texto/Icono'),
   ],
 });
 
@@ -1009,6 +1025,7 @@ export const themeOrderingType = defineType({
     colorField('productExtraBg', 'Modal - Extra Fondo'),
     colorField('productExtraSelected', 'Modal - Extra Seleccionado'),
     colorField('productExtraText', 'Modal - Extra Texto'),
+    colorField('productCarouselDot', 'Modal - Carousel Dots (Order)'),
     // FAB
     colorField('fabBg', 'FAB - Fondo'),
     colorField('fabText', 'FAB - Icono'),
