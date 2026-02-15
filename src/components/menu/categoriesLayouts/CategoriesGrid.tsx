@@ -6,9 +6,11 @@ import { motion } from 'framer-motion';
 interface CategoriesGridProps {
     sections: any[];
     onCategorySelect: (section: any) => void;
+    layout?: string;
+    config?: any;
 }
 
-const CategoriesGrid: React.FC<CategoriesGridProps> = ({ sections, onCategorySelect }) => {
+const CategoriesGrid: React.FC<CategoriesGridProps> = ({ sections, onCategorySelect, layout = 'default', config }) => {
     // Filter only valid sections types (menuSection or productBuilder)
     const displayableSections = sections.filter(
         (s) => s._type === 'menuSection' || s._type === 'productBuilder'

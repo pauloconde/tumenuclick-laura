@@ -1,8 +1,8 @@
 
 import React from 'react';
-import CarouselProductCard from './cards/CarouselProductCard';
-import { openProductModal } from '../cart/CartWrapper';
-import { formatProductTitle } from '../../lib/stringUtils';
+import CarouselProductCard from '../cards/CarouselProductCard';
+import { openProductModal } from '../../cart/CartWrapper';
+import { formatProductTitle } from '../../../lib/stringUtils';
 
 // Importing types from types definition file or duplicating if needed for now to move fast
 // Ideally we share these.

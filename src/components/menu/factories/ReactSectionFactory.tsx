@@ -1,7 +1,7 @@
 
 import React from 'react';
-import CarouselSectionLayout from '../CarouselSectionLayout';
-import DefaultSectionLayout from '../DefaultSectionLayout';
+import CarouselSectionLayout from '../sectionLayouts/CarouselSectionLayout';
+import DefaultSectionLayout from '../sectionLayouts/DefaultSectionLayout';
 import ProductBuilderDisplay from '../ProductBuilderDisplay';
 import ProductBuilderSectionOrder from '../ProductBuilderSectionOrder';
 

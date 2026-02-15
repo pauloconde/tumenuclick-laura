@@ -2,8 +2,8 @@
  * MenuSectionOrder - React version of MenuSection for interactive ordering
  */
 import React from 'react';
-import ProductCardOrder from './cards/ProductCardOrder';
-import { openProductModal } from '../cart/CartWrapper';
+import ProductCardOrder from '../cards/ProductCardOrder';
+import { openProductModal } from '../../cart/CartWrapper';
 
 interface Extra {
     name: string;
@@ -73,7 +73,7 @@ interface MenuSectionOrderProps {
     customStyles?: any;
 }
 
-import { formatProductTitle } from '../../lib/stringUtils';
+import { formatProductTitle } from '../../../lib/stringUtils';
 
 export default function DefaultSectionLayout({
     section,

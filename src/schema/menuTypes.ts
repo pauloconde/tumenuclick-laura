@@ -1456,5 +1456,27 @@ export const menuType = defineType({
       initialValue: false,
       description: 'Si se activa, se mostrará primero un índice de categorías. Al hacer clic, se entra a ver solo esa categoría.'
     }),
+    defineField({
+      name: 'categoriesLayout',
+      title: 'Diseño de Página de Categorías',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Default (Estándar)', value: 'default' },
+        ]
+      },
+      initialValue: 'default',
+      hidden: ({ parent }) => !parent.showCategoriesPage
+    }),
+    defineField({
+      name: 'categoriesLayoutConfig',
+      title: 'Configuración de Diseño (JSON)',
+      type: 'code',
+      options: {
+        language: 'json'
+      },
+      description: 'Configuración avanzada para el layout seleccionado.',
+      hidden: ({ parent }) => !parent.showCategoriesPage
+    }),
   ],
 });

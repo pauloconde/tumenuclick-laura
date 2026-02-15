@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import CategoriesGrid from './CategoriesGrid';
+import CategoriesGrid from './categoriesLayouts/CategoriesGrid';
 import ReactSectionFactory from './factories/ReactSectionFactory';
 import { motion, AnimatePresence } from 'framer-motion';
 import { selectedCategory, normalizeSlug } from '../../stores/menuStore';
@@ -13,6 +13,8 @@ interface MenuControllerProps {
     priceDivider: string;
     bestSellersTitleSingular: string;
     newsTitleSingular?: string;
+    categoriesLayout?: string;
+    categoriesLayoutConfig?: any;
 }
 
 const MenuController: React.FC<MenuControllerProps> = ({
@@ -23,6 +25,8 @@ const MenuController: React.FC<MenuControllerProps> = ({
     priceDivider,
     bestSellersTitleSingular,
     newsTitleSingular,
+    categoriesLayout,
+    categoriesLayoutConfig,
 }) => {
     const [selectedSection, setSelectedSection] = useState<any | null>(null);
     const lastGridScroll = React.useRef(0);
@@ -155,6 +159,8 @@ const MenuController: React.FC<MenuControllerProps> = ({
                             // ...
                             sections={sections}
                             onCategorySelect={handleCategorySelect}
+                            layout={categoriesLayout}
+                            config={categoriesLayoutConfig}
                         />
                     </motion.div>
                 ) : (
