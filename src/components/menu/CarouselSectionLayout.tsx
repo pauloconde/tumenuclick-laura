@@ -1,3 +1,4 @@
+
 import React from 'react';
 import CarouselProductCard from './cards/CarouselProductCard';
 import { openProductModal } from '../cart/CartWrapper';
@@ -175,3 +176,4 @@ export default function CarouselSectionLayout({
         </section>
     );
 }
+

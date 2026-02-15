@@ -1,6 +1,6 @@
 import React from 'react';
 import DefaultSectionLayout from '../DefaultSectionLayout';
-import CarouselSectionLayout from '../CarouselSectionLayout'; // Assuming this will be created next
+import CarouselSectionLayout from '../CarouselSectionLayout';
 
 interface SectionFactoryProps {
     section: any; // Type should be imported from types but using any for now to avoid circular deps or complex imports

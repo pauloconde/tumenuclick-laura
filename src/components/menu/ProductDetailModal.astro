@@ -226,7 +226,7 @@
             if (!modalTrack) return;
 
             // 1. Construct List
-            const images = [];
+            const images: string[] = [];
             if (mainImage) images.push(mainImage);
             if (gallery && Array.isArray(gallery)) images.push(...gallery);
             if (variantImages) {
