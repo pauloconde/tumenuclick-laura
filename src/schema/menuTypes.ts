@@ -371,6 +371,12 @@ export const variantGroupType = defineType({
       description: 'Ej: "Tamaño", "Proteína"'
     }),
     defineField({
+      name: 'showTitle',
+      type: 'boolean',
+      title: 'Mostrar Título',
+      initialValue: true
+    }),
+    defineField({
       name: 'variants',
       title: 'Variantes',
       type: 'array',

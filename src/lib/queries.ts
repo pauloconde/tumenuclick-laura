@@ -86,6 +86,7 @@ const menuDataQuery = `{
         },
         variantGroups[]{
           title,
+          showTitle,
           variants[]{
             name,
             price,
@@ -150,6 +151,7 @@ const menuDataQuery = `{
         },
         variantGroups[]{
           title,
+          showTitle,
           variants[]{
             name,
             price,
@@ -326,6 +328,7 @@ const bestSellersQuery = `*[_type == "menu" && _id == "menu"][0]{
     },
     variantGroups[]{
         title,
+        showTitle,
         variants[]{
             name,
             price,

@@ -35,6 +35,7 @@ interface VariantItem {
 
 interface VariantGroup {
     title: string;
+    showTitle?: boolean;
     variants: VariantItem[];
 }
 
@@ -732,9 +733,11 @@ export default function ProductOrderModal({
                                     <div className="grid gap-6 grid-cols-1">
                                         {product.variantGroups?.map((group, groupIdx) => (
                                             <div key={groupIdx} className="flex flex-col h-full">
-                                                <h4 className="font-bold text-[var(--color-product-extra-text)] mb-3 sticky top-0 bg-[var(--color-product-modal-bg)] z-10 pb-1">
-                                                    {group.title}
-                                                </h4>
+                                                {group.showTitle !== false && (
+                                                    <h4 className="font-bold text-[var(--color-product-extra-text)] mb-3 sticky top-0 bg-[var(--color-product-modal-bg)] z-10 pb-1">
+                                                        {group.title}
+                                                    </h4>
+                                                )}
                                                 <div className="space-y-2">
                                                     {group.variants.map((variant, vIdx) => (
                                                         <button
