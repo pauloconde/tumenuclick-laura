@@ -3,6 +3,7 @@ import { structureTool } from 'sanity/structure';
 import { schema } from './src/schema/';
 import Favicon from './src/schema/inputs/FaviconPreview';
 import { esESLocale } from '@sanity/locale-es-es';
+import { codeInput } from '@sanity/code-input';
 
 // Define the singleton document types
 const singletonTypes = new Set(['brand', 'menu', 'siteConfig']);
@@ -17,6 +18,7 @@ export default defineConfig({
   icon: Favicon,
 
   plugins: [
+    codeInput(),
     esESLocale(),
     structureTool({
       structure: (S) =>

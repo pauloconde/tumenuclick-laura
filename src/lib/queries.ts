@@ -124,6 +124,7 @@ const menuDataQuery = `{
       version,
       designConfig,
       customStyles,
+      "iconUrl": icon.asset->url,
       // Regular menuSection fields
       items[]{
         name,

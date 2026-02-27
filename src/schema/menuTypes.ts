@@ -727,6 +727,7 @@ export const menuSectionType = defineType({
   fields: [
     defineField({ name: 'title', type: 'string', title: 'Título Sección' }),
     defineField({ name: 'subtitle', type: 'string', title: 'Subtítulo' }),
+    defineField({ name: 'icon', type: 'image', title: 'Ícono de la Categoría', options: { hotspot: true }, description: 'Usado en el layout de Grid de Iconos' }),
     defineField({
       name: 'version',
       title: 'Versión del Componente',
@@ -1463,6 +1464,7 @@ export const menuType = defineType({
       options: {
         list: [
           { title: 'Default (Estándar)', value: 'default' },
+          { title: 'Grid de Iconos', value: 'icon-grid' },
         ]
       },
       initialValue: 'default',

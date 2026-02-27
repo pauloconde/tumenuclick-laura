@@ -1,6 +1,7 @@
 
 import React from 'react';
 import CategoryCard from './CategoryCard';
+import CategoriesIconGrid from './CategoriesIconGrid';
 import { motion } from 'framer-motion';
 
 interface CategoriesGridProps {
@@ -15,6 +16,10 @@ const CategoriesGrid: React.FC<CategoriesGridProps> = ({ sections, onCategorySel
     const displayableSections = sections.filter(
         (s) => s._type === 'menuSection' || s._type === 'productBuilder'
     );
+
+    if (layout === 'icon-grid') {
+        return <CategoriesIconGrid sections={displayableSections} onCategorySelect={onCategorySelect} config={config} />;
+    }
 
     const container = {
         hidden: { opacity: 0 },
