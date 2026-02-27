@@ -154,6 +154,7 @@ export const THEME_CATEGORIES: ThemeCategory[] = [
             { cssVar: '--color-modal-overlay', sanityPath: 'themeModal.overlay', label: 'Overlay' },
             { cssVar: '--color-modal-bg', sanityPath: 'themeModal.bg', label: 'Fondo' },
             { cssVar: '--color-modal-gradient-from', sanityPath: 'themeModal.gradientFrom', label: 'Gradiente' },
+            { cssVar: '--color-modal-title-overlay', sanityPath: 'themeModal.titleOverlay', label: 'Título sobre Imagen' },
             { cssVar: '--color-modal-close-bg', sanityPath: 'themeModal.closeBg', label: 'Btn Cerrar - Fondo' },
             { cssVar: '--color-modal-close-hover', sanityPath: 'themeModal.closeHover', label: 'Btn Cerrar - Hover' },
             { cssVar: '--color-modal-close-icon', sanityPath: 'themeModal.closeIcon', label: 'Btn Cerrar - Icono' },

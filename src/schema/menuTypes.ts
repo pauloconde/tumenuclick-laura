@@ -911,6 +911,7 @@ export const themeModalType = defineType({
     colorField('overlay', 'Overlay de Fondo'),
     colorField('bg', 'Fondo del Modal'),
     colorField('gradientFrom', 'Gradiente sobre Imagen'),
+    colorField('titleOverlay', 'Título sobre Imagen'),
     colorField('closeBg', 'Botón Cerrar - Fondo'),
     colorField('closeHover', 'Botón Cerrar - Hover'),
     colorField('closeIcon', 'Botón Cerrar - Icono'),
