@@ -96,6 +96,7 @@ const menuDataQuery = `{
         },
         optionGroupsRefs[]->{
             title,
+            showTitle,
             options[]{ name, price, isDefault }
         },
         extraGroupsRefs[]->{
@@ -162,6 +163,7 @@ const menuDataQuery = `{
         },
         optionGroupsRefs[]->{
             title,
+            showTitle,
             options[]{ name, price, isDefault }
         },
         extraGroupsRefs[]->{
@@ -343,6 +345,7 @@ const bestSellersQuery = `*[_type == "menu" && _id == "menu"][0]{
     },
     optionGroupsRefs[]->{
         title,
+        showTitle,
         options[]{ name, price, isDefault }
     }
   }

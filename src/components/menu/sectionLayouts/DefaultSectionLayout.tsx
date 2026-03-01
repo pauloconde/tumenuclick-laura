@@ -106,7 +106,7 @@ export default function DefaultSectionLayout({
             }}
         >
             <h2
-                className="text-[var(--color-text-section)] text-center mb-2 leading-none!"
+                className="text-[var(--color-text-section)] text-center mb-2 leading-none! pb-6"
                 style={{
                     fontFamily: 'var(--font-section-title-family, Arial, sans-serif)',
                     fontStyle: 'var(--font-section-title-style, normal)',

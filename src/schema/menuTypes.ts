@@ -298,6 +298,12 @@ export const optionGroupType = defineType({
       description: 'Ej: "Temperatura", "Endulzante", "Tamaño"'
     }),
     defineField({
+      name: 'showTitle',
+      type: 'boolean',
+      title: 'Mostrar Título',
+      initialValue: true
+    }),
+    defineField({
       name: 'options',
       title: 'Opciones',
       type: 'array',
@@ -415,6 +421,12 @@ export const optionGroupTemplateType = defineType({
       type: 'string',
       title: 'Título que se mostrará',
       description: 'El título que verá el cliente. Ej: "Elige la temperatura"'
+    }),
+    defineField({
+      name: 'showTitle',
+      type: 'boolean',
+      title: 'Mostrar Título',
+      initialValue: true
     }),
     defineField({
       name: 'options',

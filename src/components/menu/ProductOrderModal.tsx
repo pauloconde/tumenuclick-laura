@@ -110,6 +110,30 @@ export default function ProductOrderModal({
     // Carousel State
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+
+    const checkScroll = useCallback(() => {
+        if (contentRef.current) {
+            const target = contentRef.current;
+            const isScrollable = target.scrollHeight > target.clientHeight + 10;
+            const isBottom = Math.abs(target.scrollHeight - target.clientHeight - target.scrollTop) < 20;
+            const indicator = document.getElementById(`scroll-indicator-${product?.slug || 'modal'}`);
+            if (indicator) {
+                indicator.style.opacity = (isScrollable && !isBottom) ? '1' : '0';
+            }
+        }
+    }, [product]);
+
+    useEffect(() => {
+        if (isOpen) {
+            const timer = setTimeout(checkScroll, 100);
+            window.addEventListener('resize', checkScroll);
+            return () => {
+                clearTimeout(timer);
+                window.removeEventListener('resize', checkScroll);
+            };
+        }
+    }, [isOpen, checkScroll, selectedExtrasByGroup, selectedOptions, selectedVariants]);
 
     // Construct allImages array logic
     const allImages = React.useMemo(() => {
@@ -305,7 +329,7 @@ export default function ProductOrderModal({
     const activeBasePrice = React.useMemo(() => {
         if (!product) return 0;
 
-        let price = parseFloat(product.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
+        let price = parseFloat(product.price?.toString().replace(/[^0-9.,]/g, '').replace(',', '.') || '0');
 
         // If there are variant groups, the LAST selected variant's price takes precedence?
         // Or do we only support ONE variant group effectively?
@@ -324,7 +348,7 @@ export default function ProductOrderModal({
             // Take the last one (arbitrary decision, but fits single-dimension variants like Size)
             const lastKey = variantKeys[variantKeys.length - 1];
             const variant = selectedVariants[lastKey];
-            const variantPrice = parseFloat(variant.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
+            const variantPrice = parseFloat(variant.price?.toString().replace(/[^0-9.,]/g, '').replace(',', '.') || '0');
             if (variantPrice > 0) {
                 price = variantPrice;
             }
@@ -352,7 +376,7 @@ export default function ProductOrderModal({
 
     // Toggle Product Specific Extra (Grouped)
     const toggleProductExtra = useCallback((groupId: string, extra: Extra, max: number) => {
-        const price = parseFloat(extra.price?.toString().replace(/[^0-9.,-]/g, '').replace(',', '.') || '0');
+        const price = parseFloat(extra.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0');
 
         setSelectedExtrasByGroup(prev => {
             const groupExtras = prev[groupId] || [];
@@ -372,7 +396,7 @@ export default function ProductOrderModal({
 
     // Select option (Single per group)
     const selectOption = useCallback((key: string, option: OptionItem) => {
-        const price = parseFloat(option.price?.replace(/[^0-9.,-]/g, '').replace(',', '.') || '0');
+        const price = parseFloat(option.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0');
         setSelectedOptions(prev => ({
             ...prev,
             [key]: { name: option.name, price: price }
@@ -411,7 +435,7 @@ export default function ProductOrderModal({
 
     const renderPriceDiff = (priceStr: string) => {
         if (!priceStr) return null;
-        const price = parseFloat(priceStr.replace(/[^0-9.,-]/g, '').replace(',', '.')) || 0;
+        const price = parseFloat(priceStr?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0');
         if (price === 0) return null;
         const sign = price > 0 ? '+' : '-';
         return `${sign}${currency}${Math.abs(price).toFixed(2)}`;
@@ -699,31 +723,26 @@ export default function ProductOrderModal({
                             )}
 
                             {/* Content */}
-                            {/* Content */}
                             <div
+                                ref={contentRef}
                                 className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-[var(--color-product-modal-text)] relative [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-thumb]:rounded-full [scrollbar-width:thin] [scrollbar-color:rgba(0,0,0,0.3)_transparent]"
-                                onScroll={(e) => {
-                                    const target = e.currentTarget;
-                                    const isBottom = Math.abs(target.scrollHeight - target.clientHeight - target.scrollTop) < 20;
-                                    const indicator = document.getElementById(`scroll-indicator-${product.slug || 'modal'}`);
-                                    if (indicator) {
-                                        indicator.style.opacity = isBottom ? '0' : '1';
-                                    }
-                                }}
+                                onScroll={checkScroll}
                             >
-                                {/* Price */}
-                                <div className="flex flex-wrap gap-2">
-                                    <span className="px-4 py-2 bg-[var(--color-modal-price-bg)] text-[var(--color-modal-price-text)] font-bold rounded-full">
-                                        {currency}{activeBasePrice.toFixed(2)}
-                                    </span>
-                                </div>
-
-                                {/* Servings badge */}
-                                {product.servings && product.servings >= 2 && (
-                                    <div>
-                                        <ServingsBadge servings={product.servings} />
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {/* Price */}
+                                    <div className="flex flex-wrap gap-2">
+                                        <span className="px-3 py-1.5 bg-[var(--color-modal-price-bg)] text-[var(--color-modal-price-text)] text-sm font-bold rounded-full">
+                                            {currency}{activeBasePrice.toFixed(2)}
+                                        </span>
                                     </div>
-                                )}
+
+                                    {/* Servings badge */}
+                                    {product.servings && product.servings >= 2 && (
+                                        <div>
+                                            <ServingsBadge servings={product.servings} />
+                                        </div>
+                                    )}
+                                </div>
 
                                 {/* Description */}
                                 <p
@@ -835,7 +854,7 @@ export default function ProductOrderModal({
                                                                         {option.name}
                                                                     </span>
                                                                 </div>
-                                                                {parseFloat(option.price.replace(/[^0-9.,-]/g, '').replace(',', '.')) > 0 && (
+                                                                {parseFloat(option.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0') > 0 && (
                                                                     <span className={`text-sm font-bold shrink-0 ${isOptionSelected(groupKey, option.name) ? 'text-white' : 'text-[var(--color-product-extra-text)]'}`}>
                                                                         {renderPriceDiff(option.price)}
                                                                     </span>
@@ -924,7 +943,7 @@ export default function ProductOrderModal({
                                                                     </div>
                                                                     <div className="flex flex-col">
                                                                         <span className="text-sm font-medium">{extra.name}</span>
-                                                                        {(isFree || willBeFree) && parseFloat(extra.price.replace(/[^0-9.,-]/g, '').replace(',', '.')) > 0 && (
+                                                                        {(isFree || willBeFree) && parseFloat(extra.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0') > 0 && (
                                                                             <span className="text-xs text-green-300 font-bold">¡Gratis!</span>
                                                                         )}
                                                                     </div>
@@ -937,7 +956,7 @@ export default function ProductOrderModal({
                                                                     ) : (
                                                                         <span>+</span>
                                                                     )}
-                                                                    {(!isFree && parseFloat(extra.price.replace(/[^0-9.,-]/g, '').replace(',', '.')) > 0) ? (
+                                                                    {(!isFree && parseFloat(extra.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0') > 0) ? (
                                                                         <span>{currency}{extra.price}</span>
                                                                     ) : null}
                                                                 </div>
@@ -954,7 +973,7 @@ export default function ProductOrderModal({
                             {/* Scroll Bottom Indicator */}
                             <div
                                 id={`scroll-indicator-${product.slug || 'modal'}`}
-                                className="absolute bottom-[5.5rem] left-0 right-0 h-16 pointer-events-none bg-gradient-to-t from-[var(--color-product-modal-bg)] to-transparent transition-opacity duration-300 flex items-end justify-center pb-2 z-20"
+                                className="absolute bottom-[5.5rem] left-0 right-0 h-16 pointer-events-none bg-gradient-to-t from-[var(--color-product-modal-bg)] to-transparent transition-opacity duration-300 flex items-end justify-center pb-2 z-20 opacity-0"
                             >
                                 <motion.div
                                     animate={{ y: [0, 5, 0] }}

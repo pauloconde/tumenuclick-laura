@@ -125,16 +125,18 @@
         <div
             class="p-6 overflow-y-auto custom-scrollbar text-[var(--color-product-modal-text)]"
         >
-            <div
-                id="product-detail-modal-prices"
-                class="flex flex-wrap gap-2 mb-4"
-            >
-                <!-- Prices will be injected here -->
-            </div>
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+                <div
+                    id="product-detail-modal-prices"
+                    class="flex flex-wrap gap-2"
+                >
+                    <!-- Prices will be injected here -->
+                </div>
 
-            <!-- Servings badge -->
-            <div id="product-detail-modal-servings" class="hidden mb-4">
-                <!-- Servings badge will be injected here -->
+                <!-- Servings badge -->
+                <div id="product-detail-modal-servings" class="hidden">
+                    <!-- Servings badge will be injected here -->
+                </div>
             </div>
 
             <p
@@ -393,7 +395,7 @@
                 const createPriceTag = (price: any) => {
                     const span = document.createElement("span");
                     span.className =
-                        "px-3 py-1 bg-modal-price-bg text-modal-price-text text-sm font-bold rounded-full shadow-sm";
+                        "px-3 py-1.5 bg-modal-price-bg text-modal-price-text text-sm font-bold rounded-full shadow-sm";
                     span.textContent = `${currency}${price}`;
                     return span;
                 };
