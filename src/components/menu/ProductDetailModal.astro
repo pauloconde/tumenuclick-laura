@@ -119,6 +119,10 @@
             </div>
         </div>
 
+        <!-- Carousel Indicators (Outside) -->
+        <div id="product-detail-carousel-indicators" class="flex justify-center gap-2 pt-4 pb-0 bg-modal-bg hidden">
+        </div>
+
         <!-- Content -->
         <div
             class="p-6 overflow-y-auto custom-scrollbar text-[var(--color-product-modal-text)]"
@@ -180,6 +184,9 @@
         }
         const modalTrack = document.getElementById(
             "product-detail-carousel-track",
+        );
+        const modalIndicators = document.getElementById(
+            "product-detail-carousel-indicators",
         );
         const modalImg = document.getElementById(
             "product-detail-modal-img",
@@ -264,6 +271,37 @@
                 });
             }
 
+            // Generate Indicators
+            if (modalIndicators) {
+                modalIndicators.innerHTML = "";
+                if (images.length > 1) {
+                    modalIndicators.classList.remove("hidden");
+                    images.forEach((_, idx) => {
+                        const btn = document.createElement("button");
+                        btn.className = `w-2 h-2 rounded-full transition-all shadow-sm ${idx === 0 ? 'w-6' : 'opacity-50 hover:opacity-100'}`;
+                        btn.style.backgroundColor = 'var(--color-product-carousel-dot, var(--color-product-modal-text))';
+                        btn.setAttribute("aria-label", `Ver imagen ${idx + 1}`);
+                        
+                        btn.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            stopAutoPlay();
+                            
+                            if (modalTrack) {
+                                const width = modalTrack.offsetWidth;
+                                modalTrack.scrollTo({
+                                    left: width * idx,
+                                    behavior: "smooth",
+                                });
+                            }
+                        });
+                        
+                        modalIndicators.appendChild(btn);
+                    });
+                } else {
+                    modalIndicators.classList.add("hidden");
+                }
+            }
+
             // 4. Start Auto-play if multiple
             if (images.length > 1) {
                 startAutoPlay();
@@ -301,6 +339,26 @@
         // Pause on interaction
         modalTrack?.addEventListener("touchstart", stopAutoPlay);
         modalTrack?.addEventListener("mousedown", stopAutoPlay);
+
+        // Update indicators on scroll
+        modalTrack?.addEventListener("scroll", () => {
+            if (!modalTrack || !modalIndicators || allCarouselImages.length <= 1) return;
+            
+            const width = modalTrack.offsetWidth;
+            const scrollLeft = modalTrack.scrollLeft;
+            const activeIndex = Math.round(scrollLeft / width);
+            
+            Array.from(modalIndicators.children).forEach((child, idx) => {
+                const btn = child as HTMLElement;
+                if (idx === activeIndex) {
+                    btn.classList.add("w-6");
+                    btn.classList.remove("opacity-50", "hover:opacity-100");
+                } else {
+                    btn.classList.remove("w-6");
+                    btn.classList.add("opacity-50", "hover:opacity-100");
+                }
+            });
+        });
         // Resume? Maybe not, consistent with "user took control"
 
         function openModal(
