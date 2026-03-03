@@ -1,8 +1,4 @@
-# 🚀 Tu Menú Click - Golden Master Template
-
-> **Plantilla Maestra** para la generación automatizada de menús digitales SaaS.
->
-> ⚠️ **ADVERTENCIA:** Este repositorio es la **PLANTILLA**. No edites este código con datos de un cliente específico. Usa el CLI para generar una nueva instancia.
+# 🚀 Tu Menú Click - Tortas de Laura
 
 ---
 
