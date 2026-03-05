@@ -1,6 +1,5 @@
 ---
 import { getImageUrl } from "../../lib/imageUrl";
-import OrderModeButton from "../cart/OrderModeButton";
 
 interface Props {
     sections: any[];
@@ -71,8 +70,6 @@ const logoUrl = brand?.logo
                 </div>
             )
         }
-
-        {enableOrdering && <OrderModeButton client:load />}
     </div>
 </nav>
 
