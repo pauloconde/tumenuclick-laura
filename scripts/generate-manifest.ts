@@ -1,3 +1,5 @@
+//USO: npx tsx scripts/generate-manifest.ts
+
 import { createClient } from '@sanity/client';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'fs';
 import { join } from 'path';
@@ -95,6 +97,18 @@ async function generateIcons(backgroundColor: string = '#ffffff') {
             copyFileSync(sourcePath, join(destDir, 'favicon.svg'));
             console.log(`   ✅ Copiado: static/favicon.svg`);
         }
+
+         // 5. Copiar iconos adicionales a public
+        try {
+            copyFileSync(join(destDir, 'apple-touch-icon.png'), join(process.cwd(), 'public', 'apple-touch-icon.png'));
+            console.log(`   ✅ Copiado: public/apple-touch-icon.png`);
+
+            copyFileSync(join(destDir, 'favicon-192.png'), join(process.cwd(), 'public', 'icon-192.png'));
+            console.log(`   ✅ Copiado: public/icon-192.png`);
+        } catch (copyError) {
+            console.warn('⚠️ Error copiando iconos a public:', copyError);
+        }
+
 
         return { success: true, hasSvg: isSvg };
 
