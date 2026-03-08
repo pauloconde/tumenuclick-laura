@@ -17,6 +17,7 @@ export interface ThemeColors {
         contentBg?: string;
         menuItemBg?: string;
         menuItemBorder?: string;
+        productBackgroundColor?: string;
     };
     themeNavbar?: {
         bg?: string;
@@ -236,6 +237,7 @@ export function generateCSSVariables(theme: ThemeColors): string {
         if (theme.themeApplication.contentBg) vars.push(`--color-content-bg: ${theme.themeApplication.contentBg};`);
         if (theme.themeApplication.menuItemBg) vars.push(`--color-menu-item-bg: ${theme.themeApplication.menuItemBg};`);
         if (theme.themeApplication.menuItemBorder) vars.push(`--color-menu-item-border: ${theme.themeApplication.menuItemBorder};`);
+        if (theme.themeApplication.productBackgroundColor) vars.push(`--color-product-bg: ${theme.themeApplication.productBackgroundColor};`);
     }
 
     // Navbar

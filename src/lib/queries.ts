@@ -12,6 +12,10 @@ const menuDataQuery = `{
     favicon,
     description,
     keywords,
+    "productBackgroundImage": productBackgroundImage.asset->url,
+    themeApplication {
+      productBackgroundColor
+    },
     addresses[]{
       name,
       address,
@@ -272,7 +276,9 @@ export async function getMenuData() {
         favicon: data.brand.favicon,
         description: data.brand.description,
         keywords: data.brand.keywords,
-        typography: data.brand.typography
+        typography: data.brand.typography,
+        productBackgroundImage: data.brand.productBackgroundImage,
+        productBackgroundColor: data.brand.themeApplication?.productBackgroundColor
       },
       // WhatsApp button config
       showWhatsappButton: data.brand.showWhatsappButton,

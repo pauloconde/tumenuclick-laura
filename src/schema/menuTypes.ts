@@ -846,6 +846,7 @@ export const themeApplicationType = defineType({
     colorField('contentBg', 'Fondo de Contenido'),
     colorField('menuItemBg', 'Fondo de Items de Menú'),
     colorField('menuItemBorder', 'Borde de Items de Menú'),
+    colorField('productBackgroundColor', 'Color de Fondo Global Productos'),
   ],
 });
 
@@ -1292,6 +1293,16 @@ export const brandType = defineType({
     // ===== SEO =====
     defineField({ name: 'description', title: 'Descripción SEO (Meta)', type: 'text', rows: 3, validation: Rule => Rule.max(160).warning('Las descripciones óptimas tienen menos de 160 caracteres.'), group: 'seo' }),
     defineField({ name: 'keywords', title: 'Palabras Clave (SEO)', type: 'string', description: 'Separadas por comas. Ej: restaurante, comida, domicilio', group: 'seo' }),
+
+    // ===== APARIENCIA SUPERPUESTA PRODUCTOS =====
+    defineField({
+      name: 'productBackgroundImage',
+      title: 'Imagen de Fondo para Productos',
+      type: 'image',
+      description: 'Imagen estandarizada (generalmente un patrón o textura) que irá detrás de las fotos de los productos, visible si tienen transparencia',
+      options: { hotspot: true },
+      group: 'theme'
+    }),
 
     // ===== TIPOGRAFÍA =====
     defineField({

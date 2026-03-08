@@ -58,6 +58,7 @@ export const THEME_CATEGORIES: ThemeCategory[] = [
             { cssVar: '--color-menu-item-bg', sanityPath: 'themeApplication.menuItemBg', label: 'Fondo Items Menú' },
             { cssVar: '--color-menu-item-border', sanityPath: 'themeApplication.menuItemBorder', label: 'Borde Items Menú' },
             { cssVar: '--color-overlay-curtain', sanityPath: 'themeUI.overlayCurtain', label: 'Overlay Transición' },
+            { cssVar: '--color-product-bg', sanityPath: 'themeApplication.productBackgroundColor', label: 'Fondo Imgs Productos' },
         ],
     },
     {

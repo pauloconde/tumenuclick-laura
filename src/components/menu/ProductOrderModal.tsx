@@ -624,7 +624,13 @@ export default function ProductOrderModal({
                                                     onLoad={(e) => {
                                                         e.currentTarget.style.opacity = '1';
                                                     }}
-                                                    style={{ opacity: 0 }}
+                                                    style={{
+                                                        opacity: 0,
+                                                        backgroundColor: 'var(--color-product-bg, transparent)',
+                                                        backgroundImage: `var(--product-bg-image, none)`,
+                                                        backgroundSize: 'cover',
+                                                        backgroundPosition: 'center'
+                                                    }}
                                                 // Force opacity 1 via style on load to overlay placeholder
                                                 />
                                                 <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-modal-gradient-from)] to-transparent" />

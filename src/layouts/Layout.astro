@@ -47,6 +47,12 @@ if (!useLocalCSS) {
   try {
     const theme = await loadTheme();
     dynamicThemeStyles = generateCSSVariables(theme);
+
+    // Add product background image if available
+    if (menuData?.brand?.productBackgroundImage) {
+      dynamicThemeStyles += `\n  --product-bg-image: url('${menuData.brand.productBackgroundImage}');`;
+    }
+
     themeColor =
       theme.themeNavbar?.bg || theme.themeApplication?.bgMain || "#060606";
   } catch (error) {
