@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "migrate": "tsx scripts/migrate-data.ts",
+    "migrate:categories": "tsx scripts/migrate-categories.ts",
     "generate:manifest": "tsx scripts/generate-manifest.ts"
   },
   "dependencies": {
@@ -37,11 +38,13 @@
     "tailwindcss": "^4.1.17"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.6",
     "@types/node": "^22.19.1",
     "@types/react-color": "^3.0.13",
     "@vercel/node": "^5.5.16",
     "dotenv": "^16.6.1",
     "tsx": "^4.19.3",
+    "typescript": "^5.9.3",
     "vite": "^7.3.0"
   },
   "description": "Menú digital para Tortas de Laura"

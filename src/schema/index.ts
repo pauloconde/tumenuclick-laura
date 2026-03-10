@@ -32,6 +32,8 @@ import {
   themeProductBuilderType,
   fontType
 } from './menuTypes';
+import { categoryType } from './categoryTypes';
+import { productType } from './productTypes';
 
 export const schema = [
   configType, // Aparecerá de primero en el Studio
@@ -65,5 +67,7 @@ export const schema = [
   themeSubfooterType,
   themeUIType,
   themeOrderingType,
-  themeProductBuilderType
+  themeProductBuilderType,
+  categoryType,
+  productType
 ];

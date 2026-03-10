@@ -42,7 +42,7 @@ export default defineConfig({
                   .documentId('brand')
               ),
             S.listItem()
-              .title('Menú')
+              .title('Menú (Legacy)')
               .id('menu')
               .child(
                 S.document()
@@ -50,8 +50,21 @@ export default defineConfig({
                   .documentId('menu')
               ),
             S.divider(),
+            S.listItem()
+              .title('Listado de Productos')
+              .id('product')
+              .child(
+                S.documentTypeList('product')
+              ),
+            S.listItem()
+              .title('Categorías de Menú')
+              .id('category')
+              .child(
+                S.documentTypeList('category')
+              ),
+            S.divider(),
             ...S.documentTypeListItems().filter(
-              (listItem) => !['siteConfig', 'brand', 'menu'].includes(listItem.getId() as string)
+              (listItem) => !['siteConfig', 'brand', 'menu', 'product', 'category'].includes(listItem.getId() as string)
             ),
           ])
     }),

@@ -158,39 +158,46 @@ const logoOverlayUrl = brand?.logoOverlay
           categoriesLayoutConfig={menuData.categoriesLayoutConfig}
         />
       ) : (
-        sectionsWithImages.map((section: any) =>
-          section._type === "productBuilder" ? (
-            <>
-              <ProductBuilderDisplay
-                client:load
-                title={section.title}
-                description={section.description}
-                basePrice={section.basePrice || 0}
-                slug={{ current: section.slug }}
-                steps={section.steps || []}
+        sectionsWithImages
+          .filter(
+            (s: any) =>
+              s._type === "menuSection" ||
+              s._type === "category" ||
+              s._type === "productBuilder",
+          )
+          .map((section: any) =>
+            section._type === "productBuilder" ? (
+              <>
+                <ProductBuilderDisplay
+                  client:load
+                  title={section.title}
+                  description={section.description}
+                  basePrice={section.basePrice || 0}
+                  slug={{ current: section.slug }}
+                  steps={section.steps || []}
+                  currencySymbol={currencySymbol}
+                />
+                <ProductBuilderSectionOrder
+                  client:load
+                  title={section.title}
+                  description={section.description}
+                  basePrice={section.basePrice || 0}
+                  slug={{ current: section.slug }}
+                  steps={section.steps || []}
+                  currencySymbol={currencySymbol}
+                />
+              </>
+            ) : (
+              <SectionFactory
+                section={section}
+                globalLayoutPreference={menuData.defaultSectionLayout}
                 currencySymbol={currencySymbol}
+                priceDivider={priceDivider}
+                bestSellersTitleSingular={bestSellersTitleSingular}
+                newsTitleSingular={newsTitleSingular}
               />
-              <ProductBuilderSectionOrder
-                client:load
-                title={section.title}
-                description={section.description}
-                basePrice={section.basePrice || 0}
-                slug={{ current: section.slug }}
-                steps={section.steps || []}
-                currencySymbol={currencySymbol}
-              />
-            </>
-          ) : (
-            <SectionFactory
-              section={section}
-              globalLayoutPreference={menuData.defaultSectionLayout}
-              currencySymbol={currencySymbol}
-              priceDivider={priceDivider}
-              bestSellersTitleSingular={bestSellersTitleSingular}
-              newsTitleSingular={newsTitleSingular}
-            />
-          ),
-        )
+            ),
+          )
       )
     }
   </main>
