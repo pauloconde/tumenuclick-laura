@@ -23,6 +23,13 @@ export default function OrderFAB({ currency, phone, restaurantName, whatsappButt
     const items = useStore($cart);
     const [isSheetOpen, setIsSheetOpen] = useState(false);
 
+    const [isMounted, setIsMounted] = useState(false);
+    React.useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
+    if (!isMounted) return null;
+
     return (
         <>
             {/* FAB Container - Hidden when cart has items (MobileCartBar shows instead) */}

@@ -88,7 +88,6 @@ const galleryUrls = item.gallery ? item.gallery.map((img: string) => getImageUrl
             src={imageUrl}
             loading="lazy"
             decoding="async"
-            onerror="this.onerror=null; this.src='/images/placeholder.svg';"
         />
         <p class="text-bestsellers-text-price mt-auto text-right">
             {currencySymbol}{item.price}

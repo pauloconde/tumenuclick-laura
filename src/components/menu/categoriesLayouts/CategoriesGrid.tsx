@@ -12,9 +12,9 @@ interface CategoriesGridProps {
 }
 
 const CategoriesGrid: React.FC<CategoriesGridProps> = ({ sections, onCategorySelect, layout = 'default', config }) => {
-    // Filter only valid sections types (menuSection or productBuilder)
+    // Filter only valid sections types (category or productBuilder)
     const displayableSections = sections.filter(
-        (s) => s._type === 'menuSection' || s._type === 'category' || s._type === 'productBuilder'
+        (s) => s._type === 'category' || s._type === 'productBuilder'
     );
 
     if (layout === 'icon-grid') {

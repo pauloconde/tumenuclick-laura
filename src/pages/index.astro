@@ -1,6 +1,5 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import DefaultSectionLayout from "../components/menu/DefaultSectionLayout";
 import SectionFactory from "../components/menu/factories/SectionFactory.astro";
 import ProductBuilderSectionOrder from "../components/menu/ProductBuilderSectionOrder";
 import ProductBuilderDisplay from "../components/menu/ProductBuilderDisplay";
@@ -160,10 +159,7 @@ const logoOverlayUrl = brand?.logoOverlay
       ) : (
         sectionsWithImages
           .filter(
-            (s: any) =>
-              s._type === "menuSection" ||
-              s._type === "category" ||
-              s._type === "productBuilder",
+            (s: any) => s._type === "category" || s._type === "productBuilder",
           )
           .map((section: any) =>
             section._type === "productBuilder" ? (

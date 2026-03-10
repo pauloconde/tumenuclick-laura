@@ -15,7 +15,7 @@ export const productType = defineType({
             description: 'Generar una vez. ID inmutable: ID_RESTAURANTE + NOMBRE_PLATO.',
             options: {
                 // 1. GENERACIÓN (Tu lógica que ya funciona)
-                source: async (doc, context) => {
+                source: async (_doc, context) => {
                     const currentItem = context.parent as { name?: string };
                     if (!currentItem?.name) return 'sin-nombre';
 
@@ -46,8 +46,6 @@ export const productType = defineType({
                 if (!slugValue?.current) return true;
 
                 const document = context.document as any;
-                const currentId = document?._id?.replace('drafts.', '');
-                const targetSlug = slugValue.current;
 
                 // Idealmente aquí se podría chequear contra la base de datos si el slug ya existe,
                 // pero lo mantenemos simple e ignorando el propio id o validando internamente

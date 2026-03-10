@@ -84,7 +84,6 @@ const galleryUrls = item.gallery ? item.gallery.map(img => getImageUrl(img, 800)
             src={imageUrl}
             loading="lazy"
             decoding="async"
-            onerror="this.onerror=null; this.src='/images/placeholder.svg';"
         />
         {item.isNew && (
             <span class="new-badge">

@@ -15,8 +15,6 @@ import {
   optionGroupType, // Nuevo: grupos de opciones
   optionGroupTemplateType,
   extraGroupTemplateType,
-  menuItemType,
-  menuSectionType,
   seasonalSpecialsType,
   // Tipos de Tema
   themeApplicationType,
@@ -53,8 +51,6 @@ export const schema = [
   optionGroupTemplateType,
   extraGroupTemplateType,
   fontType, // Nuevo: Configuración de fuentes
-  menuItemType,
-  menuSectionType,
   seasonalSpecialsType,
   // Tipos de Tema
   themeApplicationType,

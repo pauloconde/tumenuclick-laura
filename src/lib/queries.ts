@@ -122,69 +122,52 @@ const menuDataQuery = `{
         modalOrderLayout
       }
     },
-    sections[]{
-      _type,
-      title,
+    "sections": *[_type == "category"]{
+    _type,
+    title,
+    subtitle,
+    version,
+    designConfig,
+    customStyles,
+    "iconUrl": icon.asset->url,
+    "items": products[]->{
+      name,
+      "slug": slug.current,
       subtitle,
-      version,
-      designConfig,
-      customStyles,
-      "iconUrl": icon.asset->url,
-      // Regular menuSection fields
-      items[]{
-        name,
-        "slug": slug.current,
-        subtitle,
-        "price": coalesce(price, "0"),
-        price2,
-        description,
-        imgSrc,
-        gallery,
-        alt,
-        available,
-        bestSeller,
-        bestSellersOrder,
-        isNew,
-        servings,
-        optionGroups[]{
+      "price": coalesce(price, "0"),
+      price2,
+      description,
+      imgSrc,
+      gallery,
+      alt,
+      available,
+      bestSeller,
+      bestSellersOrder,
+      isNew,
+      servings,
+      optionGroups[]{
+        title,
+        showTitle,
+        options[]{
+          name,
+          price,
+          isDefault
+        }
+      },
+      variantGroups[]{
+        title,
+        showTitle,
+        variants[]{
+          name,
+          price,
+          image,
+          isDefault
+        }
+      },
+      optionGroupsRefs[]->{
           title,
           showTitle,
-          options[]{
-            name,
-            price,
-            isDefault
-          }
-        },
-        variantGroups[]{
-          title,
-          showTitle,
-          variants[]{
-            name,
-            price,
-            image,
-            isDefault
-          }
-        },
-        optionGroupsRefs[]->{
-            title,
-            showTitle,
-            options[]{ name, price, isDefault }
-        },
-        extraGroupsRefs[]->{
-            titleSingular,
-            titlePlural,
-            extras[]{ name, price },
-            min,
-            included,
-            max
-        },
-        extrasTitleSingular,
-        extrasTitlePlural,
-        extrasMin,
-        extrasIncluded,
-        extrasMax,
-        modalMenuLayout,
-        modalOrderLayout
+          options[]{ name, price, isDefault }
       },
       extraGroupsRefs[]->{
           titleSingular,
@@ -194,32 +177,27 @@ const menuDataQuery = `{
           included,
           max
       },
-
-      // productBuilder fields
-      "slug": slug.current,
-      description,
-      basePrice,
-      image,
-      steps[]{
-        _key,
-        title,
-        subtitle,
-        maxSelection,
-        required,
-        options[]{
-          _key,
-          name,
-          price,
-          emoji,
-          isSoldOut
-        }
-      }
+      extrasTitleSingular,
+      extrasTitlePlural,
+      extrasMin,
+      extrasIncluded,
+      extrasMax,
+      modalMenuLayout,
+      modalOrderLayout
+    },
+    extraGroupsRefs[]->{
+        titleSingular,
+        titlePlural,
+        extras[]{ name, price },
+        min,
+        included,
+        max
+    }
     },
     bestSellersTitleSingular,
     bestSellersTitlePlural,
     showNewsSection,
     newsTitleSingular,
-    newsTitlePlural,
     newsTitlePlural,
     defaultSectionLayout,
     showCategoriesPage,
@@ -320,12 +298,6 @@ export async function getMenuData() {
     const data = await sanityClient.fetch(menuDataQuery);
     if (!data || !data.brand || !data.menu) return null;
 
-    // Combina solo las nuevas "Categorías" apagando el formato Legacy temporalmente
-    const combinedSections = [
-      // ...(data.menu.sections || []), // Comentado Ocultamiento temporal Legacy
-      ...(data.newCategories || [])
-    ];
-
     // Merge brand and menu data to match the expected structure of the frontend
     return {
       title: data.menu.title, // Or data.brand.name, depending on usage
@@ -336,7 +308,7 @@ export async function getMenuData() {
       socialMedia: data.brand.socialMedia,
       socialMediaSectionTitle: data.brand.socialMediaSectionTitle,
       seasonalSpecials: data.menu.seasonalSpecials,
-      sections: combinedSections,
+      sections: data.newCategories || [],
       bestSellersTitleSingular: data.menu.bestSellersTitleSingular,
       bestSellersTitlePlural: data.menu.bestSellersTitlePlural,
       showNewsSection: data.menu.showNewsSection,
@@ -375,70 +347,9 @@ export async function getMenuData() {
 }
 
 /**
- * Consulta GROQ para obtener solo los items más vendidos de la estructura Legacy
- */
-const bestSellersLegacyQuery = `*[_type == "menu" && _id == "menu"][0]{
-  "bestSellers": sections[].items[bestSeller == true] | order(bestSellersOrder asc){
-    name,
-    subtitle,
-    "price": coalesce(price, "0"),
-    price2,
-    description,
-    imgSrc,
-    gallery,
-    alt,
-    bestSellersOrder,
-    isNew,
-    servings,
-    modalMenuLayout,
-    modalOrderLayout,
-    extras[]{
-      name,
-      price
-    },
-    extraGroupsRefs[]->{
-        titleSingular,
-        titlePlural,
-        extras[]{ name, price },
-        min,
-        included,
-        max
-    },
-    extrasTitleSingular,
-    extrasTitlePlural,
-    extrasMin,
-    extrasIncluded,
-    extrasMax,
-    optionGroups[]{
-      title,
-      options[]{
-        name,
-        price,
-        isDefault
-      }
-    },
-    variantGroups[]{
-        title,
-        showTitle,
-        variants[]{
-            name,
-            price,
-            image,
-            isDefault
-        }
-    },
-    optionGroupsRefs[]->{
-        title,
-        showTitle,
-        options[]{ name, price, isDefault }
-    }
-  }
-}`;
-
-/**
  * Consulta GROQ para obtener solo los items más vendidos de los nuevos Productos Independientes
  */
-const bestSellersNewQuery = `*[_type == "product" && bestSeller == true] | order(bestSellersOrder asc){
+const bestSellersQuery = `*[_type == "product" && bestSeller == true] | order(bestSellersOrder asc){
     name,
     subtitle,
     "price": coalesce(price, "0"),
@@ -495,19 +406,14 @@ const bestSellersNewQuery = `*[_type == "product" && bestSeller == true] | order
 }`;
 
 /**
- * Obtiene los items más vendidos desde Sanity (Múltiples fuentes)
+ * Obtiene los items más vendidos desde Sanity
  * @returns Array de items más vendidos combinados
  */
 export async function getBestSellers() {
   try {
-    const [legacyData, newProducts] = await Promise.all([
-      sanityClient.fetch(bestSellersLegacyQuery),
-      sanityClient.fetch(bestSellersNewQuery)
-    ]);
+    const products = await sanityClient.fetch(bestSellersQuery);
 
-    const legacyBestSellers = legacyData?.bestSellers || [];
-    // Ocultado array legacyBestSellers de "combined" temporalmente. Sólo usa data nueva.
-    const combined = [...(newProducts || [])];
+    const combined = [...(products || [])];
 
     // Sort combined layout by bestSellersOrder
     combined.sort((a, b) => {

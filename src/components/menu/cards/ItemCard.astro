@@ -51,7 +51,6 @@ const imageUrl = getImageUrl(item.imgSrc, 400);
         src={imageUrl}
         loading="lazy"
         decoding="async"
-        onerror="this.onerror=null; this.src='/images/placeholder.svg';"
     />
 
     <div class="flex-grow">

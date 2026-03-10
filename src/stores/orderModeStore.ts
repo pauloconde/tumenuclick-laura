@@ -4,8 +4,6 @@
  */
 import { atom } from 'nanostores';
 
-import { $cart, $cartTotal } from './cartStore';
-
 // Store - Always true since catalog mode is removed
 export const $isOrderMode = atom<boolean>(true);
 

@@ -17,7 +17,10 @@ export default function MobileCartBar({ currency, onViewOrder }: MobileCartBarPr
     const itemCount = useStore($cartItemCount);
 
     // Toggle body class when cart bar is visible to adjust other fixed elements (WhatsApp button)
+    const [isMounted, setIsMounted] = React.useState(false);
+
     React.useEffect(() => {
+        setIsMounted(true);
         if (items.length > 0) {
             document.body.classList.add('has-cart-bar');
         } else {
@@ -25,6 +28,8 @@ export default function MobileCartBar({ currency, onViewOrder }: MobileCartBarPr
         }
         return () => document.body.classList.remove('has-cart-bar');
     }, [items.length]);
+
+    if (!isMounted) return null;
 
     return (
         <AnimatePresence>

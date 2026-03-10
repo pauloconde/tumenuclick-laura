@@ -57,6 +57,11 @@ export default function BestSellerCardOrder({
     newsTitleSingular,
     onOpenModal
 }: BestSellerCardProps) {
+    const [isMounted, setIsMounted] = React.useState(false);
+    React.useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
     const isOrderMode = useStore($isOrderMode);
     const cart = useStore($cart);
 
@@ -168,6 +173,14 @@ export default function BestSellerCardOrder({
             bg-[var(--color-bestsellers-card-bg)] rounded-lg shadow-md p-2 cursor-pointer h-[240px] flex flex-col relative
         `
     };
+
+    if (!isMounted) {
+        return (
+            <div className="flex-shrink-0 w-40 relative group">
+                <div className="bg-[var(--color-bestsellers-card-bg)] rounded-lg shadow-md p-2 cursor-pointer h-[240px] flex flex-col relative product-detail-trigger opacity-0"></div>
+            </div>
+        );
+    }
 
     return (
         <div className="flex-shrink-0 w-40 relative group">
