@@ -1141,7 +1141,7 @@ export const brandType = defineType({
 
 export const menuType = defineType({
   name: 'menu',
-  title: 'Menú',
+  title: 'Configuración del Menú',
   type: 'document',
   fields: [
     defineField({ name: 'title', type: 'string', title: 'Título del Menú' }),

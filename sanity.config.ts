@@ -42,7 +42,7 @@ export default defineConfig({
                   .documentId('brand')
               ),
             S.listItem()
-              .title('Menú (Legacy)')
+              .title('Configuración del Menú')
               .id('menu')
               .child(
                 S.document()
