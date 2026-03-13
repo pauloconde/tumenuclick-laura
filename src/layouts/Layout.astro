@@ -171,6 +171,11 @@ if (typography) {
     <meta property="twitter:description" content={description} />
     <meta property="twitter:image" content={ogImage} />
 
+    <!-- Preload product background image to avoid black flash when opening modals -->
+    {menuData?.brand?.productBackgroundImage && (
+      <link rel="preload" as="image" href={menuData.brand.productBackgroundImage} />
+    )}
+
     <!-- Performance: DNS Prefetch & Preconnect (must be before font stylesheets) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

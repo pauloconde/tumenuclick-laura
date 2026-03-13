@@ -596,7 +596,7 @@ export default function ProductOrderModal({
                             </button>
 
                             {/* Image Carousel */}
-                            <div className="w-full relative flex-shrink-0 bg-gray-900 group">
+                            <div className="w-full relative flex-shrink-0 group" style={{ backgroundColor: 'var(--color-product-bg, #111827)' }}>
                                 {/* Scroll Container */}
                                 <div
                                     ref={scrollContainerRef}
@@ -606,7 +606,16 @@ export default function ProductOrderModal({
                                 >
                                     {allImages.length > 0 ? (
                                         allImages.map((imgSrc, idx) => (
-                                            <div key={idx} className="w-full flex-shrink-0 snap-center relative">
+                                            <div
+                                                key={idx}
+                                                className="w-full flex-shrink-0 snap-center relative"
+                                                style={{
+                                                    backgroundColor: 'var(--color-product-bg, transparent)',
+                                                    backgroundImage: 'var(--product-bg-image, none)',
+                                                    backgroundSize: 'cover',
+                                                    backgroundPosition: 'center'
+                                                }}
+                                            >
                                                 {/* Placeholder (Low Res) - absolute behind the main image */}
                                                 {idx === 0 && product.placeholderImage && (
                                                     <img
@@ -624,14 +633,7 @@ export default function ProductOrderModal({
                                                     onLoad={(e) => {
                                                         e.currentTarget.style.opacity = '1';
                                                     }}
-                                                    style={{
-                                                        opacity: 0,
-                                                        backgroundColor: 'var(--color-product-bg, transparent)',
-                                                        backgroundImage: `var(--product-bg-image, none)`,
-                                                        backgroundSize: 'cover',
-                                                        backgroundPosition: 'center'
-                                                    }}
-                                                // Force opacity 1 via style on load to overlay placeholder
+                                                    style={{ opacity: 0 }}
                                                 />
                                                 <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-modal-gradient-from)] to-transparent" />
                                             </div>
@@ -678,7 +680,7 @@ export default function ProductOrderModal({
                                 <div className="absolute bottom-4 left-4 right-4 pointer-events-none">
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <h3
-                                            className="text-2xl font-bold drop-shadow-lg"
+                                            className="text-2xl font-bold drop-shadow-neutral-700 drop-shadow-sm"
                                             style={{
                                                 color: 'var(--color-modal-title-overlay, #ffffff)',
                                                 fontFamily: 'var(--font-product-name-modal-family, inherit)',
