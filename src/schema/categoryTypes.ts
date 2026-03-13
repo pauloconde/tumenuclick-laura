@@ -62,6 +62,13 @@ export const categoryType = defineType({
       description: 'JSON válido para estilos inline. Ej: {"paddingTop": "50px"}'
     }),
     defineField({
+      name: 'sortAlphabetically',
+      title: 'Ordenar Platos Alfabéticamente',
+      type: 'boolean',
+      initialValue: false,
+      description: 'Si está activado, los platos de esta sección se mostrarán en orden alfabético (A–Z) ignorando el orden manual.'
+    }),
+    defineField({
       name: 'products',
       title: 'Lista de Productos',
       type: 'array',

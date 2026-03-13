@@ -129,6 +129,7 @@ const menuDataQuery = `{
     version,
     designConfig,
     customStyles,
+    sortAlphabetically,
     "iconUrl": icon.asset->url,
     "items": products[]->{
       name,
@@ -211,6 +212,7 @@ const menuDataQuery = `{
     version,
     designConfig,
     customStyles,
+    sortAlphabetically,
     "iconUrl": icon.asset->url,
     "items": products[]->{
       name,
@@ -308,7 +310,14 @@ export async function getMenuData() {
       socialMedia: data.brand.socialMedia,
       socialMediaSectionTitle: data.brand.socialMediaSectionTitle,
       seasonalSpecials: data.menu.seasonalSpecials,
-      sections: data.newCategories || [],
+      sections: (data.newCategories || []).map((section: any) => ({
+        ...section,
+        items: section.sortAlphabetically
+          ? [...(section.items || [])].sort((a: any, b: any) =>
+              (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' })
+            )
+          : (section.items || [])
+      })),
       bestSellersTitleSingular: data.menu.bestSellersTitleSingular,
       bestSellersTitlePlural: data.menu.bestSellersTitlePlural,
       showNewsSection: data.menu.showNewsSection,
