@@ -141,7 +141,7 @@ const MenuController: React.FC<MenuControllerProps> = ({
 
     // Categories Page Mode
     return (
-        <div className="min-h-[50vh]">
+        <div>
             <AnimatePresence mode="wait">
                 {!selectedSection ? (
                     <motion.div

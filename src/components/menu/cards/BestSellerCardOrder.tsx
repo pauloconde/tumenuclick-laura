@@ -206,6 +206,12 @@ export default function BestSellerCardOrder({
                         onError={(e) => {
                             (e.target as HTMLImageElement).src = '/images/placeholder.svg';
                         }}
+                        style={{
+                            backgroundColor: 'var(--color-product-bg, transparent)',
+                            backgroundImage: 'var(--product-bg-image, none)',
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center'
+                        }}
                     />
 
 
