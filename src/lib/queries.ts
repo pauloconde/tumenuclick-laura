@@ -84,8 +84,6 @@ const menuDataQuery = `{
         imgSrc,
         alt,
         available,
-        bestSeller,
-        bestSellersOrder,
         isNew,
         servings,
         optionGroups[]{
@@ -152,7 +150,6 @@ const menuDataQuery = `{
       alt,
       available,
       bestSeller,
-      bestSellersOrder,
       isNew,
       servings,
       optionGroups[]{
@@ -206,6 +203,50 @@ const menuDataQuery = `{
     },
     bestSellersTitleSingular,
     bestSellersTitlePlural,
+    "bestSellersItems": bestSellersItems[]->{
+      name,
+      "slug": slug.current,
+      subtitle,
+      "price": coalesce(price, "0"),
+      price2,
+      description,
+      imgSrc,
+      gallery,
+      alt,
+      available,
+      isNew,
+      servings,
+      modalMenuLayout,
+      modalOrderLayout,
+      optionGroups[]{
+        title,
+        showTitle,
+        options[]{ name, price, isDefault }
+      },
+      variantGroups[]{
+        title,
+        showTitle,
+        variants[]{ name, price, image, isDefault }
+      },
+      optionGroupsRefs[]->{
+        title,
+        showTitle,
+        options[]{ name, price, isDefault }
+      },
+      extraGroupsRefs[]->{
+        titleSingular,
+        titlePlural,
+        extras[]{ name, price },
+        min,
+        included,
+        max
+      },
+      extrasTitleSingular,
+      extrasTitlePlural,
+      extrasMin,
+      extrasIncluded,
+      extrasMax
+    },
     showNewsSection,
     newsTitleSingular,
     newsTitlePlural,
@@ -237,7 +278,6 @@ const menuDataQuery = `{
       alt,
       available,
       bestSeller,
-      bestSellersOrder,
       isNew,
       servings,
       optionGroups[]{
@@ -312,6 +352,18 @@ export async function getMenuData() {
     if (!data || !data.brand || !data.menu) return null;
 
     // Merge brand and menu data to match the expected structure of the frontend
+
+    // Conjunto de slugs de bestsellers para derivar el badge en cada producto
+    const bestSellerSlugs = new Set<string>(
+      (data.menu.bestSellersItems || []).map((p: any) => p.slug).filter(Boolean)
+    );
+
+    // Helper: inyecta bestSeller computado en un item de producto
+    const withBestSeller = (item: any) => ({
+      ...item,
+      bestSeller: bestSellerSlugs.has(item.slug || '')
+    });
+
     return {
       currencySymbol: data.menu.currencySymbol,
       priceDivider: data.menu.priceDivider,
@@ -319,7 +371,12 @@ export async function getMenuData() {
       addressesSectionTitle: data.brand.addressesSectionTitle,
       socialMedia: data.brand.socialMedia,
       socialMediaSectionTitle: data.brand.socialMediaSectionTitle,
-      seasonalSpecials: data.menu.seasonalSpecials,
+      seasonalSpecials: data.menu.seasonalSpecials
+        ? {
+            ...data.menu.seasonalSpecials,
+            items: (data.menu.seasonalSpecials.items || []).map(withBestSeller)
+          }
+        : null,
       sections: (() => {
         const allCategories: any[] = data.newCategories || [];
         const orderIds: string[] = (data.menu.categoriesOrder || []).map((c: any) => c._id);
@@ -331,17 +388,25 @@ export async function getMenuData() {
               .filter(Boolean)
           : allCategories;
 
-        return ordered.map((section: any) => ({
-          ...section,
-          items: section.sortAlphabetically
+        return ordered.map((section: any) => {
+          const items = section.sortAlphabetically
             ? [...(section.items || [])].sort((a: any, b: any) =>
                 (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' })
               )
-            : (section.items || [])
-        }));
+            : (section.items || []);
+          return {
+            ...section,
+            items: items.map(withBestSeller)
+          };
+        });
       })(),
       bestSellersTitleSingular: data.menu.bestSellersTitleSingular,
       bestSellersTitlePlural: data.menu.bestSellersTitlePlural,
+      // bestSellersItems: todos son bestsellers por definición
+      bestSellersItems: (data.menu.bestSellersItems ?? []).map((item: any) => ({
+        ...item,
+        bestSeller: true
+      })),
       showNewsSection: data.menu.showNewsSection,
       newsTitleSingular: data.menu.newsTitleSingular,
       newsTitlePlural: data.menu.newsTitlePlural,
@@ -378,85 +443,3 @@ export async function getMenuData() {
   }
 }
 
-/**
- * Consulta GROQ para obtener solo los items más vendidos de los nuevos Productos Independientes
- */
-const bestSellersQuery = `*[_type == "product" && bestSeller == true] | order(bestSellersOrder asc){
-    name,
-    subtitle,
-    "price": coalesce(price, "0"),
-    price2,
-    description,
-    imgSrc,
-    gallery,
-    alt,
-    bestSellersOrder,
-    isNew,
-    servings,
-    modalMenuLayout,
-    modalOrderLayout,
-    extras[]{
-      name,
-      price
-    },
-    extraGroupsRefs[]->{
-        titleSingular,
-        titlePlural,
-        extras[]{ name, price },
-        min,
-        included,
-        max
-    },
-    extrasTitleSingular,
-    extrasTitlePlural,
-    extrasMin,
-    extrasIncluded,
-    extrasMax,
-    optionGroups[]{
-      title,
-      options[]{
-        name,
-        price,
-        isDefault
-      }
-    },
-    variantGroups[]{
-        title,
-        showTitle,
-        variants[]{
-            name,
-            price,
-            image,
-            isDefault
-        }
-    },
-    optionGroupsRefs[]->{
-        title,
-        showTitle,
-        options[]{ name, price, isDefault }
-    }
-}`;
-
-/**
- * Obtiene los items más vendidos desde Sanity
- * @returns Array de items más vendidos combinados
- */
-export async function getBestSellers() {
-  try {
-    const products = await sanityClient.fetch(bestSellersQuery);
-
-    const combined = [...(products || [])];
-
-    // Sort combined layout by bestSellersOrder
-    combined.sort((a, b) => {
-      const orderA = a.bestSellersOrder ?? 999;
-      const orderB = b.bestSellersOrder ?? 999;
-      return orderA - orderB;
-    });
-
-    return combined;
-  } catch (error) {
-    console.error('Error fetching best sellers from Sanity:', error);
-    return [];
-  }
-}

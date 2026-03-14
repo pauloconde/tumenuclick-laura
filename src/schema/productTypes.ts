@@ -72,8 +72,6 @@ export const productType = defineType({
         defineField({ name: 'alt', type: 'string', title: 'Texto Alternativo (SEO)' }),
         defineField({ name: 'availability', type: 'string', title: 'Disponibilidad' }),
         defineField({ name: 'available', type: 'boolean', title: 'Disponible', initialValue: true }),
-        defineField({ name: 'bestSeller', type: 'boolean', title: 'Mostrar en BestSellers', initialValue: false }),
-        defineField({ name: 'bestSellersOrder', type: 'number', title: 'Orden del Bestseller (Opcional)' }),
         defineField({ name: 'isNew', type: 'boolean', title: 'Producto Nuevo', description: 'Mostrar etiqueta "Nuevo" en el producto', initialValue: false }),
         defineField({ name: 'servings', type: 'number', title: 'Porciones / Personas', description: 'Para cuántas personas es este plato. Si está vacío o es 1, se asume individual.' }),
 

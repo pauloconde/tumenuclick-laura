@@ -1139,6 +1139,13 @@ export const menuType = defineType({
     defineField({ name: 'seasonalSpecials', title: 'Especiales de Temporada', type: 'seasonalSpecials' }),
     defineField({ name: 'bestSellersTitleSingular', title: 'Título BestSeller Singular', type: 'string' }),
     defineField({ name: 'bestSellersTitlePlural', title: 'Título BestSellers Plural', type: 'string' }),
+    defineField({
+      name: 'bestSellersItems',
+      title: 'Productos BestSellers',
+      type: 'array',
+      of: [{ type: 'reference', to: [{ type: 'product' }] }],
+      description: 'Arrastra los productos para definir el orden en que aparecen en la sección BestSellers. Solo los productos aquí listados se mostrarán.'
+    }),
     defineField({ name: 'showNewsSection', title: 'Mostrar Sección Nuevos', type: 'boolean', initialValue: false }),
     defineField({ name: 'newsTitleSingular', title: 'Título Nuevo Singular', type: 'string' }),
     defineField({ name: 'newsTitlePlural', title: 'Título Nuevos Plural', type: 'string' }),

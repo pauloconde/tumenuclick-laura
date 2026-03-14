@@ -9,26 +9,12 @@ interface BestSellersSectionProps {
 export default function BestSellersSectionOrder({ menuData }: BestSellersSectionProps) {
     if (!menuData) return null;
 
-    // Process bestsellers with extras context
+    // La lista de bestsellers es una lista curada y ordenada definida directamente en el menú
     const bestSellers = useMemo(() => {
-        if (!menuData.sections) return [];
-
-        return menuData.sections
-            .flatMap((section: any) => {
-                const items = section.items || [];
-                // Only take bestSellers
-                return items
-                    .filter((item: any) => item?.bestSeller === true)
-                    .map((item: any) => ({
-                        ...item,
-                        // Attach section extras to the item for the modal
-                        sectionExtras: {
-                            // Legacy extras removed
-                        },
-                        sectionName: section.title
-                    }));
-            })
-            .sort((a: any, b: any) => (a.bestSellersOrder || 999) - (b.bestSellersOrder || 999));
+        return (menuData.bestSellersItems || []).map((item: any) => ({
+            ...item,
+            sectionExtras: {},
+        }));
     }, [menuData]);
 
     if (bestSellers.length === 0) return null;

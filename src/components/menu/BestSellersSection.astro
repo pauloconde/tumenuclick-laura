@@ -11,15 +11,8 @@ if (!menuData) {
     throw new Error("Failed to fetch menu data from Sanity");
 }
 
-// Filtrar todos los productos marcados como bestSeller de todas las secciones
-// y ordenarlos por bestSellersOrder
-const bestSellers = menuData.sections
-    .flatMap((section: any) => section.items || [])
-    .filter((item: any) => item?.bestSeller === true)
-    .sort(
-        (a: any, b: any) =>
-            (a.bestSellersOrder || 999) - (b.bestSellersOrder || 999),
-    );
+// La lista de bestsellers es ahora una lista curada y ordenada definida directamente en el menú
+const bestSellers = menuData.bestSellersItems || [];
 ---
 
 {
