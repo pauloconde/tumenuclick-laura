@@ -12,10 +12,6 @@ const menuDataQuery = `{
     favicon,
     description,
     keywords,
-    "productBackgroundImage": productBackgroundImage.asset->url,
-    themeApplication {
-      productBackgroundColor
-    },
     addresses[]{
       name,
       address,
@@ -33,28 +29,42 @@ const menuDataQuery = `{
     whatsappNumber,
     whatsappMessage,
     cartWhatsappButtonText,
-    whatsappFooterText,
-    typography {
-      sectionTitle {
-        ...,
-        "customFileUrl": customFile.asset->url
-      },
-      productTitle {
-        ...,
-        "customFileUrl": customFile.asset->url
-      },
-      productPrice {
-        ...,
-        "customFileUrl": customFile.asset->url
-      },
-      productDescription {
-        ...,
-        "customFileUrl": customFile.asset->url
-      },
-      productNameModal {
-        ...,
-        "customFileUrl": customFile.asset->url
-      }
+    whatsappFooterText
+  },
+  "theme": *[_type == "theme" && _id == "theme"][0]{
+    "productBackgroundImage": productBackgroundImage.asset->url,
+    themeApplication,
+    themeNavbar,
+    themeBestSellers,
+    themeSeasonal,
+    themeExtras,
+    themeModal,
+    themeFooter,
+    themeSubfooter,
+    themeUI,
+    themeOrdering,
+    themeProductBuilder
+  },
+  "typography": *[_type == "typography" && _id == "typography"][0]{
+    sectionTitle {
+      ...,
+      "customFileUrl": customFile.asset->url
+    },
+    productTitle {
+      ...,
+      "customFileUrl": customFile.asset->url
+    },
+    productPrice {
+      ...,
+      "customFileUrl": customFile.asset->url
+    },
+    productDescription {
+      ...,
+      "customFileUrl": customFile.asset->url
+    },
+    productNameModal {
+      ...,
+      "customFileUrl": customFile.asset->url
     }
   },
   "menu": *[_type == "menu" && _id == "menu"][0]{
@@ -203,9 +213,11 @@ const menuDataQuery = `{
     defaultSectionLayout,
     showCategoriesPage,
     categoriesLayout,
-    categoriesLayoutConfig
+    categoriesLayoutConfig,
+    "categoriesOrder": categoriesOrder[]->{_id}
   },
   "newCategories": *[_type == "category"]{
+    _id,
     _type,
     title,
     subtitle,
@@ -310,14 +322,26 @@ export async function getMenuData() {
       socialMedia: data.brand.socialMedia,
       socialMediaSectionTitle: data.brand.socialMediaSectionTitle,
       seasonalSpecials: data.menu.seasonalSpecials,
-      sections: (data.newCategories || []).map((section: any) => ({
-        ...section,
-        items: section.sortAlphabetically
-          ? [...(section.items || [])].sort((a: any, b: any) =>
-              (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' })
-            )
-          : (section.items || [])
-      })),
+      sections: (() => {
+        const allCategories: any[] = data.newCategories || [];
+        const orderIds: string[] = (data.menu.categoriesOrder || []).map((c: any) => c._id);
+
+        // Si hay un orden definido, úsalo; si no, usa el array tal cual
+        const ordered = orderIds.length > 0
+          ? orderIds
+              .map((id: string) => allCategories.find((c: any) => c._id === id))
+              .filter(Boolean)
+          : allCategories;
+
+        return ordered.map((section: any) => ({
+          ...section,
+          items: section.sortAlphabetically
+            ? [...(section.items || [])].sort((a: any, b: any) =>
+                (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' })
+              )
+            : (section.items || [])
+        }));
+      })(),
       bestSellersTitleSingular: data.menu.bestSellersTitleSingular,
       bestSellersTitlePlural: data.menu.bestSellersTitlePlural,
       showNewsSection: data.menu.showNewsSection,
@@ -335,10 +359,11 @@ export async function getMenuData() {
         favicon: data.brand.favicon,
         description: data.brand.description,
         keywords: data.brand.keywords,
-        typography: data.brand.typography,
-        productBackgroundImage: data.brand.productBackgroundImage,
-        productBackgroundColor: data.brand.themeApplication?.productBackgroundColor
       },
+      // Tema (documento independiente)
+      theme: data.theme ?? null,
+      // Tipografía (documento independiente)
+      typography: data.typography ?? null,
       // WhatsApp button config
       showWhatsappButton: data.brand.showWhatsappButton,
       whatsappNumber: data.brand.whatsappNumber,

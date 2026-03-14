@@ -207,7 +207,7 @@ export interface ThemeColors {
 }
 
 export async function loadTheme(): Promise<ThemeColors> {
-    const brand = await client.fetch(`*[_type == "brand"][0]{
+    const themeDoc = await client.fetch(`*[_type == "theme" && _id == "theme"][0]{
     themeApplication,
     themeNavbar,
     themeBestSellers,
@@ -221,7 +221,7 @@ export async function loadTheme(): Promise<ThemeColors> {
     themeProductBuilder
   }`);
 
-    return brand;
+    return themeDoc;
 }
 
 export function generateCSSVariables(theme: ThemeColors): string {

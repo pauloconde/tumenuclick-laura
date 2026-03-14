@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import BestSellerCardOrder from './cards/BestSellerCardOrder';
 import { openProductModal } from '../cart/CartWrapper';
 

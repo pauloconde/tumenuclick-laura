@@ -27,16 +27,16 @@ export const GET: APIRoute = async () => {
     }
 
     try {
-        const brandDoc = await client.fetch('*[_type == "brand"][0]');
+        const themeDoc = await client.fetch('*[_type == "theme" && _id == "theme"][0]');
 
-        if (!brandDoc) {
-            return new Response(JSON.stringify({ error: 'Brand document not found' }), {
+        if (!themeDoc) {
+            return new Response(JSON.stringify({ error: 'Theme document not found' }), {
                 status: 404,
                 headers: { 'Content-Type': 'application/json' }
             });
         }
 
-        return new Response(JSON.stringify(brandDoc), {
+        return new Response(JSON.stringify(themeDoc), {
             status: 200,
             headers: { 'Content-Type': 'application/json' },
         });
@@ -73,8 +73,8 @@ export const POST: APIRoute = async ({ request }) => {
         const targetUpper = oldColor.trim().toUpperCase();
 
         // Fetch current doc
-        const brandDoc = await client.fetch('*[_type == "brand"][0]');
-        if (!brandDoc) return new Response('No brand doc', { status: 404 });
+        const themeDoc = await client.fetch('*[_type == "theme" && _id == "theme"][0]');
+        if (!themeDoc) return new Response('No theme doc', { status: 404 });
 
         const patches: Record<string, string> = {};
         let count = 0;
@@ -99,7 +99,7 @@ export const POST: APIRoute = async ({ request }) => {
             }
         };
 
-        traverse(brandDoc);
+        traverse(themeDoc);
 
         if (count === 0) {
             return new Response(JSON.stringify({
@@ -113,7 +113,7 @@ export const POST: APIRoute = async ({ request }) => {
         }
 
         // Apply patches
-        await client.patch(brandDoc._id).set(patches).commit();
+        await client.patch('theme').set(patches).commit();
 
         return new Response(JSON.stringify({
             success: true,

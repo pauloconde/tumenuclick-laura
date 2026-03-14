@@ -6,7 +6,7 @@ import { esESLocale } from '@sanity/locale-es-es';
 import { codeInput } from '@sanity/code-input';
 
 // Define the singleton document types
-const singletonTypes = new Set(['brand', 'menu', 'siteConfig']);
+const singletonTypes = new Set(['brand', 'menu', 'siteConfig', 'typography', 'theme']);
 
 // Define the singleton actions (only publish, discard changes, restore)
 const singletonActions = new Set(['publish', 'discardChanges', 'restore']);
@@ -25,8 +25,45 @@ export default defineConfig({
         S.list()
           .title('Contenido')
           .items([
+            // ── Contenido Principal ──
             S.listItem()
-              .title('Configuración del Sitio')
+              .title('Menú')
+              .id('menu')
+              .child(
+                S.document()
+                  .schemaType('menu')
+                  .documentId('menu')
+              ),
+            S.listItem()
+              .title('Categorías')
+              .id('category')
+              .child(
+                S.documentTypeList('category')
+              ),
+            S.listItem()
+              .title('Productos')
+              .id('product')
+              .child(
+                S.documentTypeList('product')
+              ),
+            S.divider(),
+            // ── Modificadores ──
+            S.listItem()
+              .title('Grupos de Opciones')
+              .id('optionGroupTemplate')
+              .child(
+                S.documentTypeList('optionGroupTemplate')
+              ),
+            S.listItem()
+              .title('Grupos de Extras')
+              .id('extraGroupTemplate')
+              .child(
+                S.documentTypeList('extraGroupTemplate')
+              ),
+            S.divider(),
+            // ── Configuración ──
+            S.listItem()
+              .title('Configuración')
               .id('siteConfig')
               .child(
                 S.document()
@@ -42,30 +79,21 @@ export default defineConfig({
                   .documentId('brand')
               ),
             S.listItem()
-              .title('Configuración del Menú')
-              .id('menu')
+              .title('Tema')
+              .id('theme')
               .child(
                 S.document()
-                  .schemaType('menu')
-                  .documentId('menu')
-              ),
-            S.divider(),
-            S.listItem()
-              .title('Listado de Productos')
-              .id('product')
-              .child(
-                S.documentTypeList('product')
+                  .schemaType('theme')
+                  .documentId('theme')
               ),
             S.listItem()
-              .title('Categorías de Menú')
-              .id('category')
+              .title('Tipografía')
+              .id('typography')
               .child(
-                S.documentTypeList('category')
+                S.document()
+                  .schemaType('typography')
+                  .documentId('typography')
               ),
-            S.divider(),
-            ...S.documentTypeListItems().filter(
-              (listItem) => !['siteConfig', 'brand', 'menu', 'product', 'category'].includes(listItem.getId() as string)
-            ),
           ])
     }),
   ],

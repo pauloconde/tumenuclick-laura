@@ -74,8 +74,8 @@ export const POST: APIRoute = async ({ request }) => {
             return new Response('Invalid theme data', { status: 400 });
         }
 
-        // Build the patch for the brand document
-        const patch = sanityWriter.patch('brand');
+        // Build the patch for the theme document
+        const patch = sanityWriter.patch('theme');
 
         // Apply each theme category
         for (const [category, fields] of Object.entries(themeData)) {

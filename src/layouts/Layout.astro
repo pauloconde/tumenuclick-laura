@@ -49,8 +49,8 @@ if (!useLocalCSS) {
     dynamicThemeStyles = generateCSSVariables(theme);
 
     // Add product background image if available
-    if (menuData?.brand?.productBackgroundImage) {
-      dynamicThemeStyles += `\n  --product-bg-image: url('${menuData.brand.productBackgroundImage}');`;
+    if (menuData?.theme?.productBackgroundImage) {
+      dynamicThemeStyles += `\n  --product-bg-image: url('${menuData.theme.productBackgroundImage}');`;
     }
 
     themeColor =
@@ -66,8 +66,7 @@ if (!useLocalCSS) {
 const canonicalUrl = `${siteUrl}${Astro.url.pathname}`;
 
 // --- Typography Logic ---
-// --- Typography Logic ---
-const typography = menuData?.brand?.typography;
+const typography = menuData?.typography;
 let fontDefinitions: any[] = [];
 let typographyCSS = "";
 
@@ -172,8 +171,8 @@ if (typography) {
     <meta property="twitter:image" content={ogImage} />
 
     <!-- Preload product background image to avoid black flash when opening modals -->
-    {menuData?.brand?.productBackgroundImage && (
-      <link rel="preload" as="image" href={menuData.brand.productBackgroundImage} />
+    {menuData?.theme?.productBackgroundImage && (
+      <link rel="preload" as="image" href={menuData.theme.productBackgroundImage} />
     )}
 
     <!-- Performance: DNS Prefetch & Preconnect (must be before font stylesheets) -->

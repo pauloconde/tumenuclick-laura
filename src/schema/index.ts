@@ -2,6 +2,8 @@ import {
   configType, // Nuevo
   brandType,
   menuType,
+  typographyType,
+  themeDocumentType,
   builderOptionType,
   builderStepType,
   productBuilderType,
@@ -37,6 +39,8 @@ export const schema = [
   configType, // Aparecerá de primero en el Studio
   brandType,
   menuType,
+  typographyType,
+  themeDocumentType,
   builderOptionType,
   builderStepType,
   productBuilderType,

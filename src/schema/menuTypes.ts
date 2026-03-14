@@ -967,6 +967,137 @@ export const fontType = defineType({
   }
 });
 
+export const typographyType = defineType({
+  name: 'typography',
+  title: 'Tipografía',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'sectionTitle',
+      title: 'Títulos de Sección',
+      type: 'font',
+      description: 'Fuente para los encabezados de las secciones del menú.'
+    }),
+    defineField({
+      name: 'productTitle',
+      title: 'Títulos de Producto',
+      type: 'font',
+      description: 'Fuente para los nombres de los productos.'
+    }),
+    defineField({
+      name: 'productPrice',
+      title: 'Precios',
+      type: 'font',
+      description: 'Fuente para los precios de los productos.'
+    }),
+    defineField({
+      name: 'productDescription',
+      title: 'Descripciones de Producto',
+      type: 'font',
+      description: 'Fuente para las descripciones de los productos.'
+    }),
+    defineField({
+      name: 'productNameModal',
+      title: 'Nombre de Producto (Modal)',
+      type: 'font',
+      description: 'Fuente para el nombre del producto dentro del modal de detalles.'
+    })
+  ],
+  preview: {
+    prepare() {
+      return {
+        title: 'Configuración Tipográfica'
+      };
+    }
+  },
+});
+
+export const themeDocumentType = defineType({
+  name: 'theme',
+  title: 'Tema',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'productBackgroundImage',
+      title: 'Imagen de Fondo para Productos',
+      type: 'image',
+      description: 'Imagen estandarizada (generalmente un patrón o textura) que irá detrás de las fotos de los productos, visible si tienen transparencia',
+      options: { hotspot: true },
+    }),
+    defineField({
+      name: 'themeApplication',
+      title: 'Aplicación General',
+      type: 'themeApplication',
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: 'themeNavbar',
+      title: 'Navbar',
+      type: 'themeNavbar',
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: 'themeBestSellers',
+      title: 'Best Sellers',
+      type: 'themeBestSellers',
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: 'themeSeasonal',
+      title: 'Especiales de Temporada',
+      type: 'themeSeasonal',
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: 'themeExtras',
+      title: 'Extras',
+      type: 'themeExtras',
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: 'themeModal',
+      title: 'Modal de Detalles',
+      type: 'themeModal',
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: 'themeFooter',
+      title: 'Footer',
+      type: 'themeFooter',
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: 'themeSubfooter',
+      title: 'Subfooter',
+      type: 'themeSubfooter',
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: 'themeUI',
+      title: 'Componentes UI',
+      type: 'themeUI',
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: 'themeOrdering',
+      title: 'Sistema de Pedidos',
+      type: 'themeOrdering',
+      options: { collapsible: true, collapsed: true },
+    }),
+    defineField({
+      name: 'themeProductBuilder',
+      title: 'Arma tu Producto',
+      type: 'themeProductBuilder',
+      options: { collapsible: true, collapsed: true },
+    }),
+  ],
+  preview: {
+    prepare() {
+      return { title: 'Configuración de Tema' };
+    }
+  },
+});
+
 export const brandType = defineType({
   name: 'brand',
   title: 'Marca',
@@ -974,8 +1105,6 @@ export const brandType = defineType({
   groups: [
     { name: 'general', title: '©️ General' },
     { name: 'seo', title: '🎯 SEO' },
-    { name: 'theme', title: '🎨 Tema y Colores' },
-    { name: 'typography', title: '📝 Tipografía' },
   ],
   fields: [
     // ===== GENERAL =====
@@ -997,145 +1126,6 @@ export const brandType = defineType({
     defineField({ name: 'description', title: 'Descripción SEO (Meta)', type: 'text', rows: 3, validation: Rule => Rule.max(160).warning('Las descripciones óptimas tienen menos de 160 caracteres.'), group: 'seo' }),
     defineField({ name: 'keywords', title: 'Palabras Clave (SEO)', type: 'string', description: 'Separadas por comas. Ej: restaurante, comida, domicilio', group: 'seo' }),
 
-    // ===== APARIENCIA SUPERPUESTA PRODUCTOS =====
-    defineField({
-      name: 'productBackgroundImage',
-      title: 'Imagen de Fondo para Productos',
-      type: 'image',
-      description: 'Imagen estandarizada (generalmente un patrón o textura) que irá detrás de las fotos de los productos, visible si tienen transparencia',
-      options: { hotspot: true },
-      group: 'theme'
-    }),
-
-    // ===== TIPOGRAFÍA =====
-    defineField({
-      name: 'typography',
-      title: 'Configuración Tipográfica',
-      type: 'object',
-      group: 'typography',
-      fields: [
-        defineField({
-          name: 'sectionTitle',
-          title: 'Títulos de Sección',
-          type: 'font',
-          description: 'Fuente para los encabezados de las secciones del menú.'
-        }),
-        defineField({
-          name: 'productTitle',
-          title: 'Títulos de Producto',
-          type: 'font',
-          description: 'Fuente para los nombres de los productos.'
-        }),
-        defineField({
-          name: 'productPrice',
-          title: 'Precios',
-          type: 'font',
-          description: 'Fuente para los precios de los productos.'
-        }),
-        defineField({
-          name: 'productDescription',
-          title: 'Descripciones de Producto',
-          type: 'font',
-          description: 'Fuente para las descripciones de los productos.'
-        }),
-        defineField({
-          name: 'productNameModal',
-          title: 'Nombre de Producto (Modal)',
-          type: 'font',
-          description: 'Fuente para el nombre del producto dentro del modal de detalles.'
-        })
-      ]
-    }),
-
-    // ===== TEMA Y COLORES =====
-
-    defineField({
-      name: 'themeApplication',
-      title: 'Aplicación General',
-      type: 'themeApplication',
-      group: 'theme',
-      options: { collapsible: true, collapsed: true },
-    }),
-
-    defineField({
-      name: 'themeNavbar',
-      title: 'Navbar',
-      type: 'themeNavbar',
-      group: 'theme',
-      options: { collapsible: true, collapsed: true },
-    }),
-
-    defineField({
-      name: 'themeBestSellers',
-      title: 'Best Sellers',
-      type: 'themeBestSellers',
-      group: 'theme',
-      options: { collapsible: true, collapsed: true },
-    }),
-
-    defineField({
-      name: 'themeSeasonal',
-      title: 'Especiales de Temporada',
-      type: 'themeSeasonal',
-      group: 'theme',
-      options: { collapsible: true, collapsed: true },
-    }),
-
-    defineField({
-      name: 'themeExtras',
-      title: 'Extras',
-      type: 'themeExtras',
-      group: 'theme',
-      options: { collapsible: true, collapsed: true },
-    }),
-
-    defineField({
-      name: 'themeModal',
-      title: 'Modal de Detalles',
-      type: 'themeModal',
-      group: 'theme',
-      options: { collapsible: true, collapsed: true },
-    }),
-
-    defineField({
-      name: 'themeFooter',
-      title: 'Footer',
-      type: 'themeFooter',
-      group: 'theme',
-      options: { collapsible: true, collapsed: true },
-    }),
-
-    defineField({
-      name: 'themeSubfooter',
-      title: 'Subfooter',
-      type: 'themeSubfooter',
-      group: 'theme',
-      options: { collapsible: true, collapsed: true },
-    }),
-
-    defineField({
-      name: 'themeUI',
-      title: 'Componentes UI',
-      type: 'themeUI',
-      group: 'theme',
-      options: { collapsible: true, collapsed: true },
-    }),
-
-    defineField({
-      name: 'themeOrdering',
-      title: 'Sistema de Pedidos',
-      type: 'themeOrdering',
-      group: 'theme',
-      options: { collapsible: true, collapsed: true },
-    }),
-
-    defineField({
-      name: 'themeProductBuilder',
-      title: 'Arma tu Producto',
-      type: 'themeProductBuilder',
-      group: 'theme',
-      options: { collapsible: true, collapsed: true },
-    }),
   ],
 });
 
@@ -1197,6 +1187,13 @@ export const menuType = defineType({
       },
       description: 'Configuración avanzada para el layout seleccionado.',
       hidden: ({ parent }) => !parent.showCategoriesPage
+    }),
+    defineField({
+      name: 'categoriesOrder',
+      title: 'Orden de Categorías',
+      type: 'array',
+      of: [{ type: 'reference', to: [{ type: 'category' }] }],
+      description: 'Arrastra las categorías para definir el orden en que aparecen en la página. Las categorías no incluidas aquí no se mostrarán.',
     }),
   ],
 });
