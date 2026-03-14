@@ -58,8 +58,8 @@ export const productType = defineType({
 
 
         defineField({ name: 'subtitle', type: 'string', title: 'Subtítulo (Opcional)' }),
-        defineField({ name: 'price', type: 'string', title: 'Precio Base / Personal' }),
-        defineField({ name: 'price2', type: 'string', title: 'Segundo Precio / Grande (Opcional)' }),
+        defineField({ name: 'price', type: 'string', title: 'Precio / Desde' }),
+        defineField({ name: 'price2', type: 'string', title: 'Precio / Hasta' }),
         defineField({ name: 'description', type: 'text', title: 'Descripción' }),
         defineField({ name: 'imgSrc', type: 'image', title: 'Foto del Plato', options: { hotspot: true } }),
         defineField({

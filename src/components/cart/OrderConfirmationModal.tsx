@@ -44,7 +44,7 @@ export default function OrderConfirmationModal({ isOpen, onConfirm, onCancel }: 
                             fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2
                             z-[101]
                             w-[90vw] max-w-sm
-                            bg-[var(--color-bg-main)]
+                            bg-[var(--color-fulfillment-modal-bg)]
                             border border-[var(--color-extras-border)]
                             rounded-2xl
                             p-6
@@ -73,7 +73,7 @@ export default function OrderConfirmationModal({ isOpen, onConfirm, onCancel }: 
                                 onClick={handleConfirm}
                                 className="
                                     w-full py-3.5
-                                    bg-[var(--color-ordering-btn-bg)]
+                                    bg-[var(--color-fulfillment-confirm-btn-bg,var(--color-brand-primary))]
                                     text-white font-bold
                                     rounded-xl
                                     shadow-lg shadow-[var(--color-ordering-btn-bg)]/20
@@ -89,8 +89,8 @@ export default function OrderConfirmationModal({ isOpen, onConfirm, onCancel }: 
                                 className="
                                     w-full py-3.5
                                     bg-transparent
-                                    border border-white/10
-                                    text-[var(--color-text-subtitle)]/60
+                                    border border-[var(--color-fulfillment-cancel-btn-border,var(--color-border))] 
+                                    text-[var(--color-fulfillment-cancel-btn-text,var(--color-text-subtitle))]
                                     font-medium
                                     rounded-xl
                                     hover:bg-white/5 hover:text-white

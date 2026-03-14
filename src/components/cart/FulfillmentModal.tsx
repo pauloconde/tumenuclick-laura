@@ -85,11 +85,11 @@ export default function FulfillmentModal({
                             <div className="p-6 flex flex-col items-center">
                                 {/* Logo (same style as SplashScreen) */}
                                 {logoUrl && (
-                                    <div className="mb-6 h-32 w-auto flex justify-center items-center">
+                                    <div className="mb-6 h-32 w-full flex justify-center items-center overflow-hidden">
                                         <img
                                             src={logoUrl}
                                             alt="Logo"
-                                            className="h-full w-auto object-contain max-w-[80vw]"
+                                            className="h-full w-auto object-contain max-w-full"
                                         />
                                     </div>
                                 )}
