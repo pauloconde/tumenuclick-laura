@@ -68,7 +68,6 @@ const menuDataQuery = `{
     }
   },
   "menu": *[_type == "menu" && _id == "menu"][0]{
-    title,
     currencySymbol,
     priceDivider,
     seasonalSpecials{
@@ -314,7 +313,6 @@ export async function getMenuData() {
 
     // Merge brand and menu data to match the expected structure of the frontend
     return {
-      title: data.menu.title, // Or data.brand.name, depending on usage
       currencySymbol: data.menu.currencySymbol,
       priceDivider: data.menu.priceDivider,
       addresses: data.brand.addresses,

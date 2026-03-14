@@ -1134,7 +1134,6 @@ export const menuType = defineType({
   title: 'Configuración del Menú',
   type: 'document',
   fields: [
-    defineField({ name: 'title', type: 'string', title: 'Título del Menú' }),
     defineField({ name: 'currencySymbol', type: 'string', title: 'Símbolo de Moneda' }),
     defineField({ name: 'priceDivider', type: 'string', title: 'Divisor de Precio' }),
     defineField({ name: 'seasonalSpecials', title: 'Especiales de Temporada', type: 'seasonalSpecials' }),
@@ -1196,4 +1195,9 @@ export const menuType = defineType({
       description: 'Arrastra las categorías para definir el orden en que aparecen en la página. Las categorías no incluidas aquí no se mostrarán.',
     }),
   ],
+  preview: {
+    prepare() {
+      return { title: 'Configuración del Menú' };
+    }
+  },
 });
