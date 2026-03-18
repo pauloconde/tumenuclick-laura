@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@nanostores/react';
-import { $isOrderMode } from '../../stores/orderModeStore';
 import {
     addToCart,
     incrementQuantity,
@@ -25,7 +24,6 @@ export default function HeroSectionOrder({
     currencySymbol,
     priceDivider
 }: HeroSectionProps) {
-    const isOrderMode = useStore($isOrderMode);
     const cart = useStore($cart);
 
     // Check if seasonalSpecials exists and has items
@@ -105,34 +103,12 @@ export default function HeroSectionOrder({
         decrementQuantity(simpleUniqueId);
     };
 
-    const vanillaModalAttributes = !isOrderMode ? {
-        'data-name': item.name,
-        'data-slug': item.slug,
-        'data-price': item.price,
-        'data-price2': item.price2, // Seasonal items usually don't have price2, but good to have
-        'data-price3': item.price3,
-        'data-description': item.description,
-        'data-image': highResImageUrl,
-        'data-placeholder-image': imageUrl,
-        'data-currency': currencySymbol,
-        'data-best-seller': "false",
-        'data-section': seasonalSpecials.title || 'Especiales',
-        className: `
-            bg-seasonal-card-bg rounded-2xl shadow-xl overflow-hidden md:flex md:flex-row-reverse cursor-pointer relative group
-            product-detail-trigger
-        `
-    } : {
-        className: `
-            bg-seasonal-card-bg rounded-2xl shadow-xl overflow-hidden md:flex md:flex-row-reverse cursor-pointer relative group
-        `
-    };
-
     return (
         <section className="w-full bg-seasonal-bg px-4 md:px-6 lg:px-8 pt-8 pb-2">
             <motion.div
                 whileHover={{ scale: 1.01 }}
-                {...vanillaModalAttributes}
-                onClick={isOrderMode ? handleDetailClick : undefined}
+                className="bg-seasonal-card-bg rounded-2xl shadow-xl overflow-hidden md:flex md:flex-row-reverse cursor-pointer relative group"
+                onClick={handleDetailClick}
             >
                 <div className="md:w-1/2 h-64 md:h-auto relative">
                     <img
@@ -179,64 +155,57 @@ export default function HeroSectionOrder({
                     )}
 
                     {/* Order Controls */}
-                    <AnimatePresence>
-                        {isOrderMode && (
-                            <motion.div
-                                initial={{ opacity: 0, height: 0 }}
-                                animate={{ opacity: 1, height: 'auto' }}
-                                exit={{ opacity: 0, height: 0 }}
-                                onClick={(e) => e.stopPropagation()}
-                                className="mt-2"
-                            >
-                                <AnimatePresence mode="wait" initial={false}>
-                                    {quantityInCart > 0 && !requiresModal ? (
-                                        <motion.div
-                                            key="quantity-controls"
-                                            initial={{ opacity: 0, scale: 0.8 }}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            exit={{ opacity: 0, scale: 0.8 }}
-                                            transition={{ duration: 0.2 }}
-                                            className="flex justify-start bg-white backdrop-blur-md rounded-full px-1 py-1 shadow-sm inline-flex"
-                                        >
-                                            <QuantityControl
-                                                quantity={quantityInCart}
-                                                onIncrement={handleIncrement}
-                                                onDecrement={handleDecrement}
-                                                size="md"
-                                                numberClassName="!text-[var(--color-navbar-select-border)]"
-                                            />
-                                        </motion.div>
-                                    ) : (
-                                        <motion.button
-                                            key="add-button"
-                                            initial={{ opacity: 0, scale: 0.8 }}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            exit={{ opacity: 0, scale: 0.8 }}
-                                            whileHover={{ filter: 'brightness(1.1)' }}
-                                            whileTap={{ scale: 0.95 }}
-                                            transition={{ duration: 0.2 }}
-                                            onClick={handleQuickAdd}
-                                            className="
-                                                px-6 py-3
-                                                bg-[var(--color-navbar-select-border)]
-                                                text-[var(--color-bg-main)]
-                                                font-bold
-                                                rounded-xl
-                                                shadow-md
-                                                border border-white
-                                                flex items-center gap-2
-                                            "
-                                        >
-                                            <span>Agregar al Pedido</span>
-                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                                            </svg>
-                                        </motion.button>
-                                    )}
-                                </AnimatePresence>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-2"
+                    >
+                        <AnimatePresence mode="wait" initial={false}>
+                            {quantityInCart > 0 && !requiresModal ? (
+                                <motion.div
+                                    key="quantity-controls"
+                                    initial={{ opacity: 0, scale: 0.8 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.8 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="flex justify-start bg-white backdrop-blur-md rounded-full px-1 py-1 shadow-sm inline-flex"
+                                >
+                                    <QuantityControl
+                                        quantity={quantityInCart}
+                                        onIncrement={handleIncrement}
+                                        onDecrement={handleDecrement}
+                                        size="md"
+                                        numberClassName="!text-[var(--color-navbar-select-border)]"
+                                    />
+                                </motion.div>
+                            ) : (
+                                <motion.button
+                                    key="add-button"
+                                    initial={{ opacity: 0, scale: 0.8 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.8 }}
+                                    whileHover={{ filter: 'brightness(1.1)' }}
+                                    whileTap={{ scale: 0.95 }}
+                                    transition={{ duration: 0.2 }}
+                                    onClick={handleQuickAdd}
+                                    className="
+                                        px-6 py-3
+                                        bg-[var(--color-navbar-select-border)]
+                                        text-[var(--color-bg-main)]
+                                        font-bold
+                                        rounded-xl
+                                        shadow-md
+                                        border border-white
+                                        flex items-center gap-2
+                                    "
+                                >
+                                    <span>Agregar al Pedido</span>
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                    </svg>
+                                </motion.button>
+                            )}
+                        </AnimatePresence>
+                    </div>
                 </div>
             </motion.div>
         </section>

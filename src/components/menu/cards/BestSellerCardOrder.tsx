@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useStore } from '@nanostores/react';
-import { $isOrderMode } from '../../../stores/orderModeStore';
 import {
     addToCart,
     incrementQuantity,
@@ -27,7 +26,6 @@ interface BestSellerCardProps {
         bestSeller?: boolean;
         isNew?: boolean;
         servings?: number;
-        // Legacy extras removed
         sectionName?: string;
         optionGroups?: any[];
         variantGroups?: any[];
@@ -45,7 +43,6 @@ interface BestSellerCardProps {
     priceDivider: string;
     bestSellersTitleSingular: string;
     newsTitleSingular?: string;
-    // Callbacks/Context
     onOpenModal: (data: any) => void;
 }
 
@@ -57,31 +54,18 @@ export default function BestSellerCardOrder({
     newsTitleSingular,
     onOpenModal
 }: BestSellerCardProps) {
-    const [isMounted, setIsMounted] = React.useState(false);
-    React.useEffect(() => {
-        setIsMounted(true);
-    }, []);
-
-    const isOrderMode = useStore($isOrderMode);
     const cart = useStore($cart);
 
-    // Get image URL
-    // Get image URL
     const imageUrl = getImageUrl(item.imgSrc, 300);
     const highResImageUrl = getImageUrl(item.imgSrc, 1080, { quality: 100 });
 
-    // Check quantity in cart
     const simpleUniqueId = generateUniqueId(item.slug || item.name, []);
     const quantityInCart = cart.find(i => i.uniqueId === simpleUniqueId)?.quantity || 0;
-    const totalQuantityInCart = getTotalQuantityBySlug(item.slug || item.name);
 
-    // Parse base price
     const basePrice = parseFloat(item.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
 
-    // Check for extras
     const hasExtras = (item.variantGroups && item.variantGroups.length > 0) || (item.optionGroups && item.optionGroups.length > 0) || (item.extras && item.extras.length > 0);
 
-    // Open detail modal
     const handleDetailClick = () => {
         onOpenModal({
             name: item.name,
@@ -96,7 +80,6 @@ export default function BestSellerCardOrder({
             bestSeller: item.bestSeller,
             isNew: item.isNew,
             section: item.sectionName,
-            // Legacy extras removed
             optionGroups: item.optionGroups,
             variantGroups: item.variantGroups,
             extras: item.extras,
@@ -108,35 +91,23 @@ export default function BestSellerCardOrder({
         });
     };
 
-    // Quick add handling
     const handleQuickAdd = (e: React.MouseEvent) => {
         e.stopPropagation();
-        // Since we don't know easily if a bestseller has strict required extras without the full section context,
-        // we might want to ALWAYS open the modal for safety, OR assume simple add for now.
-        // However, the original request mentions "tener en cuenta que pueden o no tener extras".
-        // If we don't have the extras data here, we can't block. 
-        // If has multiple prices or extras, MUST open modal
         if (item.price2 || item.price3 || hasExtras) {
             handleDetailClick();
             return;
         }
-
-        // For now, assume simple add. If it requires extras that we don't check here, 
-        // the proper UX would be checking that data. 
-        // The ProductDetailModal usually handles "fetching" or finding the item data.
-
         addToCart({
             productSlug: item.slug || item.name,
             name: item.name,
             unitPrice: basePrice,
             extras: [],
-            sectionName: 'Best Sellers', // Or Generic
+            sectionName: 'Best Sellers',
             imageUrl
         });
     };
 
     const handleIncrement = () => {
-        // If multiple prices/sizes or extras, go to modal
         if (item.price2 || item.price3 || hasExtras) {
             handleDetailClick();
         } else {
@@ -148,46 +119,12 @@ export default function BestSellerCardOrder({
         decrementQuantity(simpleUniqueId);
     };
 
-    // Prepare attributes for vanilla ProductDetailModal when not in Order Mode
-    const vanillaModalAttributes = !isOrderMode ? {
-        'data-name': item.name,
-        'data-slug': item.slug,
-        'data-price': item.price,
-        'data-price2': item.price2,
-        'data-price3': item.price3,
-        'data-description': item.description,
-        'data-image': highResImageUrl,
-        'data-placeholder-image': imageUrl,
-        'data-currency': currencySymbol,
-        'data-best-seller': item.bestSeller ? "true" : "false",
-        'data-best-seller-label': bestSellersTitleSingular || "Favorito",
-        'data-is-new': item.isNew ? "true" : "false",
-        'data-new-label': newsTitleSingular || "Nuevo",
-        'data-section': item.sectionName || 'Best Sellers',
-        className: `
-            bg-[var(--color-bestsellers-card-bg)] rounded-lg shadow-md p-2 cursor-pointer h-[240px] flex flex-col relative
-            product-detail-trigger
-        `
-    } : {
-        className: `
-            bg-[var(--color-bestsellers-card-bg)] rounded-lg shadow-md p-2 cursor-pointer h-[240px] flex flex-col relative
-        `
-    };
-
-    if (!isMounted) {
-        return (
-            <div className="flex-shrink-0 w-40 relative group">
-                <div className="bg-[var(--color-bestsellers-card-bg)] rounded-lg shadow-md p-2 cursor-pointer h-[240px] flex flex-col relative product-detail-trigger opacity-0"></div>
-            </div>
-        );
-    }
-
     return (
         <div className="flex-shrink-0 w-40 relative group">
             <motion.div
                 whileHover={{ scale: 1.02 }}
-                {...vanillaModalAttributes}
-                onClick={isOrderMode ? handleDetailClick : undefined}
+                className="bg-[var(--color-bestsellers-card-bg)] rounded-lg shadow-md p-2 cursor-pointer h-[240px] flex flex-col relative"
+                onClick={handleDetailClick}
             >
                 <h3 className="font-bold text-[var(--color-bestsellers-text-name)] line-clamp-2 min-h-[2.5rem] mb-2 text-sm flex items-center gap-1">
                     {item.name}
@@ -213,8 +150,6 @@ export default function BestSellerCardOrder({
                             backgroundPosition: 'center'
                         }}
                     />
-
-
                 </div>
 
                 {/* New badge */}
@@ -255,45 +190,43 @@ export default function BestSellerCardOrder({
                     </p>
                 </div>
 
-                {/* Order Mode Controls Overlay */}
-                {isOrderMode && (
-                    <div
-                        className="absolute bottom-2 left-2 z-20"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        {quantityInCart > 0 && !(item.price2 || item.price3 || hasExtras) ? (
-                            <div className="scale-75 origin-bottom-left">
-                                <QuantityControl
-                                    quantity={quantityInCart}
-                                    onIncrement={handleIncrement}
-                                    onDecrement={handleDecrement}
-                                    size="sm"
-                                />
-                            </div>
-                        ) : (
-                            <motion.button
-                                whileTap={{ scale: 0.9 }}
-                                onClick={handleQuickAdd}
-                                className="
-                                    w-8 h-8
-                                    flex items-center justify-center
-                                    rounded-full
-                                    border-2 border-[var(--color-navbar-select-border)]
-                                    text-[var(--color-product-add-btn-text)]
-                                    bg-[var(--color-product-add-btn-bg)]
-                                    hover:bg-[var(--color-bestsellers-card-bg)]
-                                    hover:text-[var(--color-bg-main)]
-                                    transition-colors duration-200
-                                    font-bold text-lg
-                                    shadow-sm
-                                "
-                                title="Agregar al carrito"
-                            >
-                                +
-                            </motion.button>
-                        )}
-                    </div>
-                )}
+                {/* Order Controls Overlay */}
+                <div
+                    className="absolute bottom-2 left-2 z-20"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    {quantityInCart > 0 && !(item.price2 || item.price3 || hasExtras) ? (
+                        <div className="scale-75 origin-bottom-left">
+                            <QuantityControl
+                                quantity={quantityInCart}
+                                onIncrement={handleIncrement}
+                                onDecrement={handleDecrement}
+                                size="sm"
+                            />
+                        </div>
+                    ) : (
+                        <motion.button
+                            whileTap={{ scale: 0.9 }}
+                            onClick={handleQuickAdd}
+                            className="
+                                w-8 h-8
+                                flex items-center justify-center
+                                rounded-full
+                                border-2 border-[var(--color-navbar-select-border)]
+                                text-[var(--color-product-add-btn-text)]
+                                bg-[var(--color-product-add-btn-bg)]
+                                hover:bg-[var(--color-bestsellers-card-bg)]
+                                hover:text-[var(--color-bg-main)]
+                                transition-colors duration-200
+                                font-bold text-lg
+                                shadow-sm
+                            "
+                            title="Agregar al carrito"
+                        >
+                            +
+                        </motion.button>
+                    )}
+                </div>
             </motion.div>
         </div>
     );

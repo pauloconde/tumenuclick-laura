@@ -77,20 +77,6 @@ export const productType = defineType({
 
         // --- VISUALIZACIÓN ---
         defineField({
-            name: 'modalMenuLayout',
-            title: 'Diseño en Menú (Card)',
-            type: 'string',
-            options: {
-                list: [
-                    { title: 'Default (Estándar)', value: 'default' },
-                    { title: 'Compacto', value: 'compact' },
-                    { title: 'Imagen Grande', value: 'big-image' }
-                ]
-            },
-            initialValue: 'default',
-            description: 'Cómo se ve este producto en la lista del menú.'
-        }),
-        defineField({
             name: 'modalOrderLayout',
             title: 'Diseño en Modal (Pedido)',
             type: 'string',

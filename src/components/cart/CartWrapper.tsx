@@ -3,8 +3,6 @@
  * This is the main React Island for cart functionality
  */
 import React, { useState, useCallback, useEffect } from 'react';
-import { useStore } from '@nanostores/react';
-import { $isOrderMode, enableOrderMode } from '../../stores/orderModeStore';
 import OrderFAB from './OrderFAB';
 import DesktopCartSidebar from './DesktopCartSidebar';
 import ProductOrderModal from '../menu/ProductOrderModal';
@@ -45,8 +43,6 @@ export default function CartWrapper({ currency, phone, restaurantName, whatsappB
             const customEvent = event as CustomEvent;
             setModalProduct(customEvent.detail);
             setIsModalOpen(true);
-            // Auto-enable order mode when opening modal
-            enableOrderMode();
         };
 
         window.addEventListener(OPEN_MODAL_EVENT, handleOpenModal);

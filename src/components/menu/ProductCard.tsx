@@ -1,12 +1,11 @@
 /**
- * ProductCard - Interactive product card with order mode support
+ * ProductCard - Interactive product card
  * Replaces ItemCard.astro for interactive functionality
  */
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useStore } from '@nanostores/react';
 import { formatProductTitle } from '../../lib/stringUtils';
-import { $isOrderMode } from '../../stores/orderModeStore';
 import {
     addToCart,
     incrementQuantity,
@@ -66,7 +65,6 @@ export default function ProductCard({
     sectionExtras,
     onOpenModal
 }: ProductCardProps) {
-    const isOrderMode = useStore($isOrderMode);
     const cart = useStore($cart);
 
     // Normalize title
@@ -81,8 +79,6 @@ export default function ProductCard({
     const basePrice = parseFloat(item.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
 
     // Get quantity in cart for this specific product variant (without extras)
-    // Note: quantityInCart only tracks the *base* item without modifications if we pass empty array
-    // This display might be misleading for products with options, but acceptable for list view
     const simpleUniqueId = generateUniqueId(item.slug || item.name, []);
     const quantityInCart = cart.find(i => i.uniqueId === simpleUniqueId)?.quantity || 0;
 
@@ -139,52 +135,18 @@ export default function ProductCard({
         decrementQuantity(simpleUniqueId);
     };
 
-    // Prepare data attributes for vanilla DishModal (used when !isOrderMode)
-    const vanillaModalAttributes = !isOrderMode ? {
-        'data-name': formattedName,
-        'data-slug': item.slug,
-        'data-price': item.price,
-        'data-price2': item.price2,
-        'data-description': item.description,
-        'data-image': imageUrl,
-        'data-currency': currencySymbol,
-        'data-best-seller': item.bestSeller ? "true" : "false",
-        'data-best-seller-label': bestSellersTitleSingular || "Favorito",
-        'data-section': sectionName,
-        className: `
-            menu-item-inner-highlight
-            flex items-start space-x-4 
-            cursor-pointer 
-            p-3 rounded-xl
-            relative
-            group
-            dish-detail-trigger
-        `
-    } : {
-        className: `
-            menu-item-inner-highlight
-            flex items-start space-x-4 
-            cursor-pointer 
-            p-3 rounded-xl
-            relative
-            group
-        `
-    };
-
     return (
         <motion.div
             layout
-            {...vanillaModalAttributes}
+            className="menu-item-inner-highlight flex items-start space-x-4 cursor-pointer p-3 rounded-xl relative group"
             style={{
                 backgroundColor: 'var(--color-menu-item-bg)',
                 border: '1px solid var(--color-menu-item-border)',
             }}
-            onClick={isOrderMode ? handleDetailClick : undefined}
+            onClick={handleDetailClick}
         >
-            {/* Image - Click opens modal */}
-            <div
-                className="relative flex-shrink-0"
-            >
+            {/* Image */}
+            <div className="relative flex-shrink-0">
                 <img
                     alt={item.alt || formattedName}
                     className="w-24 h-24 object-cover rounded-lg"
@@ -202,27 +164,27 @@ export default function ProductCard({
                     }}
                 />
 
-                {/* Order mode indicator - shows total for products with/without extras */}
-                {isOrderMode && totalQuantityInCart > 0 && (
+                {/* Cart quantity indicator */}
+                {totalQuantityInCart > 0 && (
                     <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
                         className="
-              absolute -top-2 -right-2
-              w-6 h-6
-              bg-[var(--color-product-badge-bg)]
-              text-[var(--color-product-badge-text)]
-              text-xs font-bold
-              rounded-full
-              flex items-center justify-center
-            "
+                            absolute -top-2 -right-2
+                            w-6 h-6
+                            bg-[var(--color-product-badge-bg)]
+                            text-[var(--color-product-badge-text)]
+                            text-xs font-bold
+                            rounded-full
+                            flex items-center justify-center
+                        "
                     >
                         {totalQuantityInCart}
                     </motion.div>
                 )}
             </div>
 
-            {/* Content - Click opens modal */}
+            {/* Content */}
             <div className="flex-grow">
                 <div className="flex justify-between items-start">
                     <h3
@@ -258,8 +220,7 @@ export default function ProductCard({
                 </div>
 
                 <p
-                    className={`text-[var(--color-text-subtitle)] text-sm mt-1 line-clamp-2 ${isOrderMode ? (quantityInCart > 0 && !hasExtras ? 'pr-28' : 'pr-12') : ''
-                        }`}
+                    className={`text-[var(--color-text-subtitle)] text-sm mt-1 line-clamp-2 ${quantityInCart > 0 && !hasExtras ? 'pr-28' : 'pr-12'}`}
                     style={{
                         whiteSpace: 'pre-line',
                         fontFamily: 'var(--font-product-description-family, inherit)',
@@ -273,44 +234,42 @@ export default function ProductCard({
                 </p>
             </div>
 
-            {/* Add Button - Only visible in order mode */}
-            {isOrderMode && (
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="absolute bottom-3 right-3"
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    {quantityInCart > 0 && !hasExtras ? (
-                        <QuantityControl
-                            quantity={quantityInCart}
-                            onIncrement={handleIncrement}
-                            onDecrement={handleDecrement}
-                            size="sm"
-                        />
-                    ) : (
-                        <motion.button
-                            whileTap={{ scale: 0.9 }}
-                            onClick={handleQuickAdd}
-                            className="
-                w-8 h-8
-                flex items-center justify-center
-                rounded-full
-                border-2 border-[var(--color-product-add-btn-border)]
-                text-[var(--color-product-add-btn-text)]
-                bg-[var(--color-product-add-btn-bg)]
-                hover:bg-[var(--color-product-add-btn-border)]
-                hover:text-[var(--color-bg-main)]
-                transition-colors duration-200
-                font-bold text-lg
-              "
-                            aria-label={hasExtras ? 'Personalizar' : 'Agregar al carrito'}
-                        >
-                            +
-                        </motion.button>
-                    )}
-                </motion.div>
-            )}
+            {/* Add / Quantity Button */}
+            <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="absolute bottom-3 right-3"
+                onClick={(e) => e.stopPropagation()}
+            >
+                {quantityInCart > 0 && !hasExtras ? (
+                    <QuantityControl
+                        quantity={quantityInCart}
+                        onIncrement={handleIncrement}
+                        onDecrement={handleDecrement}
+                        size="sm"
+                    />
+                ) : (
+                    <motion.button
+                        whileTap={{ scale: 0.9 }}
+                        onClick={handleQuickAdd}
+                        className="
+                            w-8 h-8
+                            flex items-center justify-center
+                            rounded-full
+                            border-2 border-[var(--color-product-add-btn-border)]
+                            text-[var(--color-product-add-btn-text)]
+                            bg-[var(--color-product-add-btn-bg)]
+                            hover:bg-[var(--color-product-add-btn-border)]
+                            hover:text-[var(--color-bg-main)]
+                            transition-colors duration-200
+                            font-bold text-lg
+                        "
+                        aria-label={hasExtras ? 'Personalizar' : 'Agregar al carrito'}
+                    >
+                        +
+                    </motion.button>
+                )}
+            </motion.div>
         </motion.div>
     );
 }

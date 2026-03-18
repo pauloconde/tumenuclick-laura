@@ -2,7 +2,6 @@
 import Layout from "../layouts/Layout.astro";
 import SectionFactory from "../components/menu/factories/SectionFactory.astro";
 import ProductBuilderSectionOrder from "../components/menu/ProductBuilderSectionOrder";
-import ProductBuilderDisplay from "../components/menu/ProductBuilderDisplay";
 import BestSellersSectionOrder from "../components/menu/BestSellersSectionOrder";
 import HeroSectionOrder from "../components/menu/HeroSectionOrder";
 import SeasonalSection from "../components/menu/SeasonalSection.astro";
@@ -163,26 +162,15 @@ const logoOverlayUrl = brand?.logoOverlay
           )
           .map((section: any) =>
             section._type === "productBuilder" ? (
-              <>
-                <ProductBuilderDisplay
-                  client:load
-                  title={section.title}
-                  description={section.description}
-                  basePrice={section.basePrice || 0}
-                  slug={{ current: section.slug }}
-                  steps={section.steps || []}
-                  currencySymbol={currencySymbol}
-                />
-                <ProductBuilderSectionOrder
-                  client:load
-                  title={section.title}
-                  description={section.description}
-                  basePrice={section.basePrice || 0}
-                  slug={{ current: section.slug }}
-                  steps={section.steps || []}
-                  currencySymbol={currencySymbol}
-                />
-              </>
+              <ProductBuilderSectionOrder
+                client:load
+                title={section.title}
+                description={section.description}
+                basePrice={section.basePrice || 0}
+                slug={{ current: section.slug }}
+                steps={section.steps || []}
+                currencySymbol={currencySymbol}
+              />
             ) : (
               <SectionFactory
                 section={section}

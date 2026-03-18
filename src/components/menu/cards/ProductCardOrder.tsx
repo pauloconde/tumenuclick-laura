@@ -1,12 +1,10 @@
 /**
- * ProductCardOrder - Interactive product card with order mode support
- * Used in Order Mode for transactional functionality
+ * ProductCardOrder - Interactive product card for ordering
  */
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useStore } from '@nanostores/react';
 import { formatProductTitle } from '../../../lib/stringUtils';
-import { $isOrderMode } from '../../../stores/orderModeStore';
 import {
     addToCart,
     incrementQuantity,
@@ -98,14 +96,7 @@ export default function ProductCardOrder({
     sectionExtras,
     onOpenModal
 }: ProductCardProps) {
-    const isOrderMode = useStore($isOrderMode);
     const cart = useStore($cart);
-
-    // Generate high-res image for modal
-    const highResImageUrl = getImageUrl(item.imgSrc, 1080, { quality: 100 });
-
-    // Normalize title
-    const formattedName = formatProductTitle(item.name);
 
     // Check if product has extras (complex product)
     const hasExtras = (sectionExtras && (
@@ -116,37 +107,16 @@ export default function ProductCardOrder({
     const basePrice = parseFloat(item.price.replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
 
     // Get quantity in cart for this specific product variant (without extras)
-    // Note: quantityInCart only tracks the *base* item without modifications if we pass empty array
-    // This display might be misleading for products with options, but acceptable for list view
     const simpleUniqueId = generateUniqueId(item.slug || item.name, []);
     const quantityInCart = cart.find(i => i.uniqueId === simpleUniqueId)?.quantity || 0;
 
     // Get total quantity across ALL variants of this product (with/without extras)
     const totalQuantityInCart = getTotalQuantityBySlug(item.slug || item.name);
 
-    // Calculate gallery and variant images for data attributes
-    const galleryUrls = item.gallery ? item.gallery.map((img: any) => getImageUrl(img, 800)) : [];
-
-    const variantImages: Record<string, string> = {};
-    if (item.variantGroups) {
-        item.variantGroups.forEach((group: any) => {
-            if (group.variants) {
-                group.variants.forEach((variant: any) => {
-                    if (variant.image) {
-                        const img = getImageUrl(variant.image, 800);
-                        if (img) {
-                            variantImages[variant.name] = img;
-                        }
-                    }
-                });
-            }
-        });
-    }
-
     // Handle click on image/title area - opens modal
     const handleDetailClick = () => {
         onOpenModal({
-            name: formattedName,
+            name: formatProductTitle(item.name),
             slug: item.slug,
             price: item.price,
             price2: item.price2,
@@ -159,12 +129,9 @@ export default function ProductCardOrder({
             servings: item.servings,
             section: sectionName,
             sectionExtras,
-
             optionGroups: item.optionGroups,
-
-            // variantGroups removed here, added at the end with comment
-            optionGroupsRefs: item.optionGroupsRefs, // Pass refs
-            extraGroupsRefs: item.extraGroupsRefs,   // Pass refs
+            optionGroupsRefs: item.optionGroupsRefs,
+            extraGroupsRefs: item.extraGroupsRefs,
             extras: item.extras,
             extrasMin: item.extrasMin,
             extrasIncluded: item.extrasIncluded,
@@ -172,7 +139,7 @@ export default function ProductCardOrder({
             extrasTitleSingular: item.extrasTitleSingular,
             extrasTitlePlural: item.extrasTitlePlural,
             gallery: item.gallery,
-            variantGroups: item.variantGroups // Contains images now
+            variantGroups: item.variantGroups
         });
     };
 
@@ -181,15 +148,13 @@ export default function ProductCardOrder({
         e.stopPropagation();
 
         if (hasExtras) {
-            // Complex product - must open modal for extras selection
             handleDetailClick();
             return;
         }
 
-        // Simple product - add directly to cart
         addToCart({
             productSlug: item.slug || item.name,
-            name: formattedName,
+            name: formatProductTitle(item.name),
             unitPrice: basePrice,
             extras: [],
             sectionName,
@@ -209,58 +174,20 @@ export default function ProductCardOrder({
         decrementQuantity(simpleUniqueId);
     };
 
-    // Prepare data attributes for vanilla ProductDetailModal (used when !isOrderMode)
-    const vanillaModalAttributes = !isOrderMode ? {
-        'data-name': formattedName,
-        'data-slug': item.slug,
-        'data-price': item.price,
-        'data-price2': item.price2,
-        'data-description': item.description,
-        'data-image': highResImageUrl,
-        'data-placeholder-image': imageUrl,
-        'data-currency': currencySymbol,
-        'data-best-seller': item.bestSeller ? "true" : "false",
-        'data-best-seller-label': bestSellersTitleSingular || "Favorito",
-        'data-section': sectionName,
-        'data-servings': String(item.servings || 0),
-        'data-gallery': JSON.stringify(galleryUrls),
-        'data-variant-images': JSON.stringify(variantImages),
-        className: `
-            menu-item-inner-highlight
-            flex items-start space-x-4 
-            cursor-pointer 
-            p-3 rounded-xl
-            relative
-            group
-            product-detail-trigger
-        `
-    } : {
-        className: `
-            menu-item-inner-highlight
-            flex items-start space-x-4 
-            cursor-pointer 
-            p-3 rounded-xl
-            relative
-            group
-        `
-    };
-
     return (
         <motion.div
             layout
-            {...vanillaModalAttributes}
+            className="menu-item-inner-highlight flex items-start space-x-4 cursor-pointer p-3 rounded-xl relative group"
             style={{
                 backgroundColor: 'var(--color-menu-item-bg)',
                 border: '1px solid var(--color-menu-item-border)',
             }}
-            onClick={isOrderMode ? handleDetailClick : undefined}
+            onClick={handleDetailClick}
         >
-            {/* Image - Click opens modal */}
-            <div
-                className="relative flex-shrink-0"
-            >
+            {/* Image */}
+            <div className="relative flex-shrink-0">
                 <img
-                    alt={item.alt || formattedName}
+                    alt={item.alt || formatProductTitle(item.name)}
                     className="w-24 h-24 object-cover rounded-lg"
                     src={imageUrl}
                     loading="lazy"
@@ -276,7 +203,7 @@ export default function ProductCardOrder({
                     }}
                 />
 
-                {/* New badge - always visible when product is new */}
+                {/* New badge */}
                 {item.isNew && (
                     <span
                         className="
@@ -295,8 +222,8 @@ export default function ProductCardOrder({
                     </span>
                 )}
 
-                {/* Order mode indicator - shows total for products with/without extras */}
-                {isOrderMode && totalQuantityInCart > 0 && (
+                {/* Cart quantity indicator */}
+                {totalQuantityInCart > 0 && (
                     <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
@@ -316,7 +243,7 @@ export default function ProductCardOrder({
                 )}
             </div>
 
-            {/* Content - Click opens modal */}
+            {/* Content */}
             <div className="flex-grow">
                 <div className="flex justify-between items-start">
                     <h3
@@ -329,7 +256,7 @@ export default function ProductCardOrder({
                             lineHeight: 'var(--font-product-title-line-height, 1.2)'
                         }}
                     >
-                        {formattedName}
+                        {formatProductTitle(item.name)}
                     </h3>
                     <div className="flex flex-col items-end flex-shrink-0 ml-2">
                         <p
@@ -359,8 +286,7 @@ export default function ProductCardOrder({
                 </div>
 
                 <p
-                    className={`text-[var(--color-text-subtitle)] text-sm mt-1 line-clamp-2 ${isOrderMode ? (quantityInCart > 0 && !hasExtras ? 'pr-28' : 'pr-12') : ''
-                        }`}
+                    className={`text-[var(--color-text-subtitle)] text-sm mt-1 line-clamp-2 ${quantityInCart > 0 && !hasExtras ? 'pr-28' : 'pr-12'}`}
                     style={{
                         whiteSpace: 'pre-line',
                         fontFamily: 'var(--font-product-description-family, inherit)',
@@ -374,44 +300,42 @@ export default function ProductCardOrder({
                 </p>
             </div>
 
-            {/* Add Button - Only visible in order mode */}
-            {isOrderMode && (
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="absolute bottom-3 right-3"
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    {quantityInCart > 0 && !hasExtras ? (
-                        <QuantityControl
-                            quantity={quantityInCart}
-                            onIncrement={handleIncrement}
-                            onDecrement={handleDecrement}
-                            size="sm"
-                        />
-                    ) : (
-                        <motion.button
-                            whileTap={{ scale: 0.9 }}
-                            onClick={handleQuickAdd}
-                            className="
-                w-8 h-8
-                flex items-center justify-center
-                rounded-full
-                border-2 border-[var(--color-product-add-btn-border)]
-                text-[var(--color-product-add-btn-text)]
-                bg-[var(--color-product-add-btn-bg)]
-                hover:bg-[var(--color-product-add-btn-border)]
-                hover:text-[var(--color-bg-main)]
-                transition-colors duration-200
-                font-bold text-lg
-              "
-                            aria-label={hasExtras ? 'Personalizar' : 'Agregar al carrito'}
-                        >
-                            +
-                        </motion.button>
-                    )}
-                </motion.div>
-            )}
+            {/* Add / Quantity Button */}
+            <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="absolute bottom-3 right-3"
+                onClick={(e) => e.stopPropagation()}
+            >
+                {quantityInCart > 0 && !hasExtras ? (
+                    <QuantityControl
+                        quantity={quantityInCart}
+                        onIncrement={handleIncrement}
+                        onDecrement={handleDecrement}
+                        size="sm"
+                    />
+                ) : (
+                    <motion.button
+                        whileTap={{ scale: 0.9 }}
+                        onClick={handleQuickAdd}
+                        className="
+                            w-8 h-8
+                            flex items-center justify-center
+                            rounded-full
+                            border-2 border-[var(--color-product-add-btn-border)]
+                            text-[var(--color-product-add-btn-text)]
+                            bg-[var(--color-product-add-btn-bg)]
+                            hover:bg-[var(--color-product-add-btn-border)]
+                            hover:text-[var(--color-bg-main)]
+                            transition-colors duration-200
+                            font-bold text-lg
+                        "
+                        aria-label={hasExtras ? 'Personalizar' : 'Agregar al carrito'}
+                    >
+                        +
+                    </motion.button>
+                )}
+            </motion.div>
         </motion.div>
     );
 }

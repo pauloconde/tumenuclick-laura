@@ -125,7 +125,6 @@ const menuDataQuery = `{
         extrasMin,
         extrasIncluded,
         extrasMax,
-        modalMenuLayout,
         modalOrderLayout
       }
     },
@@ -189,7 +188,6 @@ const menuDataQuery = `{
       extrasMin,
       extrasIncluded,
       extrasMax,
-      modalMenuLayout,
       modalOrderLayout
     },
     extraGroupsRefs[]->{
@@ -216,7 +214,6 @@ const menuDataQuery = `{
       available,
       isNew,
       servings,
-      modalMenuLayout,
       modalOrderLayout,
       optionGroups[]{
         title,
@@ -317,7 +314,6 @@ const menuDataQuery = `{
       extrasMin,
       extrasIncluded,
       extrasMax,
-      modalMenuLayout,
       modalOrderLayout
     },
     extraGroupsRefs[]->{

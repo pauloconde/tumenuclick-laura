@@ -2,7 +2,6 @@
 import React from 'react';
 import CarouselSectionLayout from '../sectionLayouts/CarouselSectionLayout';
 import DefaultSectionLayout from '../sectionLayouts/DefaultSectionLayout';
-import ProductBuilderDisplay from '../ProductBuilderDisplay';
 import ProductBuilderSectionOrder from '../ProductBuilderSectionOrder';
 
 interface ReactSectionFactoryProps {
@@ -33,24 +32,14 @@ const ReactSectionFactory: React.FC<ReactSectionFactoryProps> = ({
           <ProductBuilderSectionOrder ... />
         */
         return (
-            <React.Fragment>
-                <ProductBuilderDisplay
-                    title={section.title}
-                    description={section.description}
-                    basePrice={section.basePrice || 0}
-                    slug={{ current: section.slug }}
-                    steps={section.steps || []}
-                    currencySymbol={currencySymbol}
-                />
-                <ProductBuilderSectionOrder
-                    title={section.title}
-                    description={section.description}
-                    basePrice={section.basePrice || 0}
-                    slug={{ current: section.slug }}
-                    steps={section.steps || []}
-                    currencySymbol={currencySymbol}
-                />
-            </React.Fragment>
+            <ProductBuilderSectionOrder
+                title={section.title}
+                description={section.description}
+                basePrice={section.basePrice || 0}
+                slug={{ current: section.slug }}
+                steps={section.steps || []}
+                currencySymbol={currencySymbol}
+            />
         );
     }
 

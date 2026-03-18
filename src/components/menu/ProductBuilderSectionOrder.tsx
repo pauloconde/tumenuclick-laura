@@ -13,7 +13,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '@nanostores/react';
-import { $isOrderMode } from '../../stores/orderModeStore';
 import { addToCart } from '../../stores/cartStore';
 import type { CartExtra } from '../../stores/cartStore';
 
@@ -101,8 +100,6 @@ export default function ProductBuilderSectionOrder({
         [steps]
     );
 
-    // Order mode state
-    const isOrderMode = useStore($isOrderMode);
     const [isHydrated, setIsHydrated] = useState(false);
 
     // Wait for hydration
@@ -395,8 +392,8 @@ export default function ProductBuilderSectionOrder({
         );
     }
 
-    // Don't render if not hydrated or order mode is OFF
-    if (!isHydrated || !isOrderMode) {
+    // Don't render until hydrated
+    if (!isHydrated) {
         return null;
     }
 
