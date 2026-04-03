@@ -39,7 +39,7 @@ export default defineConfig({
 
   integrations: [
     sanity({
-      projectId: '3j2kgs93',
+      projectId: env.PUBLIC_SANITY_PROJECT_ID || process.env.PUBLIC_SANITY_PROJECT_ID,
       dataset: 'production',
       studioBasePath: '/admin',
       useCdn: false,
