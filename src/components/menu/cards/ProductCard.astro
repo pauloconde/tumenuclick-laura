@@ -98,30 +98,32 @@ const galleryUrls = item.gallery ? item.gallery.map(img => getImageUrl(img, 800)
                 {item.name}
             </h3>
             <div class="flex flex-col items-end flex-shrink-0 ml-2">
-                <p class="font-bold text-text-price">
-                    {currencySymbol}{item.price}
-                    {
-                        item.price2 && (
-                            <span class="ml-1">
-                                {priceDivider} 
-                            </span>
-                            <span class="ml-1">
-                                {currencySymbol}{item.price2}
-                            </span>
-                        )
-                    }
-                    {
-                        item.price3 && (
-                             <span class="ml-1">
-                                {priceDivider} 
-                            </span>
-                            <span class="ml-1">
-                                {currencySymbol}{item.price3}
-                            </span>
-                        )
-                    }
-                </p>
-                {servingsBadgeHtml && <div class="mt-1"><Fragment set:html={servingsBadgeHtml} /></div>}
+                <div class="flex items-center gap-1.5">
+                    {servingsBadgeHtml && <div><Fragment set:html={servingsBadgeHtml} /></div>}
+                    <p class="font-bold text-text-price">
+                        {currencySymbol}{item.price}
+                        {
+                            item.price2 && (
+                                <span class="ml-1">
+                                    {priceDivider} 
+                                </span>
+                                <span class="ml-1">
+                                    {currencySymbol}{item.price2}
+                                </span>
+                            )
+                        }
+                        {
+                            item.price3 && (
+                                 <span class="ml-1">
+                                    {priceDivider} 
+                                </span>
+                                <span class="ml-1">
+                                    {currencySymbol}{item.price3}
+                                </span>
+                            )
+                        }
+                    </p>
+                </div>
             </div>
         </div>
 

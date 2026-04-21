@@ -259,29 +259,29 @@ export default function ProductCardOrder({
                         {formatProductTitle(item.name)}
                     </h3>
                     <div className="flex flex-col items-end flex-shrink-0 ml-2">
-                        <p
-                            className="font-bold text-[var(--color-text-price)]"
-                            style={{
-                                fontFamily: 'var(--font-product-price-family, inherit)',
-                                fontStyle: 'var(--font-product-price-style, normal)',
-                                fontWeight: 'var(--font-product-price-weight, bold)',
-                                fontSize: 'var(--font-product-price-size, 1rem)',
-                                lineHeight: 'var(--font-product-price-line-height, 1.5)'
-                            }}
-                        >
-                            {currencySymbol}{item.price}
-                            {item.price2 && (
-                                <>
-                                    <span className="ml-1 text-[var(--color-text-price)] h-4 inline-block align-middle border-l border-[var(--color-text-price)] opacity-40 mx-1"></span>
-                                    {currencySymbol}{item.price2}
-                                </>
-                            )}
-                        </p>
-                        {item.servings && item.servings >= 2 && (
-                            <div className="mt-1">
+                        <div className="flex items-center gap-1.5">
+                            {item.servings && item.servings >= 2 && (
                                 <ServingsBadge servings={item.servings} variant="card" showText={false} />
-                            </div>
-                        )}
+                            )}
+                            <p
+                                className="font-bold text-[var(--color-text-price)]"
+                                style={{
+                                    fontFamily: 'var(--font-product-price-family, inherit)',
+                                    fontStyle: 'var(--font-product-price-style, normal)',
+                                    fontWeight: 'var(--font-product-price-weight, bold)',
+                                    fontSize: 'var(--font-product-price-size, 1rem)',
+                                    lineHeight: 'var(--font-product-price-line-height, 1.5)'
+                                }}
+                            >
+                                {currencySymbol}{item.price}
+                                {item.price2 && (
+                                    <>
+                                        <span className="ml-1 text-[var(--color-text-price)] h-4 inline-block align-middle border-l border-[var(--color-text-price)] opacity-40 mx-1"></span>
+                                        {currencySymbol}{item.price2}
+                                    </>
+                                )}
+                            </p>
+                        </div>
                     </div>
                 </div>
 
