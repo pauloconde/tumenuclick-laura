@@ -33,6 +33,7 @@
     "react-color": "^2.19.3",
     "react-dom": "^19.2.3",
     "sanity": "^5.9.0",
+    "sanity-plugin-media": "^4.1.1",
     "sharp": "^0.34.5",
     "slugify": "^1.6.6",
     "tailwindcss": "^4.1.17"
