@@ -14,6 +14,7 @@ declare global {
 export interface CartExtra {
     name: string;
     price: number;
+    quantity?: number;
 }
 
 export interface CartItem {
@@ -25,6 +26,7 @@ export interface CartItem {
     extras: CartExtra[];     // Selected extras
     sectionName: string;     // For grouping in WhatsApp message
     imageUrl?: string;       // For cart display
+    notes?: string;          // Customer's custom notes
 }
 
 interface CartState {
@@ -37,11 +39,13 @@ const STORAGE_KEY = 'tumenuclick-cart';
 const TTL_HOURS = 3;
 const TTL_MS = TTL_HOURS * 60 * 60 * 1000;
 
-// Helper: Generate unique ID based on product + extras
-export function generateUniqueId(productSlug: string, extras: CartExtra[]): string {
+// Helper: Generate unique ID based on product + extras + notes
+export function generateUniqueId(productSlug: string, extras: CartExtra[], notes?: string): string {
     const sortedExtras = [...extras].sort((a, b) => a.name.localeCompare(b.name));
     const extrasHash = sortedExtras.map(e => e.name).join('|');
-    return extrasHash ? `${productSlug}::${extrasHash}` : productSlug;
+    const baseId = extrasHash ? `${productSlug}::${extrasHash}` : productSlug;
+    const cleanNotes = notes?.trim().toLowerCase() || '';
+    return cleanNotes ? `${baseId}::notes::${cleanNotes}` : baseId;
 }
 
 // Helper: Calculate item subtotal
@@ -103,7 +107,7 @@ export const $isCartEmpty = computed($cart, (items) => items.length === 0);
 
 // Actions
 export function addToCart(item: Omit<CartItem, 'uniqueId' | 'quantity'>, quantity: number = 1): void {
-    const uniqueId = generateUniqueId(item.productSlug, item.extras);
+    const uniqueId = generateUniqueId(item.productSlug, item.extras, item.notes);
     const currentItems = $cart.get();
 
     const existingIndex = currentItems.findIndex(i => i.uniqueId === uniqueId);

@@ -113,14 +113,16 @@ const menuDataQuery = `{
         extraGroupsRefs[]->{
             titleSingular,
             titlePlural,
-            extras[]{ name, price },
+            extras[]{ name, price, isRecommended },
             min,
             included,
-            max
+            max,
+            allowQuantity
         },
         extras[]{
           name,
-          price
+          price,
+          isRecommended
         },
         extrasMin,
         extrasIncluded,
@@ -178,10 +180,11 @@ const menuDataQuery = `{
       extraGroupsRefs[]->{
           titleSingular,
           titlePlural,
-          extras[]{ name, price },
+          extras[]{ name, price, isRecommended },
           min,
           included,
-          max
+          max,
+          allowQuantity
       },
       extrasTitleSingular,
       extrasTitlePlural,
@@ -193,10 +196,11 @@ const menuDataQuery = `{
     extraGroupsRefs[]->{
         titleSingular,
         titlePlural,
-        extras[]{ name, price },
+        extras[]{ name, price, isRecommended },
         min,
         included,
-        max
+        max,
+        allowQuantity
     }
     },
     bestSellersTitleSingular,
@@ -233,10 +237,11 @@ const menuDataQuery = `{
       extraGroupsRefs[]->{
         titleSingular,
         titlePlural,
-        extras[]{ name, price },
+        extras[]{ name, price, isRecommended },
         min,
         included,
-        max
+        max,
+        allowQuantity
       },
       extrasTitleSingular,
       extrasTitlePlural,
@@ -304,10 +309,11 @@ const menuDataQuery = `{
       extraGroupsRefs[]->{
           titleSingular,
           titlePlural,
-          extras[]{ name, price },
+          extras[]{ name, price, isRecommended },
           min,
           included,
-          max
+          max,
+          allowQuantity
       },
       extrasTitleSingular,
       extrasTitlePlural,
@@ -319,10 +325,11 @@ const menuDataQuery = `{
     extraGroupsRefs[]->{
         titleSingular,
         titlePlural,
-        extras[]{ name, price },
+        extras[]{ name, price, isRecommended },
         min,
         included,
-        max
+        max,
+        allowQuantity
     }
   },
   "config": *[_type == "siteConfig" && _id == "siteConfig"][0]{

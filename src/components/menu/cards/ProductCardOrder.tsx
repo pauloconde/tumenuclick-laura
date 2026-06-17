@@ -20,6 +20,7 @@ import { getImageUrl } from '../../../lib/imageUrl';
 interface ProductExtra {
     name: string;
     price: string;
+    isRecommended?: boolean;
 }
 
 interface ProductCardProps {
@@ -38,6 +39,7 @@ interface ProductCardProps {
         extras?: {
             name: string;
             price: string;
+            isRecommended?: boolean;
         }[];
         extrasMin?: number;
         extrasIncluded?: number;
@@ -55,10 +57,11 @@ interface ProductCardProps {
         extraGroupsRefs?: {
             titleSingular?: string;
             titlePlural?: string;
-            extras: { name: string; price: string }[];
+            extras: { name: string; price: string; isRecommended?: boolean }[];
             min?: number;
             included?: number;
             max?: number;
+            allowQuantity?: boolean;
         }[];
         variantGroups?: {
             title: string;
@@ -77,10 +80,11 @@ interface ProductCardProps {
         extraGroupsRefs?: {
             titleSingular?: string;
             titlePlural?: string;
-            extras: { name: string; price: string }[];
+            extras: { name: string; price: string; isRecommended?: boolean }[];
             min?: number;
             included?: number;
             max?: number;
+            allowQuantity?: boolean;
         }[];
     };
     onOpenModal: (data: any) => void;

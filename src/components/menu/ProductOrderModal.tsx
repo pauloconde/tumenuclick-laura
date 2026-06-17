@@ -12,6 +12,7 @@ import { getImageUrl } from '../../lib/imageUrl';
 interface Extra {
     name: string;
     price: string;
+    isRecommended?: boolean;
 }
 
 interface OptionItem {
@@ -50,6 +51,7 @@ interface ExtraGroupRef {
     min?: number;
     included?: number;
     max?: number;
+    allowQuantity?: boolean;
 }
 
 interface ProductData {
@@ -88,6 +90,38 @@ interface ProductModalProps {
     newLabel?: string;
 }
 
+export function processGroupExtras(
+    selectedExtras: { name: string; price: number; quantity: number }[],
+    includedCount: number
+): { name: string; price: number }[] {
+    const flatList: { name: string; price: number }[] = [];
+    selectedExtras.forEach(item => {
+        const qty = item.quantity || 1;
+        for (let i = 0; i < qty; i++) {
+            flatList.push({ name: item.name, price: item.price });
+        }
+    });
+
+    // Sort by price ascending so the cheapest ones are free
+    flatList.sort((a, b) => a.price - b.price);
+
+    return flatList.map((item, idx) => {
+        if (idx < includedCount) {
+            return {
+                name: item.price > 0 ? `${item.name} (Incluido)` : item.name,
+                price: 0
+            };
+        }
+        return item;
+    });
+}
+
+export function numberToWordsSpanish(n: number, isFeminine: boolean): string {
+    if (n === 1) return isFeminine ? 'una' : 'un';
+    const words = ['cero', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
+    return words[n] || n.toString();
+}
+
 export default function ProductOrderModal({
     isOpen,
     onClose,
@@ -106,6 +140,7 @@ export default function ProductOrderModal({
     const [selectedVariants, setSelectedVariants] = useState<Record<string, VariantItem>>({});
 
     const [quantity, setQuantity] = useState(1);
+    const [notes, setNotes] = useState('');
 
     // Carousel State
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -201,10 +236,12 @@ export default function ProductOrderModal({
                     id: `ref-${i}`,
                     title: g.titlePlural || g.titleSingular || 'Extras',
                     titleSingular: g.titleSingular,
+                    titlePlural: g.titlePlural,
                     extras: g.extras,
                     min: g.min || 0,
                     max: g.max || 0,
-                    included: g.included || 0
+                    included: g.included || 0,
+                    allowQuantity: g.allowQuantity || false
                 });
             });
 
@@ -221,7 +258,8 @@ export default function ProductOrderModal({
                     extras: g.extras,
                     min: g.min || 0,
                     max: g.max || 0,
-                    included: g.included || 0
+                    included: g.included || 0,
+                    allowQuantity: g.allowQuantity || false
                 });
             });
         }
@@ -247,6 +285,7 @@ export default function ProductOrderModal({
         if (isOpen && product) {
             setSelectedExtrasByGroup({}); // Reset product extras
             setQuantity(1);
+            setNotes('');
 
             // Initialize default options
             const initialOptions: Record<string, CartExtra> = {};
@@ -363,10 +402,12 @@ export default function ProductOrderModal({
         const groupDef = extraGroups.find(g => g.id === groupId);
         const includedCount = groupDef?.included || 0;
 
-        const groupTotal = extras.reduce((sum, e, idx) => {
-            if (idx < includedCount) return sum;
-            return sum + e.price;
-        }, 0);
+        const processedExtras = processGroupExtras(
+            extras.map(e => ({ name: e.name, price: e.price, quantity: e.quantity || 1 })),
+            includedCount
+        );
+
+        const groupTotal = processedExtras.reduce((sum, e) => sum + e.price, 0);
 
         return total + groupTotal;
     }, 0);
@@ -374,22 +415,77 @@ export default function ProductOrderModal({
     const optionsTotal = Object.values(selectedOptions).reduce((sum, o) => sum + o.price, 0);
     const itemTotal = (activeBasePrice + productExtrasTotal + optionsTotal) * quantity;
 
-    // Toggle Product Specific Extra (Grouped)
-    const toggleProductExtra = useCallback((groupId: string, extra: Extra, max: number) => {
+    // Update Product Specific Extra Quantity (Grouped)
+    const updateProductExtraQuantity = useCallback((groupId: string, extra: Extra, newQuantity: number, max: number) => {
         const price = parseFloat(extra.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0');
 
         setSelectedExtrasByGroup(prev => {
             const groupExtras = prev[groupId] || [];
-            const exists = groupExtras.find(e => e.name === extra.name);
+            const existsIndex = groupExtras.findIndex(e => e.name === extra.name);
 
-            let newGroupExtras;
-            if (exists) {
-                newGroupExtras = groupExtras.filter(e => e.name !== extra.name);
-            } else {
-                if (max > 0 && groupExtras.length >= max) return prev;
-                newGroupExtras = [...groupExtras, { name: extra.name, price }];
+            // Compute total units in the group if we update this extra
+            const groupTotalUnitsExceptCurrent = groupExtras.reduce((sum, e, idx) => {
+                if (idx === existsIndex) return sum;
+                return sum + (e.quantity || 1);
+            }, 0);
+
+            const potentialTotalUnits = groupTotalUnitsExceptCurrent + newQuantity;
+
+            // If we exceed the maximum allowed total units for this group, block it
+            if (max > 0 && potentialTotalUnits > max) {
+                return prev;
             }
 
+            let newGroupExtras;
+            if (newQuantity <= 0) {
+                newGroupExtras = groupExtras.filter(e => e.name !== extra.name);
+            } else {
+                if (existsIndex >= 0) {
+                    newGroupExtras = [...groupExtras];
+                    newGroupExtras[existsIndex] = {
+                        ...newGroupExtras[existsIndex],
+                        quantity: newQuantity
+                    };
+                } else {
+                    newGroupExtras = [...groupExtras, { name: extra.name, price, quantity: newQuantity }];
+                }
+            }
+
+            return { ...prev, [groupId]: newGroupExtras };
+        });
+    }, []);
+
+    // Toggle Product Specific Extra (Grouped)
+    const toggleProductExtra = useCallback((groupId: string, extra: Extra, max: number) => {
+        setSelectedExtrasByGroup(prev => {
+            const groupExtras = prev[groupId] || [];
+            const exists = groupExtras.find(e => e.name === extra.name);
+            const currentQty = exists ? (exists.quantity || 1) : 0;
+            const newQty = currentQty > 0 ? 0 : 1;
+
+            const price = parseFloat(extra.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0');
+            const existsIndex = groupExtras.findIndex(e => e.name === extra.name);
+            const groupTotalUnitsExceptCurrent = groupExtras.reduce((sum, e, idx) => {
+                if (idx === existsIndex) return sum;
+                return sum + (e.quantity || 1);
+            }, 0);
+
+            const potentialTotalUnits = groupTotalUnitsExceptCurrent + newQty;
+            if (max > 0 && potentialTotalUnits > max) {
+                return prev;
+            }
+
+            let newGroupExtras;
+            if (newQty <= 0) {
+                newGroupExtras = groupExtras.filter(e => e.name !== extra.name);
+            } else {
+                newGroupExtras = [...groupExtras];
+                if (existsIndex >= 0) {
+                    newGroupExtras[existsIndex] = { ...newGroupExtras[existsIndex], quantity: newQty };
+                } else {
+                    newGroupExtras.push({ name: extra.name, price, quantity: newQty });
+                }
+            }
             return { ...prev, [groupId]: newGroupExtras };
         });
     }, []);
@@ -451,10 +547,12 @@ export default function ProductOrderModal({
 
         // Validate min selection for product extras
         for (const group of extraGroups) {
-            const count = selectedExtrasByGroup[group.id]?.length || 0;
+            const count = selectedExtrasByGroup[group.id]?.reduce((sum, e) => sum + (e.quantity || 1), 0) || 0;
             if (group.min > 0 && count < group.min) {
-                const title = group.titleSingular || 'opción';
-                alert(`Debes seleccionar al menos ${group.min} ${title}${group.min > 1 ? 's' : ''} en "${group.title}"`);
+                const nameToUse = group.min > 1 
+                    ? (group.titlePlural || `${group.titleSingular || 'extra'}s`) 
+                    : (group.titleSingular || 'extra');
+                alert(`Debes seleccionar al menos ${group.min} ${nameToUse} en "${group.title}"`);
                 return;
             }
         }
@@ -467,13 +565,13 @@ export default function ProductOrderModal({
         Object.entries(selectedExtrasByGroup).forEach(([groupId, extras]) => {
             const groupDef = extraGroups.find(g => g.id === groupId);
             const includedCount = groupDef?.included || 0;
-            extras.forEach((e, idx) => {
-                if (idx < includedCount) {
-                    flatGroupedExtras.push({ ...e, price: 0, name: `${e.name} (Incluido)` });
-                } else {
-                    flatGroupedExtras.push(e);
-                }
-            });
+
+            const processed = processGroupExtras(
+                extras.map(e => ({ name: e.name, price: e.price, quantity: e.quantity || 1 })),
+                includedCount
+            );
+
+            flatGroupedExtras.push(...processed);
         });
 
         // Add Variants to Name? 
@@ -501,7 +599,8 @@ export default function ProductOrderModal({
                 unitPrice: activeBasePrice, // Use the substituted price
                 extras: allExtras,
                 sectionName: product.section,
-                imageUrl: product.image
+                imageUrl: product.image,
+                notes: notes.trim()
             },
             quantity
         );
@@ -527,7 +626,7 @@ export default function ProductOrderModal({
     if (!product) return null;
 
     const isMinMet = extraGroups.every(g => {
-        const count = selectedExtrasByGroup[g.id]?.length || 0;
+        const count = selectedExtrasByGroup[g.id]?.reduce((sum, e) => sum + (e.quantity || 1), 0) || 0;
         return g.min === 0 || count >= g.min;
     });
 
@@ -880,102 +979,281 @@ export default function ProductOrderModal({
                                 {extraGroups.length > 0 &&
                                     extraGroups.map((group, groupIdx) => {
                                         // Count selected in this group
-                                        const selectedCount = selectedExtrasByGroup[group.id]?.length || 0;
+                                        const selectedCount = selectedExtrasByGroup[group.id]?.reduce((sum, e) => sum + (e.quantity || 1), 0) || 0;
                                         const remainingIncluded = Math.max(0, group.included - selectedCount);
+
+                                        // Helper to get selection info for an extra in this group
+                                        const getExtraSelectionInfo = (extraName: string) => {
+                                            const selected = selectedExtrasByGroup[group.id] || [];
+                                            const extraItem = selected.find(e => e.name === extraName);
+                                            const quantity = extraItem ? (extraItem.quantity || 1) : 0;
+                                            
+                                            const processed = processGroupExtras(
+                                                selected.map(e => ({ name: e.name, price: e.price, quantity: e.quantity || 1 })),
+                                                group.included
+                                            );
+                                            const freeCount = processed.filter(p => p.name.startsWith(extraName) && p.price === 0).length;
+                                            const chargedCount = quantity - freeCount;
+
+                                            return { quantity, freeCount, chargedCount };
+                                        };
+
+                                        // Dynamic and gender-agreeing message for included extras
+                                        let includedText = null;
+                                        if (group.included > 0 && remainingIncluded > 0) {
+                                            const nameToUse = remainingIncluded > 1 
+                                                ? (group.titlePlural || 'extras') 
+                                                : (group.titleSingular || 'extra');
+                                            const lower = nameToUse.toLowerCase();
+                                            const isFeminine = (
+                                                lower.endsWith('a') || 
+                                                lower.endsWith('as') || 
+                                                lower.endsWith('ción') || 
+                                                lower.endsWith('ciones') || 
+                                                lower.endsWith('tad') || 
+                                                lower.endsWith('tades')
+                                            ) && lower !== 'extra' && lower !== 'extras';
+                                            const agreement = isFeminine
+                                                ? (remainingIncluded > 1 ? 'incluidas' : 'incluida')
+                                                : (remainingIncluded > 1 ? 'incluidos' : 'incluido');
+
+                                            const quantityWord = numberToWordsSpanish(remainingIncluded, isFeminine);
+                                            includedText = `¡Tienes ${quantityWord} ${nameToUse} ${agreement}!`;
+                                        }
 
                                         return (
                                             <div key={groupIdx} className="flex flex-col h-full mt-6">
                                                 <div className="sticky top-0 bg-[var(--color-product-modal-bg)] z-10 pb-2 mb-3 border-b border-white/5">
-                                                    <div className="flex justify-between items-baseline mb-1">
-                                                        <h4 className="font-bold text-[var(--color-product-extra-text)]">
-                                                            {group.title}
-                                                        </h4>
-                                                        <span className="text-xs text-[var(--color-product-extra-text)] opacity-70">
-                                                            {selectedCount}/{group.max > 0 ? group.max : '∞'}
-                                                        </span>
-                                                    </div>
+                                                     <div className="flex justify-between items-baseline mb-1">
+                                                         <h4 className="font-bold text-[var(--color-product-extra-text)]">
+                                                             {group.title}
+                                                         </h4>
+                                                         <span className="text-xs text-[var(--color-product-extra-text)] opacity-70">
+                                                             {selectedCount}/{group.max > 0 ? group.max : '∞'}
+                                                         </span>
+                                                     </div>
 
-                                                    {/* Helper text for limits */}
-                                                    <div className="flex flex-wrap gap-2 text-xs">
-                                                        {group.min > 0 && (
-                                                            <span className={selectedCount >= group.min ? 'text-green-400' : 'text-amber-400'}>
-                                                                Obligatorio: {group.min}
-                                                            </span>
-                                                        )}
-                                                        {group.included > 0 && remainingIncluded > 0 && (
-                                                            <span className="text-green-400 font-medium">
-                                                                ¡Tienes {remainingIncluded} extra{remainingIncluded > 1 ? 's' : ''} incluido{remainingIncluded > 1 ? 's' : ''}!
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </div>
+                                                     {/* Helper text for limits */}
+                                                     <div className="flex flex-wrap gap-2 text-xs">
+                                                         {group.min > 0 && (
+                                                             <span className={selectedCount >= group.min ? 'text-green-400' : 'text-amber-400'}>
+                                                                 Obligatorio: {group.min}
+                                                             </span>
+                                                         )}
+                                                         {includedText && (
+                                                             <span className="text-green-400 font-medium">
+                                                                 {includedText}
+                                                             </span>
+                                                         )}
+                                                     </div>
+                                                 </div>
 
-                                                <div className="space-y-2">
-                                                    {group.extras.map((extra, eIdx) => {
-                                                        const isSelected = isProductExtraSelected(group.id, extra.name);
-                                                        const isAtMax = group.max > 0 && selectedCount >= group.max;
-                                                        const isDisabled = !isSelected && isAtMax;
+                                                 <div className="space-y-2">
+                                                     {group.extras.map((extra, eIdx) => {
+                                                         const isSelected = selectedExtrasByGroup[group.id]?.some(e => e.name === extra.name);
+                                                         const isAtMax = group.max > 0 && selectedCount >= group.max;
+                                                         const isDisabled = !isSelected && isAtMax;
 
-                                                        // Is this specific extra free because of inclusion?
-                                                        // (If it's selected and part of the first 'included' count)
-                                                        const selectedIndex = selectedExtrasByGroup[group.id]?.findIndex(e => e.name === extra.name);
-                                                        const isFree = isSelected && selectedIndex !== undefined && selectedIndex < group.included;
-                                                        const willBeFree = !isSelected && remainingIncluded > 0;
+                                                         // If allowQuantity is true, render quantity controls
+                                                         if (group.allowQuantity) {
+                                                             const { quantity, freeCount } = getExtraSelectionInfo(extra.name);
+                                                             const isExtraSelected = quantity > 0;
+                                                             const isIncrementDisabled = isAtMax;
+                                                             const price = parseFloat(extra.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0');
 
-                                                        return (
-                                                            <button
-                                                                key={eIdx}
-                                                                onClick={() => toggleProductExtra(group.id, extra, group.max)}
-                                                                disabled={isDisabled}
-                                                                className={`
-                                                                    w-full flex justify-between items-center gap-2
-                                                                    p-3 rounded-lg border-2 transition-all text-left
-                                                                    ${isSelected
-                                                                        ? 'border-[var(--color-product-extra-selected)] bg-[var(--color-product-extra-selected)] text-white'
-                                                                        : isDisabled
-                                                                            ? 'border-transparent bg-gray-500/10 opacity-50 cursor-not-allowed'
-                                                                            : 'border-[var(--color-product-extra-bg)] bg-[var(--color-product-extra-bg)] hover:brightness-110 text-[var(--color-product-extra-text)]'
-                                                                    }
-                                                                `}
-                                                            >
-                                                                <div className="flex items-center gap-3">
-                                                                    <div className={`
-                                                                        w-5 h-5 rounded flex items-center justify-center transition-colors border-2 shrink-0
-                                                                        ${isSelected ? 'bg-white border-white text-[var(--color-product-extra-selected)]' : 'border-[var(--color-product-extra-text)] opacity-30'}
-                                                                    `}>
-                                                                        {isSelected && (
-                                                                            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                                                            </svg>
-                                                                        )}
-                                                                    </div>
-                                                                    <div className="flex flex-col">
-                                                                        <span className="text-sm font-medium">{extra.name}</span>
-                                                                        {(isFree || willBeFree) && parseFloat(extra.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0') > 0 && (
-                                                                            <span className="text-xs text-green-300 font-bold">¡Gratis!</span>
-                                                                        )}
-                                                                    </div>
-                                                                </div>
-                                                                <div className="flex items-center gap-2 font-bold shrink-0">
-                                                                    {isSelected ? (
-                                                                        <svg className="w-4 h-4 opacity-50 hover:opacity-100 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                                                        </svg>
-                                                                    ) : (
-                                                                        <span>+</span>
-                                                                    )}
-                                                                    {(!isFree && parseFloat(extra.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0') > 0) ? (
-                                                                        <span>{currency}{extra.price}</span>
-                                                                    ) : null}
-                                                                </div>
-                                                            </button>
-                                                        )
-                                                    })}
-                                                </div>
-                                            </div>
-                                        );
-                                    })
-                                }
+                                                             return (
+                                                                 <div
+                                                                     key={eIdx}
+                                                                     className={`
+                                                                         w-full flex justify-between items-center gap-2
+                                                                         p-3 rounded-lg border-2 transition-all
+                                                                         ${isExtraSelected
+                                                                             ? 'border-[var(--color-product-extra-selected)] bg-[var(--color-product-extra-selected)] text-white'
+                                                                             : isAtMax
+                                                                                 ? 'border-transparent bg-gray-500/10 opacity-50'
+                                                                                 : 'border-[var(--color-product-extra-bg)] bg-[var(--color-product-extra-bg)] text-[var(--color-product-extra-text)]'
+                                                                         }
+                                                                     `}
+                                                                 >
+                                                                     <div 
+                                                                         className={`flex items-center gap-3 flex-1 min-w-0 cursor-pointer ${isAtMax && !isExtraSelected ? 'cursor-not-allowed' : ''}`}
+                                                                         onClick={() => {
+                                                                             if (isExtraSelected) {
+                                                                                 updateProductExtraQuantity(group.id, extra, 0, group.max);
+                                                                             } else {
+                                                                                 if (!isAtMax) {
+                                                                                     updateProductExtraQuantity(group.id, extra, 1, group.max);
+                                                                                 }
+                                                                             }
+                                                                         }}
+                                                                     >
+                                                                         <div className={`
+                                                                             w-5 h-5 rounded flex items-center justify-center transition-colors border-2 shrink-0
+                                                                             ${isExtraSelected ? 'bg-white border-white text-[var(--color-product-extra-selected)]' : 'border-[var(--color-product-extra-text)] opacity-30'}
+                                                                         `}>
+                                                                             {isExtraSelected && (
+                                                                                 <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                                                                                 </svg>
+                                                                             )}
+                                                                         </div>
+                                                                         <div className="flex flex-col min-w-0">
+                                                                             <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                                                                                 <span className="text-sm font-medium truncate">{extra.name}</span>
+                                                                                 {extra.isRecommended && (
+                                                                                     <span className={`px-1.5 py-0.5 text-[9px] font-bold rounded-full uppercase shrink-0 tracking-wider transition-colors ${
+                                                                                         isExtraSelected 
+                                                                                             ? 'bg-white/20 text-white border border-white/30' 
+                                                                                             : 'bg-amber-500/20 text-amber-300 border border-amber-500/35'
+                                                                                     }`}>
+                                                                                         Recomendado
+                                                                                     </span>
+                                                                                 )}
+                                                                             </div>
+                                                                             {price > 0 && (
+                                                                                 <span className={`text-xs ${isExtraSelected ? 'text-white/80' : 'text-[var(--color-product-extra-text)] opacity-70'}`}>
+                                                                                     {currency}{price.toFixed(2)}
+                                                                                 </span>
+                                                                             )}
+                                                                             {freeCount > 0 && (
+                                                                                 <span className="text-xs text-green-300 font-bold">
+                                                                                     {freeCount === 1 ? '1 gratis' : `${numberToWordsSpanish(freeCount, true)} gratis`}
+                                                                                 </span>
+                                                                             )}
+                                                                         </div>
+                                                                     </div>
+
+                                                                     <div className="flex items-center gap-2 shrink-0">
+                                                                         {isExtraSelected ? (
+                                                                             <div className="flex items-center gap-2 bg-white/20 rounded-lg p-0.5 border border-white/20">
+                                                                                 <button
+                                                                                     onClick={() => updateProductExtraQuantity(group.id, extra, quantity - 1, group.max)}
+                                                                                     className="w-6 h-6 flex items-center justify-center hover:bg-white/10 rounded font-bold text-white transition-colors"
+                                                                                     aria-label={`Reducir cantidad de ${extra.name}`}
+                                                                                 >
+                                                                                     -
+                                                                                 </button>
+                                                                                 <span className="w-6 text-center text-sm font-bold text-white">
+                                                                                     {quantity}
+                                                                                 </span>
+                                                                                 <button
+                                                                                     onClick={() => updateProductExtraQuantity(group.id, extra, quantity + 1, group.max)}
+                                                                                     disabled={isIncrementDisabled}
+                                                                                     className={`w-6 h-6 flex items-center justify-center hover:bg-white/10 rounded font-bold text-white transition-colors ${isIncrementDisabled ? 'opacity-30 cursor-not-allowed' : ''}`}
+                                                                                     aria-label={`Incrementar cantidad de ${extra.name}`}
+                                                                                 >
+                                                                                     +
+                                                                                 </button>
+                                                                             </div>
+                                                                         ) : (
+                                                                             <button
+                                                                                 onClick={() => updateProductExtraQuantity(group.id, extra, 1, group.max)}
+                                                                                 disabled={isAtMax}
+                                                                                 className={`
+                                                                                     w-8 h-8 rounded-full border-2 flex items-center justify-center transition-colors font-bold text-lg
+                                                                                     ${isAtMax 
+                                                                                         ? 'border-transparent text-gray-500/30 cursor-not-allowed' 
+                                                                                         : 'border-[var(--color-product-extra-text)] text-[var(--color-product-extra-text)] opacity-50 hover:opacity-100'
+                                                                                     }
+                                                                                 `}
+                                                                             >
+                                                                                 +
+                                                                             </button>
+                                                                         )}
+                                                                     </div>
+                                                                 </div>
+                                                             );
+                                                         }
+
+                                                         // Is this specific extra free because of inclusion? (Non-quantity group)
+                                                         const selectedIndex = selectedExtrasByGroup[group.id]?.findIndex(e => e.name === extra.name);
+                                                         const isFree = isSelected && selectedIndex !== undefined && selectedIndex < group.included;
+                                                         const willBeFree = !isSelected && remainingIncluded > 0;
+
+                                                         return (
+                                                             <button
+                                                                 key={eIdx}
+                                                                 onClick={() => toggleProductExtra(group.id, extra, group.max)}
+                                                                 disabled={isDisabled}
+                                                                 className={`
+                                                                     w-full flex justify-between items-center gap-2
+                                                                     p-3 rounded-lg border-2 transition-all text-left
+                                                                     ${isSelected
+                                                                         ? 'border-[var(--color-product-extra-selected)] bg-[var(--color-product-extra-selected)] text-white'
+                                                                         : isDisabled
+                                                                             ? 'border-transparent bg-gray-500/10 opacity-50 cursor-not-allowed'
+                                                                             : 'border-[var(--color-product-extra-bg)] bg-[var(--color-product-extra-bg)] hover:brightness-110 text-[var(--color-product-extra-text)]'
+                                                                     }
+                                                                 `}
+                                                             >
+                                                                 <div className="flex items-center gap-3">
+                                                                     <div className={`
+                                                                         w-5 h-5 rounded flex items-center justify-center transition-colors border-2 shrink-0
+                                                                         ${isSelected ? 'bg-white border-white text-[var(--color-product-extra-selected)]' : 'border-[var(--color-product-extra-text)] opacity-30'}
+                                                                     `}>
+                                                                         {isSelected && (
+                                                                             <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                                                                             </svg>
+                                                                         )}
+                                                                     </div>
+                                                                     <div className="flex flex-col">
+                                                                         <div className="flex items-center gap-1.5 flex-wrap">
+                                                                             <span className="text-sm font-medium">{extra.name}</span>
+                                                                             {extra.isRecommended && (
+                                                                                 <span className={`px-1.5 py-0.5 text-[9px] font-bold rounded-full uppercase shrink-0 tracking-wider transition-colors ${
+                                                                                     isSelected 
+                                                                                         ? 'bg-white/20 text-white border border-white/30' 
+                                                                                         : 'bg-amber-500/20 text-amber-300 border border-amber-500/35'
+                                                                                 }`}>
+                                                                                     Recomendado
+                                                                                 </span>
+                                                                             )}
+                                                                         </div>
+                                                                         {(isFree || willBeFree) && parseFloat(extra.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0') > 0 && (
+                                                                             <span className="text-xs text-green-300 font-bold">¡Gratis!</span>
+                                                                         )}
+                                                                     </div>
+                                                                 </div>
+                                                                 <div className="flex items-center gap-2 font-bold shrink-0">
+                                                                     {isSelected ? (
+                                                                         <svg className="w-4 h-4 opacity-50 hover:opacity-100 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                                                         </svg>
+                                                                     ) : (
+                                                                         <span>+</span>
+                                                                     )}
+                                                                     {(!isFree && parseFloat(extra.price?.toString()?.replace(/[^0-9.,-]/g, '')?.replace(',', '.') || '0') > 0) ? (
+                                                                         <span>{currency}{extra.price}</span>
+                                                                     ) : null}
+                                                                 </div>
+                                                             </button>
+                                                         )
+                                                     })}
+                                                 </div>
+                                             </div>
+                                         );
+                                     })
+                                 }
+
+                                 {/* Observations/Notes Section */}
+                                 <div className="p-4 sm:p-5 border-t border-white/5 space-y-2">
+                                     <label 
+                                         htmlFor="product-notes" 
+                                         className="block text-md font-semibold text-white"
+                                         
+                                     >
+                                         Observaciones:
+                                     </label>
+                                     <textarea
+                                         id="product-notes"
+                                         rows={2}
+                                         placeholder="Ej: sin cebolla, salsas aparte, etc."
+                                         value={notes}
+                                         onChange={(e) => setNotes(e.target.value)}
+                                         className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-white/30 focus:outline-none focus:border-[var(--color-product-extra-selected)] transition-colors resize-none"
+                                     />
+                                 </div>
                             </div>
 
                             {/* Scroll Bottom Indicator */}
@@ -1037,7 +1315,7 @@ export default function ProductOrderModal({
                                 >
                                     {(() => {
                                         const unsatisfiedGroup = extraGroups.find(g => {
-                                            const count = selectedExtrasByGroup[g.id]?.length || 0;
+                                             const count = selectedExtrasByGroup[g.id]?.reduce((sum, e) => sum + (e.quantity || 1), 0) || 0;
                                             return g.min > 0 && count < g.min;
                                         });
 
@@ -1051,10 +1329,13 @@ export default function ProductOrderModal({
                                             );
                                         }
 
-                                        const missingCount = unsatisfiedGroup.min - (selectedExtrasByGroup[unsatisfiedGroup.id]?.length || 0);
-                                        const title = unsatisfiedGroup.titleSingular || 'opción';
+                                         const currentCount = selectedExtrasByGroup[unsatisfiedGroup.id]?.reduce((sum, e) => sum + (e.quantity || 1), 0) || 0;
+                                         const missingCount = unsatisfiedGroup.min - currentCount;
+                                         const title = missingCount > 1 
+                                             ? (unsatisfiedGroup.titlePlural || (unsatisfiedGroup.titleSingular || 'opción') + 's')
+                                             : (unsatisfiedGroup.titleSingular || 'opción');
 
-                                        return <span>Selecciona {missingCount} {title}{missingCount > 1 ? 's' : ''} más en {unsatisfiedGroup.title}</span>;
+                                         return <span>Selecciona {missingCount} {title} más en {unsatisfiedGroup.title}</span>;
                                     })()}
                                 </motion.button>
                             </div>

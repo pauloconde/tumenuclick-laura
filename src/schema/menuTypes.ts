@@ -255,6 +255,13 @@ export const extraType = defineType({
   fields: [
     defineField({ name: 'name', type: 'string', title: 'Nombre del Extra' }),
     defineField({ name: 'price', type: 'string', title: 'Precio del Extra' }),
+    defineField({
+      name: 'isRecommended',
+      type: 'boolean',
+      title: 'Recomendado',
+      description: 'Muestra una etiqueta de "Recomendado" en este extra.',
+      initialValue: false
+    }),
   ],
 });
 
@@ -498,6 +505,13 @@ export const extraGroupTemplateType = defineType({
       type: 'number',
       initialValue: 0,
       description: '0 = Sin límite'
+    }),
+    defineField({
+      name: 'allowQuantity',
+      title: 'Permitir Cantidad Variable',
+      type: 'boolean',
+      initialValue: false,
+      description: 'Si está activado, los clientes podrán seleccionar múltiples unidades de cada extra de este grupo.'
     }),
   ],
   preview: {

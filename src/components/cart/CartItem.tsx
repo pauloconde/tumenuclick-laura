@@ -80,6 +80,20 @@ export default function CartItem({ item, currency }: CartItemProps) {
                     </ul>
                 )}
 
+                {/* Notes */}
+                {item.notes && item.notes.trim() && (
+                    <div 
+                        className="text-xs mt-1.5 flex gap-1.5 items-center opacity-80"
+                        style={{
+                            color: 'var(--color-text-subtitle, #ffffff)',
+                            fontFamily: 'var(--font-product-description-family, inherit)'
+                        }}
+                    >
+                        <span className="shrink-0 font-semibold opacity-70">Obs:</span>
+                        <span className="truncate">{item.notes.trim()}</span>
+                    </div>
+                )}
+
                 {/* Price & Quantity */}
                 <div className="flex justify-between items-center mt-2">
                     <QuantityControl

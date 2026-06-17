@@ -8,6 +8,7 @@ import { openProductModal } from '../../cart/CartWrapper';
 interface Extra {
     name: string;
     price: string;
+    isRecommended?: boolean;
 }
 
 interface OptionGroup {
@@ -22,6 +23,7 @@ interface ExtraGroupRef {
     min?: number;
     included?: number;
     max?: number;
+    allowQuantity?: boolean;
 }
 
 interface MenuItem {

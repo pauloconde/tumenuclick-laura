@@ -20,7 +20,12 @@ interface FormatOptions {
 function formatExtras(extras: CartExtra[], currency: string): string {
     if (extras.length === 0) return '';
     return extras
-        .map(e => `   + ${e.name} (${currency}${e.price.toFixed(2)})`)
+        .map(e => {
+            if (e.price === 0) {
+                return `   + ${e.name}`;
+            }
+            return `   + ${e.name} (${currency}${e.price.toFixed(2)})`;
+        })
         .join('\n');
 }
 
@@ -34,6 +39,9 @@ function formatCartItem(item: CartItem, currency: string): string {
     let text = `${item.quantity}x ${item.name}`;
     if (extraLines) {
         text += '\n' + extraLines;
+    }
+    if (item.notes && item.notes.trim()) {
+        text += `\n   📝 Obs: "${item.notes.trim()}"`;
     }
     text += `\n   Subtotal: ${currency}${subtotal.toFixed(2)}`;
 
