@@ -21,7 +21,6 @@ export default defineConfig({
   plugins: [
     codeInput(),
     esESLocale(),
-    media(),
     structureTool({
       structure: (S) =>
         S.list()
@@ -98,6 +97,7 @@ export default defineConfig({
               ),
           ])
     }),
+    media(),
   ],
 
   schema: {
