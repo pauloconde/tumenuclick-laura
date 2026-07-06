@@ -67,6 +67,7 @@ interface ProductData {
     bestSeller?: boolean;
     isNew?: boolean;
     servings?: number;
+    protein?: number;
     section: string;
     sectionExtras?: SectionExtras;
     optionGroups?: OptionGroup[];
@@ -848,6 +849,13 @@ export default function ProductOrderModal({
                                         <div>
                                             <ServingsBadge servings={product.servings} />
                                         </div>
+                                    )}
+
+                                    {/* Protein badge */}
+                                    {product.protein && product.protein > 0 && (
+                                        <span className="px-3 py-1.5 bg-emerald-500/10 text-emerald-500 text-sm font-semibold rounded-full border border-emerald-500/20 flex items-center gap-1">
+                                            💪 Aporta {product.protein}g de proteína
+                                        </span>
                                     )}
                                 </div>
 

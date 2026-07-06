@@ -74,6 +74,12 @@ export const productType = defineType({
         defineField({ name: 'available', type: 'boolean', title: 'Disponible', initialValue: true }),
         defineField({ name: 'isNew', type: 'boolean', title: 'Producto Nuevo', description: 'Mostrar etiqueta "Nuevo" en el producto', initialValue: false }),
         defineField({ name: 'servings', type: 'number', title: 'Porciones / Personas', description: 'Para cuántas personas es este plato. Si está vacío o es 1, se asume individual.' }),
+        defineField({
+            name: 'protein',
+            type: 'number',
+            title: 'Proteína (Gramos)',
+            description: 'Cantidad de proteína que aporta este producto en gramos (opcional).'
+        }),
 
         // --- VISUALIZACIÓN ---
         defineField({

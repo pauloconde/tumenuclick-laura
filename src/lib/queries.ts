@@ -86,6 +86,7 @@ const menuDataQuery = `{
         available,
         isNew,
         servings,
+        protein,
         optionGroups[]{
           title,
           showTitle,
@@ -153,6 +154,7 @@ const menuDataQuery = `{
       bestSeller,
       isNew,
       servings,
+      protein,
       optionGroups[]{
         title,
         showTitle,
@@ -218,6 +220,7 @@ const menuDataQuery = `{
       available,
       isNew,
       servings,
+      protein,
       modalOrderLayout,
       optionGroups[]{
         title,
@@ -282,6 +285,7 @@ const menuDataQuery = `{
       bestSeller,
       isNew,
       servings,
+      protein,
       optionGroups[]{
         title,
         showTitle,

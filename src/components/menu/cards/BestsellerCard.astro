@@ -12,6 +12,7 @@ interface Props {
         bestSeller?: boolean;
         isNew?: boolean;
         servings?: number;
+        protein?: number;
         gallery?: string[];
         variantGroups?: any[];
     };
@@ -67,6 +68,7 @@ const galleryUrls = item.gallery ? item.gallery.map((img: string) => getImageUrl
         data-new-label={newsTitleSingular || "Nuevo"}
         data-new-label={newsTitleSingular || "Nuevo"}
         data-servings={String(item.servings || 0)}
+        data-protein={String(item.protein || 0)}
         data-gallery={JSON.stringify(galleryUrls)}
         data-variant-images={JSON.stringify(variantImages)}
     >

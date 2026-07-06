@@ -32,6 +32,7 @@ interface ProductCardProps {
         imgSrc?: string;
         alt?: string;
         bestSeller?: boolean;
+        protein?: number;
         optionGroups?: {
             title: string;
             options: { name: string; price: string; isDefault?: boolean }[];
@@ -96,6 +97,7 @@ export default function ProductCard({
             image: imageUrl,
             currency: currencySymbol,
             bestSeller: item.bestSeller,
+            protein: item.protein,
             section: sectionName,
             sectionExtras,
             optionGroups: item.optionGroups

@@ -62,6 +62,7 @@ export default function HeroSectionOrder({
             image: getImageUrl(item.imgSrc, 1080, { quality: 100 }),
             placeholderImage: imageUrl,
             currency: currencySymbol,
+            protein: item.protein,
             section: seasonalSpecials.title,
             availability: item.availability,
             extras: item.extras,

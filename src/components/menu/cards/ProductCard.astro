@@ -15,6 +15,7 @@ interface MenuItemDetailedItem {
     bestSeller?: boolean;
     isNew?: boolean;
     servings?: number;
+    protein?: number;
     gallery?: string[];
     variantGroups?: any[];
 }
@@ -74,6 +75,7 @@ const galleryUrls = item.gallery ? item.gallery.map(img => getImageUrl(img, 800)
     data-section={sectionName}
     data-section={sectionName}
     data-servings={String(item.servings || 0)}
+    data-protein={String(item.protein || 0)}
     data-gallery={JSON.stringify(galleryUrls)}
     data-variant-images={JSON.stringify(variantImages)}
 >

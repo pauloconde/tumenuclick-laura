@@ -28,6 +28,11 @@ export default defineConfig({
     },
     ssr: {
       noExternal: ['@magicmenu/ui']
+    },
+    resolve: {
+      alias: {
+        'react/compiler-runtime': 'react-compiler-runtime'
+      }
     }
   },
 

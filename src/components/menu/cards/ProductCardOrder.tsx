@@ -36,6 +36,7 @@ interface ProductCardProps {
         bestSeller?: boolean;
         isNew?: boolean;
         servings?: number;
+        protein?: number;
         extras?: {
             name: string;
             price: string;
@@ -131,6 +132,7 @@ export default function ProductCardOrder({
             bestSeller: item.bestSeller,
             isNew: item.isNew,
             servings: item.servings,
+            protein: item.protein,
             section: sectionName,
             sectionExtras,
             optionGroups: item.optionGroups,
@@ -302,6 +304,13 @@ export default function ProductCardOrder({
                 >
                     {item.description}
                 </p>
+                {item.protein && item.protein > 0 && (
+                    <div className="mt-2 flex">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[0.7rem] font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                            💪 Aporta {item.protein}g de proteína
+                        </span>
+                    </div>
+                )}
             </div>
 
             {/* Add / Quantity Button */}

@@ -26,6 +26,7 @@ interface BestSellerCardProps {
         bestSeller?: boolean;
         isNew?: boolean;
         servings?: number;
+        protein?: number;
         sectionName?: string;
         optionGroups?: any[];
         variantGroups?: any[];
@@ -79,6 +80,7 @@ export default function BestSellerCardOrder({
             currency: currencySymbol,
             bestSeller: item.bestSeller,
             isNew: item.isNew,
+            protein: item.protein,
             section: item.sectionName,
             optionGroups: item.optionGroups,
             variantGroups: item.variantGroups,
