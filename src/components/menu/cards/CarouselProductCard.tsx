@@ -29,6 +29,9 @@ interface CarouselProductCardProps {
         servings?: number;
         protein?: number;
         sectionName?: string;
+        orderPrefix?: string;
+        orderSuffix?: string;
+        packagingCost?: number;
         optionGroups?: any[];
         variantGroups?: any[];
         extras?: {
@@ -85,6 +88,9 @@ export default function CarouselProductCard({
             isNew: item.isNew,
             protein: item.protein,
             section: item.sectionName,
+            orderPrefix: item.orderPrefix,
+            orderSuffix: item.orderSuffix,
+            packagingCost: item.packagingCost,
             optionGroups: item.optionGroups,
             extras: item.extras,
             extrasMin: item.extrasMin,
@@ -109,7 +115,10 @@ export default function CarouselProductCard({
             unitPrice: basePrice,
             extras: [],
             sectionName: item.sectionName || 'Menu',
-            imageUrl
+            imageUrl,
+            orderPrefix: item.orderPrefix,
+            orderSuffix: item.orderSuffix,
+            packagingCost: item.packagingCost,
         });
     };
 

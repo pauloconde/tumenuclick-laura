@@ -48,7 +48,10 @@ export default function BestSellersSectionOrder({ menuData }: BestSellersSection
                             openProductModal({
                                 ...data,
                                 sectionExtras: item.sectionExtras,
-                                sectionName: item.sectionName
+                                sectionName: item.sectionName || data.sectionName,
+                                orderPrefix: item.orderPrefix ?? data.orderPrefix,
+                                orderSuffix: item.orderSuffix ?? data.orderSuffix,
+                                packagingCost: item.packagingCost ?? data.packagingCost,
                             });
                         }}
                     />

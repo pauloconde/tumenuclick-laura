@@ -27,6 +27,9 @@ export interface CartItem {
     sectionName: string;     // For grouping in WhatsApp message
     imageUrl?: string;       // For cart display
     notes?: string;          // Customer's custom notes
+    orderPrefix?: string;    // Prefix in WhatsApp order ticket (e.g. "Paninis de")
+    orderSuffix?: string;    // Suffix in WhatsApp order ticket
+    packagingCost?: number;  // Cost per unit of packaging for this item
 }
 
 interface CartState {

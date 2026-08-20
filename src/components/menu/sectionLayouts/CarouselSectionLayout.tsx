@@ -41,6 +41,9 @@ interface MenuItem {
 interface Section {
     title: string;
     subtitle?: string;
+    orderPrefix?: string;
+    orderSuffix?: string;
+    packagingCost?: number;
     items?: MenuItem[];
     extraGroupsRefs?: ExtraGroupRef[];
 }
@@ -116,6 +119,9 @@ export default function CarouselSectionLayout({
                         item={{
                             ...item,
                             sectionName: section.title,
+                            orderPrefix: item.orderPrefix ?? section.orderPrefix,
+                            orderSuffix: item.orderSuffix ?? section.orderSuffix,
+                            packagingCost: typeof item.packagingCost === 'number' ? item.packagingCost : section.packagingCost,
                             // NO sectionExtras here to avoid TS error on 'item'
                         }}
                         currencySymbol={currencySymbol}
@@ -126,7 +132,10 @@ export default function CarouselSectionLayout({
                             openProductModal({
                                 ...data,
                                 sectionExtras: sectionExtras, // Pass here!!
-                                sectionName: section.title
+                                sectionName: section.title,
+                                orderPrefix: item.orderPrefix ?? section.orderPrefix,
+                                orderSuffix: item.orderSuffix ?? section.orderSuffix,
+                                packagingCost: typeof item.packagingCost === 'number' ? item.packagingCost : section.packagingCost,
                             });
                         }}
                     />

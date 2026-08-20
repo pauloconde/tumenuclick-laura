@@ -64,6 +64,9 @@ export default function HeroSectionOrder({
             currency: currencySymbol,
             protein: item.protein,
             section: seasonalSpecials.title,
+            orderPrefix: item.orderPrefix,
+            orderSuffix: item.orderSuffix,
+            packagingCost: item.packagingCost,
             availability: item.availability,
             extras: item.extras,
             extrasMin: item.extrasMin,
@@ -88,7 +91,10 @@ export default function HeroSectionOrder({
             unitPrice: basePrice,
             extras: [],
             sectionName: seasonalSpecials.title || 'Especiales',
-            imageUrl
+            imageUrl,
+            orderPrefix: item.orderPrefix,
+            orderSuffix: item.orderSuffix,
+            packagingCost: item.packagingCost,
         });
     };
 

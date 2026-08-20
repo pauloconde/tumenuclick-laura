@@ -135,6 +135,9 @@ const menuDataQuery = `{
     _type,
     title,
     subtitle,
+    orderPrefix,
+    orderSuffix,
+    packagingCost,
     version,
     designConfig,
     customStyles,
@@ -266,6 +269,9 @@ const menuDataQuery = `{
     _type,
     title,
     subtitle,
+    orderPrefix,
+    orderSuffix,
+    packagingCost,
     version,
     designConfig,
     customStyles,
@@ -371,6 +377,30 @@ export async function getMenuData() {
       bestSeller: bestSellerSlugs.has(item.slug || '')
     });
 
+    // Mapeo de categorías para propagar prefijo/sufijo/costo de envase de comanda
+    const productCategoryMap = new Map<string, { sectionTitle: string; orderPrefix?: string; orderSuffix?: string; packagingCost?: number }>();
+
+    const allCategories: any[] = (data.newCategories || []).map((cat: any) => ({
+      ...cat,
+      orderPrefix: cat.orderPrefix || '',
+      orderSuffix: cat.orderSuffix || '',
+      packagingCost: typeof cat.packagingCost === 'number' ? cat.packagingCost : undefined
+    }));
+
+    // Registrar los productos asociados a su sección para asociar prefijo/sufijo/envase a bestsellers y specials
+    allCategories.forEach((cat: any) => {
+      (cat.items || []).forEach((item: any) => {
+        if (item.slug) {
+          productCategoryMap.set(item.slug, {
+            sectionTitle: cat.title,
+            orderPrefix: cat.orderPrefix,
+            orderSuffix: cat.orderSuffix,
+            packagingCost: cat.packagingCost
+          });
+        }
+      });
+    });
+
     return {
       currencySymbol: data.menu.currencySymbol,
       priceDivider: data.menu.priceDivider,
@@ -381,11 +411,19 @@ export async function getMenuData() {
       seasonalSpecials: data.menu.seasonalSpecials
         ? {
             ...data.menu.seasonalSpecials,
-            items: (data.menu.seasonalSpecials.items || []).map(withBestSeller)
+            items: (data.menu.seasonalSpecials.items || []).map((item: any) => {
+              const catInfo = item.slug ? productCategoryMap.get(item.slug) : undefined;
+              return {
+                ...withBestSeller(item),
+                sectionName: catInfo?.sectionTitle || data.menu.seasonalSpecials.title || 'Especiales',
+                orderPrefix: catInfo?.orderPrefix,
+                orderSuffix: catInfo?.orderSuffix,
+                packagingCost: catInfo?.packagingCost
+              };
+            })
           }
         : null,
       sections: (() => {
-        const allCategories: any[] = data.newCategories || [];
         const orderIds: string[] = (data.menu.categoriesOrder || []).map((c: any) => c._id);
 
         // Si hay un orden definido, úsalo; si no, usa el array tal cual
@@ -403,17 +441,30 @@ export async function getMenuData() {
             : (section.items || []);
           return {
             ...section,
-            items: items.map(withBestSeller)
+            items: items.map((item: any) => ({
+              ...withBestSeller(item),
+              sectionName: section.title,
+              orderPrefix: section.orderPrefix,
+              orderSuffix: section.orderSuffix,
+              packagingCost: typeof item.packagingCost === 'number' ? item.packagingCost : section.packagingCost
+            }))
           };
         });
       })(),
       bestSellersTitleSingular: data.menu.bestSellersTitleSingular,
       bestSellersTitlePlural: data.menu.bestSellersTitlePlural,
       // bestSellersItems: todos son bestsellers por definición
-      bestSellersItems: (data.menu.bestSellersItems ?? []).map((item: any) => ({
-        ...item,
-        bestSeller: true
-      })),
+      bestSellersItems: (data.menu.bestSellersItems ?? []).map((item: any) => {
+        const catInfo = item.slug ? productCategoryMap.get(item.slug) : undefined;
+        return {
+          ...item,
+          bestSeller: true,
+          sectionName: catInfo?.sectionTitle || item.sectionName || 'Best Sellers',
+          orderPrefix: catInfo?.orderPrefix,
+          orderSuffix: catInfo?.orderSuffix,
+          packagingCost: catInfo?.packagingCost
+        };
+      }),
       showNewsSection: data.menu.showNewsSection,
       newsTitleSingular: data.menu.newsTitleSingular,
       newsTitlePlural: data.menu.newsTitlePlural,
@@ -440,7 +491,7 @@ export async function getMenuData() {
       whatsappMessage: data.brand.whatsappMessage,
       // Cart WhatsApp button text
       cartWhatsappButtonText: data.brand.cartWhatsappButtonText || 'Enviar por WhatsApp',
-      whatsappFooterText: data.brand.whatsappFooterText || '_Enviado desde el TuMenú.click_',
+      whatsappFooterText: data.brand.whatsappFooterText || '_tumenu.click_',
       // Add config for GA4
       config: data.config
     };

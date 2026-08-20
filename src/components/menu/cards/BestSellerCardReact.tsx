@@ -25,6 +25,9 @@ interface BestSellerCardProps {
         bestSeller?: boolean;
         // Legacy extras removed
         sectionName?: string;
+        orderPrefix?: string;
+        orderSuffix?: string;
+        packagingCost?: number;
     };
     currencySymbol: string;
     priceDivider: string;
@@ -68,6 +71,9 @@ export default function BestSellerCardReact({
             currency: currencySymbol,
             bestSeller: item.bestSeller,
             section: item.sectionName,
+            orderPrefix: item.orderPrefix,
+            orderSuffix: item.orderSuffix,
+            packagingCost: item.packagingCost,
         });
     };
 
@@ -82,8 +88,11 @@ export default function BestSellerCardReact({
             name: item.name,
             unitPrice: basePrice,
             extras: [],
-            sectionName: 'Best Sellers',
-            imageUrl
+            sectionName: item.sectionName || 'Best Sellers',
+            imageUrl,
+            orderPrefix: item.orderPrefix,
+            orderSuffix: item.orderSuffix,
+            packagingCost: item.packagingCost,
         });
     };
 

@@ -7,6 +7,27 @@ export const categoryType = defineType({
   fields: [
     defineField({ name: 'title', type: 'string', title: 'Título Sección' }),
     defineField({ name: 'subtitle', type: 'string', title: 'Subtítulo' }),
+    defineField({
+      name: 'orderPrefix',
+      type: 'string',
+      title: 'Prefijo en Comanda',
+      description: 'Texto que antecede al nombre del producto en el mensaje de WhatsApp (ej: "Paninis de"). Vacío por defecto.',
+      initialValue: ''
+    }),
+    defineField({
+      name: 'orderSuffix',
+      type: 'string',
+      title: 'Sufijo en Comanda',
+      description: 'Texto que se agrega al final del nombre del producto en el mensaje de WhatsApp. Vacío por defecto.',
+      initialValue: ''
+    }),
+    defineField({
+      name: 'packagingCost',
+      type: 'number',
+      title: 'Costo del Envase',
+      description: 'Costo del envase/empaque para esta categoría en USD.',
+      initialValue: 0.70
+    }),
     defineField({ name: 'icon', type: 'image', title: 'Ícono de la Categoría', options: { hotspot: true }, description: 'Usado en el layout de Grid de Iconos' }),
     defineField({
       name: 'version',

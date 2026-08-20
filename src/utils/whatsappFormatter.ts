@@ -30,13 +30,27 @@ function formatExtras(extras: CartExtra[], currency: string): string {
 }
 
 /**
+ * Format item name with order prefix and suffix if present
+ */
+export function formatItemOrderName(item: CartItem): string {
+    const parts = [
+        item.orderPrefix?.trim(),
+        item.name?.trim(),
+        item.orderSuffix?.trim()
+    ].filter(Boolean);
+
+    return parts.join(' ');
+}
+
+/**
  * Format a single cart item
  */
 function formatCartItem(item: CartItem, currency: string): string {
     const extraLines = formatExtras(item.extras, currency);
     const subtotal = calculateItemSubtotal(item);
+    const displayName = formatItemOrderName(item);
 
-    let text = `${item.quantity}x ${item.name}`;
+    let text = `${item.quantity}x ${displayName}`;
     if (extraLines) {
         text += '\n' + extraLines;
     }
@@ -66,7 +80,25 @@ export function formatCartToWhatsApp(
 
     const itemsText = items.map(item => formatCartItem(item, currency)).join('\n\n');
 
-    const footer = `*TOTAL: ${currency}${total.toFixed(2)}*`;
+    // Calculate packaging count and total
+    const itemsSubtotal = items.reduce((sum, item) => sum + calculateItemSubtotal(item), 0);
+    const packagingUnits = items.reduce((sum, item) => {
+        const cost = item.packagingCost;
+        return sum + (typeof cost === 'number' && cost > 0 ? item.quantity : 0);
+    }, 0);
+    const packagingTotal = items.reduce((sum, item) => {
+        const cost = item.packagingCost;
+        return sum + (typeof cost === 'number' && cost > 0 ? cost * item.quantity : 0);
+    }, 0);
+
+    const finalTotal = itemsSubtotal + packagingTotal;
+
+    const totalLines: string[] = [];
+    if (packagingUnits > 0 && packagingTotal > 0) {
+        totalLines.push(`*Subtotal:* ${currency}${itemsSubtotal.toFixed(2)}`);
+        totalLines.push(`*Envases (${packagingUnits}):* ${currency}${packagingTotal.toFixed(2)}`);
+    }
+    totalLines.push(`*TOTAL: ${currency}${finalTotal.toFixed(2)}*`);
 
     // Fulfillment Details
     let fulfillmentText = '';
@@ -88,10 +120,10 @@ export function formatCartToWhatsApp(
         separator,
         itemsText,
         separator,
-        footer,
+        ...totalLines,
         fulfillmentText,
         '',
-        footerText || '_Enviado desde el TuMenú.click_'
+        footerText || '_tumenu.click_'
     ].filter(line => line !== '').join('\n'); // Filter empty strings to avoid extra newlines if fulfillmentText is empty
 
     return message;

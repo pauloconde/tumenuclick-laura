@@ -1132,7 +1132,7 @@ export const brandType = defineType({
     defineField({ name: 'whatsappNumber', title: 'Número de WhatsApp', type: 'string', group: 'general' }),
     defineField({ name: 'whatsappMessage', title: 'Mensaje inicial', type: 'string', group: 'general' }),
     defineField({ name: 'cartWhatsappButtonText', type: 'string', title: 'Texto del Botón de Pedidos', description: 'Texto que aparece en el botón del carrito (ej: "Enviar por WhatsApp")', initialValue: 'Enviar por WhatsApp', group: 'general' }),
-    defineField({ name: 'whatsappFooterText', type: 'string', title: 'Pie de página de WhatsApp', description: 'Texto al final del mensaje (ej: "_Enviado desde el menú digital_")', initialValue: '_Enviado desde el menú digital_', group: 'general' }),
+    defineField({ name: 'whatsappFooterText', type: 'string', title: 'Pie de página de WhatsApp', description: 'Texto al final del mensaje (ej: "_tumenu.click_")', initialValue: '_tumenu.click_', group: 'general' }),
     defineField({ name: 'addresses', title: 'Sucursales', type: 'array', of: [{ type: 'address' }], group: 'general' }),
     defineField({ name: 'addressesSectionTitle', title: 'Título Sucursales', type: 'string', group: 'general' }),
 

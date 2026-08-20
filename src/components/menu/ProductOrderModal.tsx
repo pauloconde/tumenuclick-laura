@@ -69,6 +69,9 @@ interface ProductData {
     servings?: number;
     protein?: number;
     section: string;
+    orderPrefix?: string;
+    orderSuffix?: string;
+    packagingCost?: number;
     sectionExtras?: SectionExtras;
     optionGroups?: OptionGroup[];
     optionGroupsRefs?: OptionGroup[];
@@ -601,7 +604,10 @@ export default function ProductOrderModal({
                 extras: allExtras,
                 sectionName: product.section,
                 imageUrl: product.image,
-                notes: notes.trim()
+                notes: notes.trim(),
+                orderPrefix: product.orderPrefix,
+                orderSuffix: product.orderSuffix,
+                packagingCost: product.packagingCost,
             },
             quantity
         );

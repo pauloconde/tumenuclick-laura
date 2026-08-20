@@ -28,6 +28,9 @@ interface BestSellerCardProps {
         servings?: number;
         protein?: number;
         sectionName?: string;
+        orderPrefix?: string;
+        orderSuffix?: string;
+        packagingCost?: number;
         optionGroups?: any[];
         variantGroups?: any[];
         extras?: {
@@ -82,6 +85,9 @@ export default function BestSellerCardOrder({
             isNew: item.isNew,
             protein: item.protein,
             section: item.sectionName,
+            orderPrefix: item.orderPrefix,
+            orderSuffix: item.orderSuffix,
+            packagingCost: item.packagingCost,
             optionGroups: item.optionGroups,
             variantGroups: item.variantGroups,
             extras: item.extras,
@@ -104,8 +110,11 @@ export default function BestSellerCardOrder({
             name: item.name,
             unitPrice: basePrice,
             extras: [],
-            sectionName: 'Best Sellers',
-            imageUrl
+            sectionName: item.sectionName || 'Best Sellers',
+            imageUrl,
+            orderPrefix: item.orderPrefix,
+            orderSuffix: item.orderSuffix,
+            packagingCost: item.packagingCost,
         });
     };
 

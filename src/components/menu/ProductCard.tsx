@@ -37,8 +37,14 @@ interface ProductCardProps {
             title: string;
             options: { name: string; price: string; isDefault?: boolean }[];
         }[];
+        orderPrefix?: string;
+        orderSuffix?: string;
+        packagingCost?: number;
     };
     sectionName: string;
+    orderPrefix?: string;
+    orderSuffix?: string;
+    packagingCost?: number;
     currencySymbol: string;
     priceDivider: string;
     bestSellersTitleSingular: string;
@@ -60,6 +66,9 @@ interface ProductCardProps {
 export default function ProductCard({
     item,
     sectionName,
+    orderPrefix,
+    orderSuffix,
+    packagingCost,
     currencySymbol,
     bestSellersTitleSingular,
     imageUrl,
@@ -67,6 +76,10 @@ export default function ProductCard({
     onOpenModal
 }: ProductCardProps) {
     const cart = useStore($cart);
+
+    const effectivePrefix = item.orderPrefix ?? orderPrefix;
+    const effectiveSuffix = item.orderSuffix ?? orderSuffix;
+    const effectivePackagingCost = typeof item.packagingCost === 'number' ? item.packagingCost : packagingCost;
 
     // Normalize title
     const formattedName = formatProductTitle(item.name);
@@ -99,6 +112,9 @@ export default function ProductCard({
             bestSeller: item.bestSeller,
             protein: item.protein,
             section: sectionName,
+            orderPrefix: effectivePrefix,
+            orderSuffix: effectiveSuffix,
+            packagingCost: effectivePackagingCost,
             sectionExtras,
             optionGroups: item.optionGroups
         });
@@ -121,7 +137,10 @@ export default function ProductCard({
             unitPrice: basePrice,
             extras: [],
             sectionName,
-            imageUrl
+            imageUrl,
+            orderPrefix: effectivePrefix,
+            orderSuffix: effectiveSuffix,
+            packagingCost: effectivePackagingCost,
         });
     };
 

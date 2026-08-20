@@ -69,8 +69,14 @@ interface ProductCardProps {
             variants: { name: string; price: string; isDefault?: boolean; image?: any }[];
         }[];
         gallery?: string[];
+        orderPrefix?: string;
+        orderSuffix?: string;
+        packagingCost?: number;
     };
     sectionName: string;
+    orderPrefix?: string;
+    orderSuffix?: string;
+    packagingCost?: number;
     currencySymbol: string;
     priceDivider: string;
     bestSellersTitleSingular: string;
@@ -94,6 +100,9 @@ interface ProductCardProps {
 export default function ProductCardOrder({
     item,
     sectionName,
+    orderPrefix,
+    orderSuffix,
+    packagingCost,
     currencySymbol,
     bestSellersTitleSingular,
     newsTitleSingular,
@@ -102,6 +111,10 @@ export default function ProductCardOrder({
     onOpenModal
 }: ProductCardProps) {
     const cart = useStore($cart);
+
+    const effectivePrefix = item.orderPrefix ?? orderPrefix;
+    const effectiveSuffix = item.orderSuffix ?? orderSuffix;
+    const effectivePackagingCost = typeof item.packagingCost === 'number' ? item.packagingCost : packagingCost;
 
     // Check if product has extras (complex product)
     const hasExtras = (sectionExtras && (
@@ -134,6 +147,9 @@ export default function ProductCardOrder({
             servings: item.servings,
             protein: item.protein,
             section: sectionName,
+            orderPrefix: effectivePrefix,
+            orderSuffix: effectiveSuffix,
+            packagingCost: effectivePackagingCost,
             sectionExtras,
             optionGroups: item.optionGroups,
             optionGroupsRefs: item.optionGroupsRefs,
@@ -164,7 +180,10 @@ export default function ProductCardOrder({
             unitPrice: basePrice,
             extras: [],
             sectionName,
-            imageUrl
+            imageUrl,
+            orderPrefix: effectivePrefix,
+            orderSuffix: effectiveSuffix,
+            packagingCost: effectivePackagingCost,
         });
     };
 

@@ -53,6 +53,9 @@ interface MenuItem {
 interface Section {
     title: string;
     subtitle?: string;
+    orderPrefix?: string;
+    orderSuffix?: string;
+    packagingCost?: number;
     items?: MenuItem[];
     extraGroupsRefs?: ExtraGroupRef[];
 }
@@ -151,6 +154,9 @@ export default function DefaultSectionLayout({
                                 key={item.slug || `${section.title}-${idx}`}
                                 item={item}
                                 sectionName={section.title}
+                                orderPrefix={section.orderPrefix}
+                                orderSuffix={section.orderSuffix}
+                                packagingCost={section.packagingCost}
                                 currencySymbol={currencySymbol}
                                 priceDivider={priceDivider}
                                 bestSellersTitleSingular={bestSellersTitleSingular}
