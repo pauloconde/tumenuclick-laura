@@ -210,6 +210,8 @@ const menuDataQuery = `{
     },
     bestSellersTitleSingular,
     bestSellersTitlePlural,
+    bestSellersAutoplay,
+    bestSellersAutoplayDelay,
     "bestSellersItems": bestSellersItems[]->{
       name,
       "slug": slug.current,
@@ -453,6 +455,8 @@ export async function getMenuData() {
       })(),
       bestSellersTitleSingular: data.menu.bestSellersTitleSingular,
       bestSellersTitlePlural: data.menu.bestSellersTitlePlural,
+      bestSellersAutoplay: Boolean(data.menu.bestSellersAutoplay),
+      bestSellersAutoplayDelay: data.menu.bestSellersAutoplayDelay ?? 3,
       // bestSellersItems: todos son bestsellers por definición
       bestSellersItems: (data.menu.bestSellersItems ?? []).map((item: any) => {
         const catInfo = item.slug ? productCategoryMap.get(item.slug) : undefined;

@@ -1154,6 +1154,22 @@ export const menuType = defineType({
     defineField({ name: 'bestSellersTitleSingular', title: 'Título BestSeller Singular', type: 'string' }),
     defineField({ name: 'bestSellersTitlePlural', title: 'Título BestSellers Plural', type: 'string' }),
     defineField({
+      name: 'bestSellersAutoplay',
+      title: 'Desplazamiento Continuo Infinito (Autoplay)',
+      type: 'boolean',
+      initialValue: false,
+      description: 'Si está activado, la sección de Más Vendidos se desplazará de forma continua, suave e infinita.'
+    }),
+    defineField({
+      name: 'bestSellersAutoplayDelay',
+      title: 'Velocidad de Desplazamiento',
+      type: 'number',
+      initialValue: 3,
+      description: 'Velocidad del movimiento continuo (1: Suave/lento, 3: Normal, 5: Rápido). Por defecto: 3.',
+      validation: (Rule) => Rule.min(1).max(10),
+      hidden: ({ parent }) => !parent?.bestSellersAutoplay
+    }),
+    defineField({
       name: 'bestSellersItems',
       title: 'Productos BestSellers',
       type: 'array',

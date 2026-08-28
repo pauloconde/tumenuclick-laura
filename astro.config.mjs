@@ -26,6 +26,7 @@ export default defineConfig({
       // Expose environment variables to the client (including Sanity Studio)
       'import.meta.env.SANITY_STUDIO_DEV_MODE': JSON.stringify(env.SANITY_STUDIO_DEV_MODE || 'false'),
     },
+
     ssr: {
       noExternal: ['@magicmenu/ui']
     },
