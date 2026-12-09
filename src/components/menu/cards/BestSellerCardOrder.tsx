@@ -17,6 +17,7 @@ interface BestSellerCardProps {
     item: {
         name: string;
         slug?: string;
+        available?: boolean;
         price: string;
         price2?: string;
         price3?: string;
@@ -58,6 +59,10 @@ export default function BestSellerCardOrder({
     newsTitleSingular,
     onOpenModal
 }: BestSellerCardProps) {
+    if (!item || item.available === false) {
+        return null;
+    }
+
     const cart = useStore($cart);
 
     const imageUrl = getImageUrl(item.imgSrc, 300);

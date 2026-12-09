@@ -73,7 +73,7 @@ const menuDataQuery = `{
     seasonalSpecials{
       title,
       subtitle,
-      items[]{
+      items[defined(@) && defined(@->) && @->available != false]->{
         name,
         "slug": slug.current,
         subtitle,
@@ -143,7 +143,7 @@ const menuDataQuery = `{
     customStyles,
     sortAlphabetically,
     "iconUrl": icon.asset->url,
-    "items": products[]->{
+    "items": products[defined(@) && defined(@->) && @->available != false]->{
       name,
       "slug": slug.current,
       subtitle,
@@ -212,7 +212,7 @@ const menuDataQuery = `{
     bestSellersTitlePlural,
     bestSellersAutoplay,
     bestSellersAutoplayDelay,
-    "bestSellersItems": bestSellersItems[]->{
+    "bestSellersItems": bestSellersItems[defined(@) && defined(@->) && @->available != false]->{
       name,
       "slug": slug.current,
       subtitle,
@@ -279,7 +279,7 @@ const menuDataQuery = `{
     customStyles,
     sortAlphabetically,
     "iconUrl": icon.asset->url,
-    "items": products[]->{
+    "items": products[defined(@) && defined(@->) && @->available != false]->{
       name,
       "slug": slug.current,
       subtitle,
@@ -370,7 +370,10 @@ export async function getMenuData() {
 
     // Conjunto de slugs de bestsellers para derivar el badge en cada producto
     const bestSellerSlugs = new Set<string>(
-      (data.menu.bestSellersItems || []).map((p: any) => p.slug).filter(Boolean)
+      (data.menu.bestSellersItems || [])
+        .filter((p: any) => p && p.available !== false)
+        .map((p: any) => p.slug)
+        .filter(Boolean)
     );
 
     // Helper: inyecta bestSeller computado en un item de producto
@@ -386,7 +389,8 @@ export async function getMenuData() {
       ...cat,
       orderPrefix: cat.orderPrefix || '',
       orderSuffix: cat.orderSuffix || '',
-      packagingCost: typeof cat.packagingCost === 'number' ? cat.packagingCost : undefined
+      packagingCost: typeof cat.packagingCost === 'number' ? cat.packagingCost : undefined,
+      items: (cat.items || []).filter((item: any) => item && item.available !== false)
     }));
 
     // Registrar los productos asociados a su sección para asociar prefijo/sufijo/envase a bestsellers y specials
@@ -413,16 +417,18 @@ export async function getMenuData() {
       seasonalSpecials: data.menu.seasonalSpecials
         ? {
             ...data.menu.seasonalSpecials,
-            items: (data.menu.seasonalSpecials.items || []).map((item: any) => {
-              const catInfo = item.slug ? productCategoryMap.get(item.slug) : undefined;
-              return {
-                ...withBestSeller(item),
-                sectionName: catInfo?.sectionTitle || data.menu.seasonalSpecials.title || 'Especiales',
-                orderPrefix: catInfo?.orderPrefix,
-                orderSuffix: catInfo?.orderSuffix,
-                packagingCost: catInfo?.packagingCost
-              };
-            })
+            items: (data.menu.seasonalSpecials.items || [])
+              .filter((item: any) => item && item.available !== false)
+              .map((item: any) => {
+                const catInfo = item.slug ? productCategoryMap.get(item.slug) : undefined;
+                return {
+                  ...withBestSeller(item),
+                  sectionName: catInfo?.sectionTitle || data.menu.seasonalSpecials.title || 'Especiales',
+                  orderPrefix: catInfo?.orderPrefix,
+                  orderSuffix: catInfo?.orderSuffix,
+                  packagingCost: catInfo?.packagingCost
+                };
+              })
           }
         : null,
       sections: (() => {
@@ -436,11 +442,12 @@ export async function getMenuData() {
           : allCategories;
 
         return ordered.map((section: any) => {
+          const rawItems = (section.items || []).filter((item: any) => item && item.available !== false);
           const items = section.sortAlphabetically
-            ? [...(section.items || [])].sort((a: any, b: any) =>
+            ? [...rawItems].sort((a: any, b: any) =>
                 (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' })
               )
-            : (section.items || []);
+            : rawItems;
           return {
             ...section,
             items: items.map((item: any) => ({
@@ -458,17 +465,19 @@ export async function getMenuData() {
       bestSellersAutoplay: Boolean(data.menu.bestSellersAutoplay),
       bestSellersAutoplayDelay: data.menu.bestSellersAutoplayDelay ?? 3,
       // bestSellersItems: todos son bestsellers por definición
-      bestSellersItems: (data.menu.bestSellersItems ?? []).map((item: any) => {
-        const catInfo = item.slug ? productCategoryMap.get(item.slug) : undefined;
-        return {
-          ...item,
-          bestSeller: true,
-          sectionName: catInfo?.sectionTitle || item.sectionName || 'Best Sellers',
-          orderPrefix: catInfo?.orderPrefix,
-          orderSuffix: catInfo?.orderSuffix,
-          packagingCost: catInfo?.packagingCost
-        };
-      }),
+      bestSellersItems: (data.menu.bestSellersItems ?? [])
+        .filter((item: any) => item && item.available !== false)
+        .map((item: any) => {
+          const catInfo = item.slug ? productCategoryMap.get(item.slug) : undefined;
+          return {
+            ...item,
+            bestSeller: true,
+            sectionName: catInfo?.sectionTitle || item.sectionName || 'Best Sellers',
+            orderPrefix: catInfo?.orderPrefix,
+            orderSuffix: catInfo?.orderSuffix,
+            packagingCost: catInfo?.packagingCost
+          };
+        }),
       showNewsSection: data.menu.showNewsSection,
       newsTitleSingular: data.menu.newsTitleSingular,
       newsTitlePlural: data.menu.newsTitlePlural,

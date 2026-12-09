@@ -27,6 +27,7 @@ interface ProductCardProps {
     item: {
         name: string;
         slug?: string;
+        available?: boolean;
         subtitle?: string;
         price: string;
         price2?: string;
@@ -110,6 +111,10 @@ export default function ProductCardOrder({
     sectionExtras,
     onOpenModal
 }: ProductCardProps) {
+    if (!item || item.available === false) {
+        return null;
+    }
+
     const cart = useStore($cart);
 
     const effectivePrefix = item.orderPrefix ?? orderPrefix;

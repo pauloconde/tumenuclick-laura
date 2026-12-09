@@ -1,4 +1,6 @@
 ---
+import BackgroundMusic from "./BackgroundMusic.astro";
+
 interface Props {
     showWhatsapp?: boolean;
     phoneNumber?: string;
@@ -14,8 +16,12 @@ const whatsappUrl = `https://wa.me/${phoneNumber?.replace(/[^0-9]/g, "")}${messa
 ---
 
 <div
+    id="floating-controls"
     class="fixed bottom-6 left-0 z-50 grid grid-flow-row items-end gap-1 pl-0 pointer-events-none transition-all duration-300"
 >
+    {/* Background Music Button */}
+    <BackgroundMusic />
+
     {/* WhatsApp Button */}
     {
         shouldRenderWhatsapp && (

@@ -1,0 +1,295 @@
+---
+const tracks = [
+    {
+        primary: encodeURI("/La_Voie_Du_Soleil-Martin_Lima.mp3"),
+    },
+    {
+        primary: encodeURI("/la_vie_en_rose-E\u0301dith_Piaf.mp3"),
+        fallback: encodeURI("/la_vie_en_rose-\u00c9dith_Piaf.mp3"),
+    },
+];
+---
+
+<div id="bg-music-container" data-tracks={JSON.stringify(tracks)}>
+    <audio id="bg-music-audio" autoplay preload="auto"></audio>
+
+    <button
+        id="bg-music-toggle"
+        type="button"
+        aria-label="Música de fondo"
+        aria-pressed="true"
+        class="bg-music-btn"
+    >
+        <!-- Par de corcheas ligadas (beamed eighth notes) -->
+        <svg
+            class="bg-music-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+        >
+            <!-- Barra superior ligando las dos corcheas y plicas -->
+            <path
+                d="M9 17V6.2c0-.5.35-.93.84-1.03l8.5-1.7A.85.85 0 0 1 19.4 4.3V15"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            />
+            <!-- Barra doble / ligadura superior gruesa -->
+            <path
+                d="M9 7.8l10.4-2.1"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+            />
+            <!-- Cabezas de las dos corcheas -->
+            <ellipse
+                cx="6.8"
+                cy="17.5"
+                rx="2.6"
+                ry="2"
+                transform="rotate(-18 6.8 17.5)"
+                fill="currentColor"
+            />
+            <ellipse
+                cx="17.2"
+                cy="15.4"
+                rx="2.6"
+                ry="2"
+                transform="rotate(-18 17.2 15.4)"
+                fill="currentColor"
+            />
+            <!-- Línea diagonal sutil visible cuando está pausado -->
+            <line
+                class="bg-music-slash"
+                x1="4"
+                y1="20"
+                x2="20"
+                y2="4"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+        </svg>
+    </button>
+</div>
+
+<style>
+    #bg-music-container {
+        display: contents;
+    }
+
+    #bg-music-audio {
+        display: none;
+    }
+
+    .bg-music-btn {
+        pointer-events: auto;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0 0.375rem 0.375rem 0;
+        border: none;
+        background-color: var(--color-topbutton-bg, #f9cda3);
+        color: var(--color-topbutton-icon, #060606);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.18), 0 4px 6px -4px rgba(0, 0, 0, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        line-height: 1;
+        transform-origin: left center;
+        transition:
+            transform 0.3s ease,
+            opacity 0.25s ease,
+            box-shadow 0.25s ease;
+    }
+
+    .bg-music-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 12px 20px -3px rgba(0, 0, 0, 0.25);
+    }
+
+    .bg-music-btn:active {
+        transform: scale(0.96);
+    }
+
+    .bg-music-btn:focus-visible {
+        outline: 2px solid var(--color-text-section, #f08118);
+        outline-offset: 2px;
+    }
+
+    .bg-music-icon {
+        width: 1.5rem;
+        height: 1.5rem;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    /* Estado activado (por defecto o reproduciendo): sin barra diagonal */
+    .bg-music-btn[aria-pressed="true"] .bg-music-slash {
+        opacity: 0;
+    }
+
+    .bg-music-btn.is-playing .bg-music-icon {
+        animation: music-float 2.6s ease-in-out infinite;
+    }
+
+    /* Estado pausado / detenido */
+    .bg-music-btn[aria-pressed="false"] .bg-music-icon {
+        opacity: 0.72;
+    }
+
+    .bg-music-btn[aria-pressed="false"] .bg-music-slash {
+        opacity: 1;
+    }
+
+    @keyframes music-float {
+        0%,
+        100% {
+            transform: translateY(0) rotate(0deg);
+        }
+        50% {
+            transform: translateY(-1.5px) rotate(-3deg);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .bg-music-btn,
+        .bg-music-icon {
+            transition: none;
+            animation: none !important;
+        }
+    }
+</style>
+
+<script>
+    interface TrackSource {
+        primary: string;
+        fallback?: string;
+    }
+
+    const container = document.getElementById("bg-music-container");
+    const audio = document.getElementById("bg-music-audio") as HTMLAudioElement | null;
+    const toggleBtn = document.getElementById("bg-music-toggle") as HTMLButtonElement | null;
+
+    if (container && audio && toggleBtn) {
+        const tracks: TrackSource[] = JSON.parse(container.dataset.tracks || "[]");
+
+        if (tracks.length > 0) {
+            let currentIndex = Math.floor(Math.random() * tracks.length);
+            let usedFallbackForCurrent = false;
+            let userStopped = false;
+            let gestureListenersAttached = false;
+
+            audio.volume = 0.45;
+
+            const setTrack = (index: number) => {
+                currentIndex = index % tracks.length;
+                usedFallbackForCurrent = false;
+                audio.src = tracks[currentIndex].primary;
+            };
+
+            const syncButtonState = () => {
+                const playing = !audio.paused && !audio.ended;
+                const enabled = !userStopped;
+                toggleBtn.setAttribute("aria-pressed", enabled ? "true" : "false");
+                toggleBtn.classList.toggle("is-playing", playing);
+            };
+
+            const GESTURE_EVENTS = [
+                "pointerdown",
+                "touchstart",
+                "touchend",
+                "click",
+                "keydown",
+            ] as const;
+
+            const removeGestureListeners = () => {
+                if (!gestureListenersAttached) return;
+                gestureListenersAttached = false;
+                for (const evt of GESTURE_EVENTS) {
+                    document.removeEventListener(evt, handleFirstGesture, true);
+                }
+            };
+
+            const tryPlay = async (): Promise<boolean> => {
+                try {
+                    await audio.play();
+                    syncButtonState();
+                    removeGestureListeners();
+                    return true;
+                } catch {
+                    syncButtonState();
+                    return false;
+                }
+            };
+
+            const handleFirstGesture = (event: Event) => {
+                if (userStopped) {
+                    removeGestureListeners();
+                    return;
+                }
+                // Si el clic fue directamente sobre el botón de música, lo maneja su propio click handler
+                if (event.target instanceof Node && toggleBtn.contains(event.target)) {
+                    return;
+                }
+                void tryPlay();
+            };
+
+            const attachGestureListeners = () => {
+                if (gestureListenersAttached || userStopped) return;
+                gestureListenersAttached = true;
+                for (const evt of GESTURE_EVENTS) {
+                    document.addEventListener(evt, handleFirstGesture, {
+                        capture: true,
+                        passive: true,
+                    });
+                }
+            };
+
+            // Respaldo por si un archivo con acento tiene normalización NFC vs NFD distinta en el servidor
+            audio.addEventListener("error", () => {
+                const currentTrack = tracks[currentIndex];
+                if (!usedFallbackForCurrent && currentTrack?.fallback) {
+                    usedFallbackForCurrent = true;
+                    audio.src = currentTrack.fallback;
+                    if (!userStopped) {
+                        void tryPlay();
+                    }
+                }
+            });
+
+            // Al terminar una canción, pasar automáticamente a la otra
+            audio.addEventListener("ended", () => {
+                if (userStopped) return;
+                setTrack((currentIndex + 1) % tracks.length);
+                void tryPlay();
+            });
+
+            audio.addEventListener("play", syncButtonState);
+            audio.addEventListener("pause", syncButtonState);
+
+            toggleBtn.addEventListener("click", async () => {
+                if (!audio.paused) {
+                    userStopped = true;
+                    removeGestureListeners();
+                    audio.pause();
+                    syncButtonState();
+                } else {
+                    userStopped = false;
+                    removeGestureListeners();
+                    await tryPlay();
+                }
+            });
+
+            // Inicializar pista aleatoria e intentar reproducción automática
+            setTrack(currentIndex);
+            syncButtonState();
+            void tryPlay().then((started) => {
+                if (!started && !userStopped) {
+                    attachGestureListeners();
+                }
+            });
+        }
+    }
+</script>

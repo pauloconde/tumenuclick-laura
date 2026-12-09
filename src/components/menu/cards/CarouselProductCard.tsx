@@ -16,6 +16,7 @@ interface CarouselProductCardProps {
     item: {
         name: string;
         slug?: string;
+        available?: boolean;
         price: string;
         price2?: string;
         price3?: string;
@@ -59,6 +60,10 @@ export default function CarouselProductCard({
     newsTitleSingular,
     onOpenModal
 }: CarouselProductCardProps) {
+    if (!item || item.available === false) {
+        return null;
+    }
+
     const cart = useStore($cart);
 
     const imageUrl = item.imageUrl || getImageUrl(item.imgSrc, 300);
