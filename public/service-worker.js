@@ -20,8 +20,8 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-    // Simple network-first strategy
-    if (event.request.method !== 'GET') return;
+    // Simple network-first strategy; bypass range requests (e.g. audio/video streaming)
+    if (event.request.method !== 'GET' || event.request.headers.has('range')) return;
 
     event.respondWith(
         fetch(event.request)
