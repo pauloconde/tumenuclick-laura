@@ -128,13 +128,22 @@ const logoSrc = logoUrl;
     const logoShrinkDelay = 1000; // Tiempo de retraso para reducir el tamaño del logo después de que las cortinas se abren
     const overlayRemoveDelay = 2000; // Tiempo para eliminar el overlay completamente después de la animación
 
+    const markSplashClosed = () => {
+        (window as any).__splashClosed = true;
+        window.dispatchEvent(new CustomEvent("splash:closed"));
+    };
+
     // Esperamos "overlayWaitTime" antes de ejecutar la animación de las cortinas
     setTimeout(() => {
         const overlay = document.getElementById("overlay");
         const logoWrapper = document.getElementById("overlay-logo");
         const logo = logoWrapper?.querySelector("img");
 
-        if (!overlay || !logo) return;
+        if (!overlay || !logo) {
+            if (overlay) overlay.style.display = "none";
+            markSplashClosed();
+            return;
+        }
 
         // Iniciamos la animación de apertura de las cortinas
         overlay.classList.add("split");
@@ -148,6 +157,7 @@ const logoSrc = logoUrl;
         // Después de "overlayRemoveDelay", eliminamos el overlay
         setTimeout(() => {
             overlay.style.display = "none";
+            markSplashClosed();
         }, overlayRemoveDelay);
     }, overlayWaitTime); // Esperamos antes de iniciar la apertura de las cortinas
 </script>

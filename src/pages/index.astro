@@ -6,6 +6,7 @@ import BestSellersSectionOrder from "../components/menu/BestSellersSectionOrder"
 import HeroSectionOrder from "../components/menu/HeroSectionOrder";
 import SeasonalSection from "../components/menu/SeasonalSection.astro";
 import SplashScreen from "../components/layout/SplashScreen.astro";
+import PromoPopup from "../components/layout/PromoPopup.astro";
 import MenuController from "../components/menu/MenuController";
 import { getMenuData } from "../lib/queries";
 import { createImageUrlBuilder } from "@sanity/image-url";
@@ -189,4 +190,5 @@ const logoOverlayUrl = brand?.logoOverlay
     /* SplashScreen AL FINAL - position:fixed lo pone encima visualmente pero todo el contenido ya se renderizó */
   }
   <SplashScreen logoUrl={logoOverlayUrl} />
+  <PromoPopup />
 </Layout>

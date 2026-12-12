@@ -1,0 +1,314 @@
+---
+
+---
+
+<dialog
+    id="promo-popup"
+    class="promo-dialog"
+    closedby="any"
+    aria-labelledby="promo-popup-title"
+>
+    <h1 id="promo-popup-title" class="sr-only">
+        El after tiene nuevo antojo: Panini Petit
+    </h1>
+
+    <div class="promo-card">
+        <button
+            type="button"
+            id="promo-image-close"
+            class="promo-image-btn"
+            aria-label="Cerrar anuncio de Panini Petit"
+            autofocus
+        >
+            <img
+                src="/images/nuevo-antojo-panini-petit.webp"
+                alt="El after tiene nuevo antojo. Nuevo Panini Petit: pequeño de tamaño, grande de sabor. Tortas de Laura."
+                width="960"
+                height="1200"
+                loading="eager"
+                decoding="async"
+                class="promo-image"
+            />
+        </button>
+
+        <button
+            type="button"
+            id="promo-close-btn"
+            class="promo-close-btn"
+            aria-label="Cerrar anuncio"
+        >
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+                class="w-5 h-5"
+            >
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+            </svg>
+        </button>
+    </div>
+</dialog>
+
+<style>
+    dialog.promo-dialog {
+        margin: auto;
+        padding: 0;
+        border: none;
+        background: transparent;
+        max-width: 94vw;
+        max-height: 92dvh;
+        opacity: 0;
+        transition-property: opacity, transform, display, overlay;
+        transition-duration: 0.3s;
+        transition-timing-function: ease-out;
+        transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        dialog.promo-dialog {
+            transform: scale(0.94);
+        }
+    }
+
+    dialog.promo-dialog:modal {
+        overscroll-behavior: contain;
+    }
+
+    dialog.promo-dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        background-color: rgba(0, 0, 0, 0);
+        backdrop-filter: blur(0px);
+        -webkit-backdrop-filter: blur(0px);
+        transition-property: background-color, backdrop-filter, display, overlay;
+        transition-duration: 0.3s;
+        transition-timing-function: ease-out;
+        transition-behavior: allow-discrete;
+    }
+
+    dialog.promo-dialog[open]:where(:not([data-closing])) {
+        opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        dialog.promo-dialog[open]:where(:not([data-closing])) {
+            transform: scale(1);
+        }
+    }
+
+    dialog.promo-dialog[open]:where(:not([data-closing]))::backdrop {
+        background-color: var(--color-modal-overlay, rgba(0, 0, 0, 0.78));
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+
+    @starting-style {
+        dialog.promo-dialog[open]:where(:not([data-closing])) {
+            opacity: 0;
+        }
+
+        dialog.promo-dialog[open]:where(:not([data-closing]))::backdrop {
+            background-color: rgba(0, 0, 0, 0);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @starting-style {
+            dialog.promo-dialog[open]:where(:not([data-closing])) {
+                transform: scale(0.94);
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        dialog.promo-dialog,
+        dialog.promo-dialog::backdrop {
+            transition-duration: 0.1s;
+        }
+    }
+
+    .promo-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .promo-image-btn {
+        display: block;
+        padding: 0;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        line-height: 0;
+        width: 100%;
+    }
+
+    .promo-image-btn:focus-visible {
+        outline: 2px solid var(--color-text-section, #f08118);
+        outline-offset: -3px;
+    }
+
+    .promo-image {
+        display: block;
+        width: min(92vw, 440px, calc(88dvh * 0.8));
+        height: auto;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        user-select: none;
+        -webkit-user-drag: none;
+    }
+
+    .promo-close-btn {
+        position: absolute;
+        top: 0.65rem;
+        right: 0.65rem;
+        z-index: 2;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 9999px;
+        border: none;
+        background-color: rgba(0, 0, 0, 0.55);
+        color: #ffffff;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .promo-close-btn:hover {
+        background-color: rgba(0, 0, 0, 0.78);
+        transform: scale(1.08);
+    }
+
+    .promo-close-btn:focus-visible {
+        outline: 2px solid #ffffff;
+        outline-offset: 2px;
+    }
+</style>
+
+<script>
+    const dialog = document.getElementById("promo-popup") as HTMLDialogElement | null;
+    const imageBtn = document.getElementById("promo-image-close");
+    const closeBtn = document.getElementById("promo-close-btn");
+
+    if (dialog) {
+        let supportsDisplayTransition: boolean | undefined;
+
+        const canTransitionDisplay = (): boolean => {
+            if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+            if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+                return false;
+            }
+            const probe = document.createElement("div");
+            probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+            document.body.appendChild(probe);
+            getComputedStyle(probe).display;
+            probe.style.display = "none";
+            supportsDisplayTransition = getComputedStyle(probe).display === "block";
+            probe.remove();
+            return supportsDisplayTransition;
+        };
+
+        const supportsTopLayerExit = (): boolean =>
+            Boolean(window.CSS?.supports?.("overlay", "auto")) && canTransitionDisplay();
+
+        const closePopup = async () => {
+            if (!dialog.open) return;
+
+            if (!supportsTopLayerExit()) {
+                if (dialog.hasAttribute("data-closing")) return;
+                dialog.setAttribute("data-closing", "");
+                const animations = dialog.getAnimations({ subtree: true });
+                if (animations.length > 0) {
+                    await Promise.race([
+                        Promise.allSettled(animations.map((a) => a.finished)),
+                        new Promise((r) => setTimeout(r, 500)),
+                    ]);
+                }
+                if (!dialog.hasAttribute("data-closing")) return;
+                dialog.removeAttribute("data-closing");
+            }
+
+            dialog.close();
+        };
+
+        const openPopup = () => {
+            if (dialog.open) return;
+            dialog.removeAttribute("data-closing");
+            dialog.showModal();
+        };
+
+        imageBtn?.addEventListener("click", () => {
+            void closePopup();
+        });
+
+        closeBtn?.addEventListener("click", () => {
+            void closePopup();
+        });
+
+        // Animar también al pulsar Esc o light-dismiss nativo
+        dialog.addEventListener("cancel", (event) => {
+            event.preventDefault();
+            void closePopup();
+        });
+
+        // Fallback de light-dismiss para navegadores sin soporte de <dialog closedby="any"> (p. ej. Safari)
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
+            let pressedOutside = false;
+            const isOutside = (e: PointerEvent) => {
+                const r = dialog.getBoundingClientRect();
+                return (
+                    e.clientX < r.left ||
+                    e.clientX > r.right ||
+                    e.clientY < r.top ||
+                    e.clientY > r.bottom
+                );
+            };
+            dialog.addEventListener("pointerdown", (e) => {
+                pressedOutside = isOutside(e);
+            });
+            dialog.addEventListener("pointerup", (e) => {
+                if (pressedOutside && isOutside(e)) {
+                    void closePopup();
+                }
+            });
+        }
+
+        // Mostrar después de que la cortina inicial termine de abrirse
+        const overlay = document.getElementById("overlay");
+        const isOverlayDone =
+            (window as any).__splashClosed === true ||
+            !overlay ||
+            getComputedStyle(overlay).display === "none";
+
+        if (isOverlayDone) {
+            openPopup();
+        } else {
+            let opened = false;
+            const triggerOpen = () => {
+                if (opened) return;
+                opened = true;
+                openPopup();
+            };
+
+            window.addEventListener("splash:closed", triggerOpen, { once: true });
+            // Respaldo por si el splash no disparara el evento
+            setTimeout(triggerOpen, 4000);
+        }
+    }
+</script>
