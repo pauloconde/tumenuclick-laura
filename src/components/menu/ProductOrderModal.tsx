@@ -148,8 +148,10 @@ export default function ProductOrderModal({
 
     // Carousel State
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const [isHeroCompact, setIsHeroCompact] = useState(false);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
+    const heroRef = useRef<HTMLDivElement>(null);
 
     const checkScroll = useCallback(() => {
         if (contentRef.current) {
@@ -160,6 +162,9 @@ export default function ProductOrderModal({
             if (indicator) {
                 indicator.style.opacity = (isScrollable && !isBottom) ? '1' : '0';
             }
+            const heroHeight = heroRef.current?.offsetHeight || 260;
+            const compactThreshold = Math.max(40, heroHeight - 84);
+            setIsHeroCompact(target.scrollTop >= compactThreshold);
         }
     }, [product]);
 
@@ -290,6 +295,10 @@ export default function ProductOrderModal({
             setSelectedExtrasByGroup({}); // Reset product extras
             setQuantity(1);
             setNotes('');
+            setIsHeroCompact(false);
+            if (contentRef.current) {
+                contentRef.current.scrollTop = 0;
+            }
 
             // Initialize default options
             const initialOptions: Record<string, CartExtra> = {};
@@ -685,8 +694,9 @@ export default function ProductOrderModal({
                             {/* Close Button */}
                             <button
                                 onClick={onClose}
+                                aria-label="Cerrar"
                                 className="
-                  absolute top-4 right-4 z-10
+                  absolute top-3.5 right-4 z-30
                   w-10 h-10
                   bg-[var(--color-modal-close-bg)]
                   hover:bg-[var(--color-modal-close-hover)]
@@ -701,147 +711,185 @@ export default function ProductOrderModal({
                                 </svg>
                             </button>
 
-                            {/* Image Carousel */}
-                            <div className="w-full relative flex-shrink-0 group" style={{ backgroundColor: 'var(--color-product-bg, #111827)' }}>
-                                {/* Scroll Container */}
-                                <div
-                                    ref={scrollContainerRef}
-                                    onScroll={handleScroll}
-                                    className="flex w-full overflow-x-auto snap-x snap-mandatory scrollbar-hide"
-                                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-                                >
-                                    {allImages.length > 0 ? (
-                                        allImages.map((imgSrc, idx) => (
-                                            <div
-                                                key={idx}
-                                                className="w-full flex-shrink-0 snap-center relative"
-                                                style={{
-                                                    backgroundColor: 'var(--color-product-bg, transparent)',
-                                                    backgroundImage: 'var(--product-bg-image, none)',
-                                                    backgroundSize: 'cover',
-                                                    backgroundPosition: 'center'
-                                                }}
-                                            >
-                                                {/* Placeholder (Low Res) - absolute behind the main image */}
-                                                {idx === 0 && product.placeholderImage && (
-                                                    <img
-                                                        src={product.placeholderImage}
-                                                        alt=""
-                                                        className="absolute inset-0 w-full h-full object-cover blur-sm scale-100"
-                                                        aria-hidden="true"
-                                                    />
-                                                )}
-                                                <img
-                                                    src={imgSrc}
-                                                    alt={`${product.name} - ${idx + 1}`}
-                                                    className="relative w-full h-full object-cover transition-opacity duration-300"
-                                                    loading={idx === 0 ? "eager" : "lazy"}
-                                                    onLoad={(e) => {
-                                                        e.currentTarget.style.opacity = '1';
-                                                    }}
-                                                    style={{ opacity: 0 }}
-                                                />
-                                                <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-modal-gradient-from)] to-transparent" />
-                                            </div>
-                                        ))
-                                    ) : (
-                                        // Fallback if no images (shouldn't happen with placeholder logic but safety first)
-                                        <div className="w-full h-48 sm:h-64 relative bg-gray-800 flex items-center justify-center">
-                                            <span className="text-gray-500">Sin imagen</span>
-                                            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-modal-gradient-from)] to-transparent" />
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Carousel Indicators */}
-
-
-                                {/* Carousel Arrows (Desktop) */}
-                                {allImages.length > 1 && (
-                                    <>
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                const newIndex = currentImageIndex > 0 ? currentImageIndex - 1 : allImages.length - 1;
-                                                scrollToImage(newIndex);
-                                            }}
-                                            className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/30 text-white opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-0 hover:bg-black/50"
-                                        >
-                                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
-                                        </button>
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                const newIndex = currentImageIndex < allImages.length - 1 ? currentImageIndex + 1 : 0;
-                                                scrollToImage(newIndex);
-                                            }}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/30 text-white opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-0 hover:bg-black/50"
-                                        >
-                                            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-                                        </button>
-                                    </>
+                            {/* Compact Sticky Header (visible when scrolled over the hero image) */}
+                            <div
+                                onClick={() => contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+                                className={`
+                                    absolute top-0 left-0 right-0 z-20 h-[68px]
+                                    px-4 pr-16 flex items-center gap-3
+                                    bg-[var(--color-product-modal-bg)]/95 backdrop-blur-md
+                                    border-b border-white/10 shadow-md cursor-pointer
+                                    transition-all duration-200
+                                    ${isHeroCompact
+                                        ? 'opacity-100 translate-y-0 pointer-events-auto'
+                                        : 'opacity-0 -translate-y-2 pointer-events-none'
+                                    }
+                                `}
+                            >
+                                {allImages[currentImageIndex] && (
+                                    <img
+                                        src={allImages[currentImageIndex]}
+                                        alt=""
+                                        aria-hidden="true"
+                                        className="w-10 h-10 rounded-lg object-cover object-center shrink-0 border border-white/10"
+                                    />
                                 )}
-
-                                {/* Title overlay on image */}
-                                <div className="absolute bottom-4 left-4 right-4 pointer-events-none">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <h3
-                                            className="text-2xl font-bold drop-shadow-neutral-700 drop-shadow-sm"
-                                            style={{
-                                                color: 'var(--color-modal-title-overlay, #ffffff)',
-                                                fontFamily: 'var(--font-product-name-modal-family, inherit)',
-                                                fontStyle: 'var(--font-product-name-modal-style, normal)',
-                                                fontWeight: 'var(--font-product-name-modal-weight, bold)',
-                                                fontSize: 'var(--font-product-name-modal-size, 1.5rem)',
-                                                lineHeight: 'var(--font-product-name-modal-line-height, 1.2)'
-                                            }}
-                                        >
-                                            {product.name}
-                                        </h3>
-                                        {product.bestSeller && (
-                                            <span className="inline-flex items-center gap-1 px-3 py-1 bg-[var(--color-modal-price-bg)] text-[var(--color-modal-price-text)] text-sm font-bold rounded-full">
-                                                ⭐ {bestSellerLabel}
-                                            </span>
-                                        )}
-                                        {product.isNew && (
-                                            <span className="inline-flex items-center px-3 py-1 bg-[var(--color-new-badge-bg)] text-[var(--color-new-badge-text)] text-sm font-bold rounded-full uppercase tracking-wide">
-                                                {newLabel}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
+                                <h3
+                                    className="font-bold truncate"
+                                    style={{
+                                        color: 'var(--color-product-modal-text)',
+                                        fontFamily: 'var(--font-product-name-modal-family, inherit)',
+                                    }}
+                                >
+                                    {product.name}
+                                </h3>
                             </div>
 
-                            {/* Carousel Indicators (Outside) */}
-                            {allImages.length > 1 && (
-                                <div className="flex justify-center gap-2 pt-4 pb-0 bg-[var(--color-product-modal-bg)]">
-                                    {allImages.map((_, idx) => (
-                                        <button
-                                            key={idx}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                scrollToImage(idx);
-                                            }}
-                                            className={`
-                                                w-2 h-2 rounded-full transition-all shadow-sm
-                                                ${currentImageIndex === idx
-                                                    ? 'w-6'
-                                                    : 'opacity-50 hover:opacity-100'
-                                                }
-                                            `}
-                                            style={{ backgroundColor: 'var(--color-product-carousel-dot, var(--color-product-modal-text))' }}
-                                            aria-label={`Ver imagen ${idx + 1}`}
-                                        />
-                                    ))}
-                                </div>
-                            )}
-
-                            {/* Content */}
+                            {/* Unified Scroll Container (Sticky Hero + Overlapping Content Sheet) */}
                             <div
                                 ref={contentRef}
-                                className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-[var(--color-product-modal-text)] relative [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-thumb]:rounded-full [scrollbar-width:thin] [scrollbar-color:rgba(0,0,0,0.3)_transparent]"
+                                className="flex-1 overflow-y-auto overscroll-contain relative [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-thumb]:rounded-full [scrollbar-width:thin] [scrollbar-color:rgba(0,0,0,0.3)_transparent]"
                                 onScroll={checkScroll}
                             >
+                                {/* Sticky Hero Image Carousel (no scaling; overlapped by content sheet on scroll) */}
+                                <div
+                                    ref={heroRef}
+                                    className="sticky top-0 z-0 w-full h-[clamp(230px,42dvh,360px)] flex-shrink-0 group overflow-hidden"
+                                    style={{ backgroundColor: 'var(--color-product-bg, #111827)' }}
+                                >
+                                    {/* Horizontal Scroll Container */}
+                                    <div
+                                        ref={scrollContainerRef}
+                                        onScroll={handleScroll}
+                                        className="flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide"
+                                        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                                    >
+                                        {allImages.length > 0 ? (
+                                            allImages.map((imgSrc, idx) => (
+                                                <div
+                                                    key={idx}
+                                                    className="w-full h-full flex-shrink-0 snap-center relative"
+                                                    style={{
+                                                        backgroundColor: 'var(--color-product-bg, transparent)',
+                                                        backgroundImage: 'var(--product-bg-image, none)',
+                                                        backgroundSize: 'cover',
+                                                        backgroundPosition: 'center'
+                                                    }}
+                                                >
+                                                    {/* Placeholder (Low Res) - absolute behind the main image */}
+                                                    {idx === 0 && product.placeholderImage && (
+                                                        <img
+                                                            src={product.placeholderImage}
+                                                            alt=""
+                                                            className="absolute inset-0 w-full h-full object-cover object-center blur-sm scale-100"
+                                                            aria-hidden="true"
+                                                        />
+                                                    )}
+                                                    <img
+                                                        src={imgSrc}
+                                                        alt={`${product.name} - ${idx + 1}`}
+                                                        className="relative w-full h-full object-cover object-center transition-opacity duration-300"
+                                                        loading={idx === 0 ? "eager" : "lazy"}
+                                                        ref={(el) => {
+                                                            if (el?.complete) el.style.opacity = '1';
+                                                        }}
+                                                        onLoad={(e) => {
+                                                            e.currentTarget.style.opacity = '1';
+                                                        }}
+                                                        style={{ opacity: 0 }}
+                                                    />
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-modal-gradient-from)] to-transparent" />
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div className="w-full h-full relative bg-gray-800 flex items-center justify-center">
+                                                <span className="text-gray-500">Sin imagen</span>
+                                                <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-modal-gradient-from)] to-transparent" />
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Carousel Arrows (Desktop) */}
+                                    {allImages.length > 1 && (
+                                        <>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    const newIndex = currentImageIndex > 0 ? currentImageIndex - 1 : allImages.length - 1;
+                                                    scrollToImage(newIndex);
+                                                }}
+                                                className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/30 text-white opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-0 hover:bg-black/50"
+                                            >
+                                                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+                                            </button>
+                                            <button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    const newIndex = currentImageIndex < allImages.length - 1 ? currentImageIndex + 1 : 0;
+                                                    scrollToImage(newIndex);
+                                                }}
+                                                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/30 text-white opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-0 hover:bg-black/50"
+                                            >
+                                                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                                            </button>
+                                        </>
+                                    )}
+
+                                    {/* Title overlay on image (raised above -mt-5 sheet overlap) */}
+                                    <div className="absolute bottom-7 left-4 right-4 pointer-events-none">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <h3
+                                                className="text-2xl font-bold drop-shadow-neutral-700 drop-shadow-sm"
+                                                style={{
+                                                    color: 'var(--color-modal-title-overlay, #ffffff)',
+                                                    fontFamily: 'var(--font-product-name-modal-family, inherit)',
+                                                    fontStyle: 'var(--font-product-name-modal-style, normal)',
+                                                    fontWeight: 'var(--font-product-name-modal-weight, bold)',
+                                                    fontSize: 'var(--font-product-name-modal-size, 1.5rem)',
+                                                    lineHeight: 'var(--font-product-name-modal-line-height, 1.2)'
+                                                }}
+                                            >
+                                                {product.name}
+                                            </h3>
+                                            {product.bestSeller && (
+                                                <span className="inline-flex items-center gap-1 px-3 py-1 bg-[var(--color-modal-price-bg)] text-[var(--color-modal-price-text)] text-sm font-bold rounded-full">
+                                                    ⭐ {bestSellerLabel}
+                                                </span>
+                                            )}
+                                            {product.isNew && (
+                                                <span className="inline-flex items-center px-3 py-1 bg-[var(--color-new-badge-bg)] text-[var(--color-new-badge-text)] text-sm font-bold rounded-full uppercase tracking-wide">
+                                                    {newLabel}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Overlapping Content Sheet */}
+                                <div className="relative z-10 -mt-5 rounded-t-2xl bg-[var(--color-product-modal-bg)] shadow-[0_-8px_24px_rgba(0,0,0,0.22)] p-4 sm:p-6 space-y-6 text-[var(--color-product-modal-text)]">
+                                    {/* Carousel Indicators */}
+                                    {allImages.length > 1 && (
+                                        <div className="flex justify-center gap-2 pb-1">
+                                            {allImages.map((_, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        scrollToImage(idx);
+                                                    }}
+                                                    className={`
+                                                        w-2 h-2 rounded-full transition-all shadow-sm
+                                                        ${currentImageIndex === idx
+                                                            ? 'w-6'
+                                                            : 'opacity-50 hover:opacity-100'
+                                                        }
+                                                    `}
+                                                    style={{ backgroundColor: 'var(--color-product-carousel-dot, var(--color-product-modal-text))' }}
+                                                    aria-label={`Ver imagen ${idx + 1}`}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
                                 <div className="flex flex-wrap items-center gap-2">
                                     {/* Price */}
                                     <div className="flex flex-wrap gap-2">
@@ -885,7 +933,7 @@ export default function ProductOrderModal({
                                         {product.variantGroups?.map((group, groupIdx) => (
                                             <div key={groupIdx} className="flex flex-col h-full">
                                                 {group.showTitle !== false && (
-                                                    <h4 className="font-bold text-[var(--color-product-extra-text)] mb-3 sticky top-0 bg-[var(--color-product-modal-bg)] z-10 pb-1">
+                                                    <h4 className="font-bold text-[var(--color-product-extra-text)] mb-3 sticky top-[68px] bg-[var(--color-product-modal-bg)] z-10 pb-1">
                                                         {group.title}
                                                     </h4>
                                                 )}
@@ -941,7 +989,7 @@ export default function ProductOrderModal({
                                             return (
                                                 <div key={groupIdx} className="flex flex-col h-full">
                                                     {group.showTitle !== false && (
-                                                        <h4 className="font-bold text-[var(--color-product-extra-text)] mb-3 sticky top-0 bg-[var(--color-product-modal-bg)] z-10 pb-1">
+                                                        <h4 className="font-bold text-[var(--color-product-extra-text)] mb-3 sticky top-[68px] bg-[var(--color-product-modal-bg)] z-10 pb-1">
                                                             {group.title}
                                                         </h4>
                                                     )}
@@ -1037,7 +1085,7 @@ export default function ProductOrderModal({
 
                                         return (
                                             <div key={groupIdx} className="flex flex-col h-full mt-6">
-                                                <div className="sticky top-0 bg-[var(--color-product-modal-bg)] z-10 pb-2 mb-3 border-b border-white/5">
+                                                <div className="sticky top-[68px] bg-[var(--color-product-modal-bg)] z-10 pb-2 mb-3 border-b border-white/5">
                                                      <div className="flex justify-between items-baseline mb-1">
                                                          <h4 className="font-bold text-[var(--color-product-extra-text)]">
                                                              {group.title}
@@ -1268,6 +1316,7 @@ export default function ProductOrderModal({
                                          className="w-full p-3 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-white/30 focus:outline-none focus:border-[var(--color-product-extra-selected)] transition-colors resize-none"
                                      />
                                  </div>
+                                </div>
                             </div>
 
                             {/* Scroll Bottom Indicator */}
