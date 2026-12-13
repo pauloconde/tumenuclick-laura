@@ -162,9 +162,17 @@ export default function ProductOrderModal({
             if (indicator) {
                 indicator.style.opacity = (isScrollable && !isBottom) ? '1' : '0';
             }
-            const heroHeight = heroRef.current?.offsetHeight || 260;
-            const compactThreshold = Math.max(40, heroHeight - 84);
-            setIsHeroCompact(target.scrollTop >= compactThreshold);
+            const heroHeight = heroRef.current?.offsetHeight || 340;
+            const compactThreshold = Math.max(40, heroHeight - 88);
+            const scrollTop = target.scrollTop;
+
+            if (scrollContainerRef.current) {
+                const shift = Math.min(scrollTop, compactThreshold) * 0.5;
+                scrollContainerRef.current.style.transform = `translateY(-${shift}px)`;
+            }
+
+            const compact = scrollTop >= compactThreshold;
+            setIsHeroCompact(prev => (prev !== compact ? compact : prev));
         }
     }, [product]);
 
@@ -298,6 +306,9 @@ export default function ProductOrderModal({
             setIsHeroCompact(false);
             if (contentRef.current) {
                 contentRef.current.scrollTop = 0;
+            }
+            if (scrollContainerRef.current) {
+                scrollContainerRef.current.style.transform = 'translateY(0px)';
             }
 
             // Initialize default options
@@ -686,7 +697,7 @@ export default function ProductOrderModal({
                 bg-[var(--color-product-modal-bg)] 
                 rounded-2xl shadow-2xl 
                 flex flex-col 
-                max-h-[90vh] 
+                max-h-[90dvh] 
                 overflow-hidden
               "
                             onClick={(e) => e.stopPropagation()}
@@ -748,20 +759,20 @@ export default function ProductOrderModal({
                             {/* Unified Scroll Container (Sticky Hero + Overlapping Content Sheet) */}
                             <div
                                 ref={contentRef}
-                                className="flex-1 overflow-y-auto overscroll-contain relative [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-thumb]:rounded-full [scrollbar-width:thin] [scrollbar-color:rgba(0,0,0,0.3)_transparent]"
+                                className="flex-1 min-h-0 overflow-y-auto overscroll-contain relative [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-thumb]:rounded-full [scrollbar-width:thin] [scrollbar-color:rgba(0,0,0,0.3)_transparent]"
                                 onScroll={checkScroll}
                             >
-                                {/* Sticky Hero Image Carousel (no scaling; overlapped by content sheet on scroll) */}
+                                {/* Sticky Hero Image Carousel (no scaling; centered crop top/bottom; overlapped on scroll) */}
                                 <div
                                     ref={heroRef}
-                                    className="sticky top-0 z-0 w-full h-[clamp(230px,42dvh,360px)] flex-shrink-0 group overflow-hidden"
+                                    className="sticky top-0 z-0 w-full h-[clamp(290px,48dvh,430px)] flex-shrink-0 group overflow-hidden"
                                     style={{ backgroundColor: 'var(--color-product-bg, #111827)' }}
                                 >
                                     {/* Horizontal Scroll Container */}
                                     <div
                                         ref={scrollContainerRef}
                                         onScroll={handleScroll}
-                                        className="flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide"
+                                        className="flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-hide will-change-transform"
                                         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                                     >
                                         {allImages.length > 0 ? (
