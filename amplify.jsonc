@@ -1,0 +1,8 @@
+{
+  "name": "tumenuclick-laura",
+  "deploy": {
+    "install": "pnpm install",
+    "build": "DEPLOY_TARGET=amplify pnpm build",
+    "output_directory": ".amplify"
+  }
+}

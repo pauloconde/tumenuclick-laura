@@ -4,10 +4,17 @@ import { loadEnv } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import sanity from '@sanity/astro';
 import react from '@astrojs/react';
-import vercel from '@astrojs/vercel';
 
 // Load environment variables
 const env = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
+
+const isAmplify =
+  process.env.DEPLOY_TARGET === 'amplify' ||
+  Boolean(process.env.AMPLIFY_APP_NAME);
+
+const adapter = isAmplify
+  ? (await import('@aws-amplifygen3/adapter-astro')).default()
+  : (await import('@astrojs/vercel')).default({});
 
 // https://astro.build/config
 export default defineConfig({
@@ -34,14 +41,29 @@ export default defineConfig({
       alias: {
         'react/compiler-runtime': 'react-compiler-runtime'
       }
-    }
+    },
+    ...(isAmplify
+      ? {
+          build: {
+            rollupOptions: {
+              output: {
+                manualChunks(id) {
+                  if (id.includes('html-escaper')) {
+                    return 'html-escaper';
+                  }
+                }
+              }
+            }
+          }
+        }
+      : {})
   },
 
   server: {
     port: 3000
   },
 
-  adapter: vercel({}),
+  adapter,
 
   integrations: [
     sanity({
